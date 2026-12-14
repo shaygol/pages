@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents Field Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one left-aligned column (max 960px), tab bar under the title, diagram beside facts on wide screens. */
+:root {
+  --bg: #f3f6f9;
+  --surface: #ffffff;
+  --soft: #e6eff5;
+  --ink: #14202c;
+  --ink-2: #455666;
+  --line: #cbd7e1;
+  --accent: #0a6a8a;
+  --accent-ink: #ffffff;
+  --warn: #7a4e00;
+  --warn-bg: #fff1cf;
+  --font-display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1720; --surface: #17222d; --soft: #1e2d3b; --ink: #e6edf3; --ink-2: #a3b3c2;
+    --line: #2d3d4c; --accent: #5cc0e0; --accent-ink: #06222d; --warn: #f0c36a; --warn-bg: #3a2e12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1720; --surface: #17222d; --soft: #1e2d3b; --ink: #e6edf3; --ink-2: #a3b3c2;
+  --line: #2d3d4c; --accent: #5cc0e0; --accent-ink: #06222d; --warn: #f0c36a; --warn-bg: #3a2e12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.55 var(--font-body);
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 960px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: 8px; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 65ch; }
+.lede { color: var(--ink-2); margin-top: 8px; }
+code, pre, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button {
+  min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent;
+  background: none; color: var(--ink-2); font: 500 0.95rem var(--font-body); cursor: pointer; white-space: nowrap;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+[role="tabpanel"] { padding-top: 24px; }
+
+/* controls */
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.chip {
+  min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: 500 0.9rem var(--font-body); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.8rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+input[type="search"] {
+  min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); color: var(--ink); font: 400 1rem var(--font-body); width: min(100%, 260px);
+}
+.count { color: var(--ink-2); font-size: 0.9rem; margin: 0 0 8px; }
+
+/* agent list */
+.agents { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.agents li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.agents .name { font-family: var(--font-mono); font-weight: 500; font-size: 0.9rem; overflow-wrap: anywhere; }
+.agents .grp { display: block; margin-top: 4px; font: 500 0.72rem var(--font-body); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.07em; }
+.agents .desc { margin: 0 0 4px; }
+.agents .tools { margin: 0; font-size: 0.85rem; color: var(--ink-2); }
+.empty { color: var(--ink-2); padding: 16px 0; }
+@media (max-width: 640px) { .agents li { grid-template-columns: minmax(0, 1fr); } }
+
+/* compare */
+fieldset { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+legend { padding: 0; font-size: 0.8rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 18px; cursor: pointer; font-weight: 500; border-right: 1px solid var(--line); }
+.seg label:last-of-type { border-right: 0; }
+.seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -4px; }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 720px) { .cmp { grid-template-columns: minmax(0, 1fr); } }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.n { fill: var(--soft); stroke: var(--line); stroke-width: 1.2; }
+.n.hot { fill: var(--accent); stroke: var(--accent); }
+.t { fill: var(--ink); font: 500 12px var(--font-body); text-anchor: middle; }
+.t.on { fill: var(--accent-ink); }
+.cap { fill: var(--ink-2); font: 400 11px var(--font-body); text-anchor: middle; }
+.ln { stroke: var(--ink-2); stroke-width: 1.4; fill: none; }
+.mk { fill: var(--ink-2); }
+dl.facts { margin: 0; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 10px 16px; }
+dl.facts dt { font-size: 0.78rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 3px; }
+dl.facts dd { margin: 0; }
+details { margin-top: 28px; }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; min-width: 640px; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--soft); }
+
+/* create */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0; }
+.card h3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.badge { font: 600 0.7rem var(--font-body); text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 8px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); }
+.codebox { position: relative; margin: 8px 0 12px; }
+pre { margin: 0; padding: 12px; padding-right: 76px; background: var(--soft); border-radius: 6px; overflow-x: auto; white-space: pre; }
+.copy {
+  position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 2px 10px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink);
+  font: 500 0.8rem var(--font-body); cursor: pointer;
+}
+.small { font-size: 0.88rem; color: var(--ink-2); }
+ul.plain { margin: 0 0 12px; padding-left: 1.2rem; }
+ul.plain li { margin-bottom: 4px; }
+
+/* choose */
+.q-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 720px) { .q-grid { grid-template-columns: minmax(0, 1fr); } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.opt input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.result .tag { display: inline-block; font: 600 0.72rem var(--font-body); text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); margin-bottom: 8px; }
+.result h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.skillnote { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.btn { min-height: 40px; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font: 500 0.9rem var(--font-body); cursor: pointer; }
+.btn:hover { background: var(--soft); }
+
+/* header row and theme toggle */
+.head-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
+.head-text { flex: 1 1 20rem; min-width: 0; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; padding: 6px 16px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); color: var(--ink); font: 500 0.9rem var(--font-body); cursor: pointer; white-space: nowrap; }
+.theme-toggle:hover { background: var(--soft); }
+.theme-toggle svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="wrap" lang="en">
+  <header class="head-row">
+    <div class="head-text">
+      <h1>Agents Field Guide</h1>
+      <p class="lede">Subagents, teammates, workflows and skills in Claude Code: which agents exist, how they differ, how to set each one up, and how to choose.</p>
+    </div>
+    <button type="button" id="themeToggle" class="theme-toggle">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+      <span id="themeToggleLabel">Dark mode</span>
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-agents" aria-controls="panel-agents" aria-selected="true">Agents</button>
+    <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
+    <button role="tab" id="tab-create" aria-controls="panel-create" aria-selected="false" tabindex="-1">Create</button>
+    <button role="tab" id="tab-choose" aria-controls="panel-choose" aria-selected="false" tabindex="-1">Which one?</button>
+  </div>
+
+  <main>
+    <!-- AGENTS -->
+    <section id="panel-agents" role="tabpanel" aria-labelledby="tab-agents">
+      <h2>Built-in agents</h2>
+      <p>Seven agent types ship with Claude Code. Plugins and your own agent files add more.</p>
+      <div class="row">
+        <div class="field">
+          <label for="agentSearch">Search</label>
+          <input type="search" id="agentSearch" placeholder="security, deploy, SEO">
+        </div>
+      </div>
+      <p class="count" id="agentCount" aria-live="polite"></p>
+      <ul class="agents" id="agentList"></ul>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <h2>Subagent, teammate, workflow</h2>
+      <p>The difference is who talks to whom, and who holds the plan.</p>
+      <fieldset>
+        <legend>Show</legend>
+        <div class="seg">
+          <input type="radio" name="kind" id="k-sub" value="sub" checked><label for="k-sub">Subagent</label>
+          <input type="radio" name="kind" id="k-team" value="team"><label for="k-team">Teammate</label>
+          <input type="radio" name="kind" id="k-wf" value="wf"><label for="k-wf">Workflow</label>
+        </div>
+      </fieldset>
+      <div class="cmp">
+        <div class="diagram" id="diagram" aria-live="polite"></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <details>
+        <summary>Side-by-side table</summary>
+        <div class="scroll" id="tableWrap"></div>
+      </details>
+    </section>
+
+    <!-- CREATE -->
+    <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" hidden>
+      <h2>How to create each one</h2>
+      <p>Settings below come from the agent teams page on code.claude.com. Edit your own settings files yourself; nothing here changes them.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Custom subagent</h3>
+          <p>A Markdown file with frontmatter. Put it in <code>.claude/agents/</code> for one project or <code>~/.claude/agents/</code> for all projects, or run <code>/agents</code>. The description is what gets matched, so write it as "use when...".</p>
+          <div class="codebox">
+            <pre id="code-agent">---
+name: security-reviewer
+description: Reviews code for auth, injection and secret-handling problems. Use after backend changes.
+tools: Read, Grep, Glob
+model: sonnet
+---
+Report file, line and a concrete failure scenario. Do not edit files.</pre>
+            <button class="copy" data-copy="code-agent" aria-label="Copy subagent file">Copy</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Workflow</h3>
+          <p>No file to create. Ask in your own words and describe the stages. The script holds the orchestration and the agents report to it.</p>
+          <div class="codebox">
+            <pre id="code-wf">Use a workflow: research flights, hotels and activities in parallel,
+then match arrival and departure times to check-in and check-out,
+then flag conflicts.</pre>
+            <button class="copy" data-copy="code-wf" aria-label="Copy workflow prompt">Copy</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Agent team <span class="badge">Experimental</span></h3>
+          <p>Off by default. Enable it with an environment variable, in your shell or in <code>settings.json</code>, then describe the team in plain language. There is no slash command or flag for creating one.</p>
+          <div class="codebox">
+            <pre id="code-env">{ "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }</pre>
+            <button class="copy" data-copy="code-env" aria-label="Copy settings snippet">Copy</button>
+          </div>
+          <div class="codebox">
+            <pre id="code-team">Create an agent team: one teammate on the API, one on the UI,
+one on tests. Use Sonnet for each.</pre>
+            <button class="copy" data-copy="code-team" aria-label="Copy team prompt">Copy</button>
+          </div>
+          <ul class="plain small">
+            <li>Needs an interactive session. With <code>-p</code> or the Agent SDK, named subagents stay ordinary subagents.</li>
+            <li>Display: in-process by default; split panes need tmux or iTerm2 (<code>"teammateMode": "auto"</code> in <code>~/.claude/settings.json</code>).</li>
+            <li>Limits: one team per session, no nested teams, teammates inherit the lead's permission mode.</li>
+            <li>Not confirmed in the docs: the minimum version, and the exact spelling of the in-process mode value.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Skill</h3>
+          <p>Saved instructions that load when a task matches. A skill runs no agents itself, but it can say which pattern to use and hold your standing preferences.</p>
+          <ul class="plain">
+            <li>Worth writing after you have repeated the same preferences or corrections two or three times.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHOOSE -->
+    <section id="panel-choose" role="tabpanel" aria-labelledby="tab-choose" hidden>
+      <h2>Which one fits?</h2>
+      <p>Answer two questions. The recommendation updates as you go.</p>
+      <div class="row"><button class="btn" id="presetTrip" type="button">Try the trip-planning example</button></div>
+      <div class="q-grid">
+        <div>
+          <fieldset>
+            <legend>What is the shape of the work?</legend>
+            <label class="opt"><input type="radio" name="shape" value="single"><span>One focused task</span></label>
+            <label class="opt"><input type="radio" name="shape" value="independent" checked><span>Several independent parts, merged at the end</span></label>
+            <label class="opt"><input type="radio" name="shape" value="staged"><span>Stages where each needs the output of the one before</span></label>
+            <label class="opt"><input type="radio" name="shape" value="negotiate"><span>Roles that must react to each other and revise while working</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Will you repeat this the same way?</legend>
+            <label class="opt"><input type="radio" name="repeat" value="no" checked><span>No, a one-off</span></label>
+            <label class="opt"><input type="radio" name="repeat" value="yes"><span>Yes, same shape every time</span></label>
+          </fieldset>
+          <label class="opt"><input type="checkbox" id="prefs"><span>I want my preferences and procedure saved for next time</span></label>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- data ---------- */
+  var GROUP_LABEL = { builtin: "Built in" };
+  var AGENTS = [
+    { g: "builtin", name: "claude", desc: "Catch-all for tasks that fit no more specific agent. The default in FleetView.", tools: "All tools" },
+    { g: "builtin", name: "general-purpose", desc: "Researches complex questions, searches for code and runs multi-step tasks.", tools: "All tools" },
+    { g: "builtin", name: "Explore", desc: "Read-only sweep across many files, directories or naming conventions. Returns conclusions, not file dumps.", tools: "All except Agent, Artifact tools, ExitPlanMode, Edit, Write, NotebookEdit" },
+    { g: "builtin", name: "Plan", desc: "Designs implementation plans, picks out critical files and weighs trade-offs.", tools: "Same set as Explore" },
+    { g: "builtin", name: "claude-code-guide", desc: "Answers questions about Claude Code, the Agent SDK, the Claude API and plugin evals.", tools: "Glob, Grep, Read, WebFetch, WebSearch" },
+    { g: "builtin", name: "statusline-setup", desc: "Configures the Claude Code status line.", tools: "Read, Edit" },
+    { g: "builtin", name: "web-fetch", desc: "Reads public web pages when the session has no WebFetch tool of its own. Fails on private or authenticated URLs.", tools: "WebFetch" }
+  ];
+
+  var KINDS = {
+    sub: {
+      label: "Subagent",
+      aria: "Main agent connected to three subagents, each by a two-way line. The subagents are not connected to each other.",
+      facts: [
+        ["Talks to", "Only the caller (me)"],
+        ["Context", "Its own, discarded after it reports"],
+        ["Coordination", "I decide each step"],
+        ["Best for", "One focused side task, or a few independent ones in parallel"],
+        ["Cost", "Lowest"],
+        ["Needs", "Nothing to enable"],
+        ["Limit", "Cannot message other agents"]
+      ]
+    },
+    team: {
+      label: "Teammate",
+      aria: "A lead connected to three teammates. The teammates are connected to each other and all sit on a shared task list.",
+      facts: [
+        ["Talks to", "The lead and each other, by name"],
+        ["Context", "Its own persistent session"],
+        ["Coordination", "Shared task list; teammates claim unblocked tasks"],
+        ["Best for", "Long work where roles hand off or push back on each other"],
+        ["Cost", "Highest: each teammate is a full session"],
+        ["Needs", "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 and an interactive session"],
+        ["Limit", "One team per session, no nesting, no /resume for in-process teammates"]
+      ]
+    },
+    wf: {
+      label: "Workflow",
+      aria: "Main writes a script. The script runs three agents in parallel, then a merge step returns one result to main.",
+      facts: [
+        ["Talks to", "No one directly; the script passes data between stages"],
+        ["Context", "Its own per agent"],
+        ["Coordination", "The script holds the logic"],
+        ["Best for", "Fixed multi-stage pipelines such as review, verify, merge"],
+        ["Cost", "Grows with the number of agents"],
+        ["Needs", "You ask for it in your own words, such as \"use a workflow\""],
+        ["Limit", "Cost grows with every agent, so keep the stages few"]
+      ]
+    }
+  };
+
+  var SVG = {
+    sub:
+      '<svg viewBox="0 0 320 200" role="img" aria-label="' + KINDS.sub.aria + '">' +
+      '<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0L10 5L0 10z"/></marker></defs>' +
+      '<rect class="n hot" x="110" y="10" width="100" height="34" rx="6"/><text class="t on" x="160" y="32">Main</text>' +
+      '<line class="ln" x1="140" y1="44" x2="60" y2="126" marker-start="url(#ma)" marker-end="url(#ma)"/>' +
+      '<line class="ln" x1="160" y1="44" x2="160" y2="126" marker-start="url(#ma)" marker-end="url(#ma)"/>' +
+      '<line class="ln" x1="180" y1="44" x2="260" y2="126" marker-start="url(#ma)" marker-end="url(#ma)"/>' +
+      '<rect class="n" x="20" y="130" width="80" height="34" rx="6"/><text class="t" x="60" y="152">Agent 1</text>' +
+      '<rect class="n" x="120" y="130" width="80" height="34" rx="6"/><text class="t" x="160" y="152">Agent 2</text>' +
+      '<rect class="n" x="220" y="130" width="80" height="34" rx="6"/><text class="t" x="260" y="152">Agent 3</text>' +
+      '<text class="cap" x="160" y="188">Each agent reports only to Main</text></svg>',
+    team:
+      '<svg viewBox="0 0 320 200" role="img" aria-label="' + KINDS.team.aria + '">' +
+      '<defs><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0L10 5L0 10z"/></marker></defs>' +
+      '<rect class="n hot" x="110" y="8" width="100" height="32" rx="6"/><text class="t on" x="160" y="29">Lead</text>' +
+      '<line class="ln" x1="140" y1="40" x2="52" y2="100" marker-end="url(#mb)"/>' +
+      '<line class="ln" x1="160" y1="40" x2="160" y2="100" marker-end="url(#mb)"/>' +
+      '<line class="ln" x1="180" y1="40" x2="268" y2="100" marker-end="url(#mb)"/>' +
+      '<rect class="n" x="14" y="104" width="76" height="32" rx="6"/><text class="t" x="52" y="125">Mate 1</text>' +
+      '<rect class="n" x="122" y="104" width="76" height="32" rx="6"/><text class="t" x="160" y="125">Mate 2</text>' +
+      '<rect class="n" x="230" y="104" width="76" height="32" rx="6"/><text class="t" x="268" y="125">Mate 3</text>' +
+      '<line class="ln" x1="92" y1="120" x2="120" y2="120" marker-start="url(#mb)" marker-end="url(#mb)"/>' +
+      '<line class="ln" x1="200" y1="120" x2="228" y2="120" marker-start="url(#mb)" marker-end="url(#mb)"/>' +
+      '<rect class="n" x="14" y="152" width="292" height="28" rx="6"/><text class="t" x="160" y="170">Shared task list</text>' +
+      '<text class="cap" x="160" y="196">Teammates message each other directly</text></svg>',
+    wf:
+      '<svg viewBox="0 0 320 214" role="img" aria-label="' + KINDS.wf.aria + '">' +
+      '<defs><marker id="mc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0L10 5L0 10z"/></marker></defs>' +
+      '<rect class="n hot" x="80" y="6" width="160" height="28" rx="6"/><text class="t on" x="160" y="25">Main writes a script</text>' +
+      '<line class="ln" x1="160" y1="34" x2="160" y2="48" marker-end="url(#mc)"/>' +
+      '<rect class="n" x="70" y="50" width="180" height="28" rx="6"/><text class="t" x="160" y="69">Script runs in background</text>' +
+      '<line class="ln" x1="140" y1="78" x2="54" y2="100" marker-end="url(#mc)"/>' +
+      '<line class="ln" x1="160" y1="78" x2="160" y2="100" marker-end="url(#mc)"/>' +
+      '<line class="ln" x1="180" y1="78" x2="266" y2="100" marker-end="url(#mc)"/>' +
+      '<rect class="n" x="14" y="102" width="80" height="28" rx="6"/><text class="t" x="54" y="121">Agent A</text>' +
+      '<rect class="n" x="120" y="102" width="80" height="28" rx="6"/><text class="t" x="160" y="121">Agent B</text>' +
+      '<rect class="n" x="226" y="102" width="80" height="28" rx="6"/><text class="t" x="266" y="121">Agent C</text>' +
+      '<line class="ln" x1="54" y1="130" x2="140" y2="152" marker-end="url(#mc)"/>' +
+      '<line class="ln" x1="160" y1="130" x2="160" y2="152" marker-end="url(#mc)"/>' +
+      '<line class="ln" x1="266" y1="130" x2="180" y2="152" marker-end="url(#mc)"/>' +
+      '<rect class="n" x="110" y="154" width="100" height="28" rx="6"/><text class="t" x="160" y="173">Merge</text>' +
+      '<text class="cap" x="160" y="204">One result returns to Main</text></svg>'
+  };
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- tabs ---------- */
+  var TABS = ["agents", "compare", "create", "choose"];
+  function showTab(id, moveFocus) {
+    if (TABS.indexOf(id) < 0) id = "agents";
+    TABS.forEach(function (t) {
+      var on = t === id;
+      var b = $("tab-" + t);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      $("panel-" + t).hidden = !on;
+      if (on && moveFocus) b.focus();
+    });
+  }
+  TABS.forEach(function (t, i) {
+    var b = $("tab-" + t);
+    b.addEventListener("click", function () {
+      showTab(t, false);
+      try { location.hash = t; } catch (e) { /* hash routing is optional; the tab already switched */ }
+    });
+    b.addEventListener("keydown", function (e) {
+      var n = null;
+      if (e.key === "ArrowRight") n = (i + 1) % TABS.length;
+      else if (e.key === "ArrowLeft") n = (i + TABS.length - 1) % TABS.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = TABS.length - 1;
+      if (n !== null) { e.preventDefault(); showTab(TABS[n], true); }
+    });
+  });
+  window.addEventListener("hashchange", function () { showTab(location.hash.replace("#", ""), false); });
+
+  /* ---------- agents ---------- */
+  var group = "all";
+  function renderAgents() {
+    var q = $("agentSearch").value.trim().toLowerCase();
+    var list = AGENTS.filter(function (a) {
+      return (group === "all" || a.g === group) && (!q || (a.name + " " + a.desc + " " + a.tools).toLowerCase().indexOf(q) >= 0);
+    });
+    var ul = $("agentList");
+    ul.replaceChildren();
+    list.forEach(function (a) {
+      var li = el("li");
+      var left = el("div");
+      left.appendChild(el("span", "name", a.name));
+      left.appendChild(el("span", "grp", GROUP_LABEL[a.g]));
+      var right = el("div");
+      right.appendChild(el("p", "desc", a.desc));
+      right.appendChild(el("p", "tools", "Tools: " + a.tools));
+      li.appendChild(left); li.appendChild(right);
+      ul.appendChild(li);
+    });
+    if (!list.length) ul.appendChild(el("li", "empty", "No agent matches that filter."));
+    $("agentCount").textContent = "Showing " + list.length + " of " + AGENTS.length;
+  }
+  $("agentSearch").addEventListener("input", renderAgents);
+
+  /* ---------- compare ---------- */
+  function renderKind(k) {
+    $("diagram").innerHTML = SVG[k];
+    var dl = $("facts");
+    dl.replaceChildren();
+    KINDS[k].facts.forEach(function (f) {
+      dl.appendChild(el("dt", null, f[0]));
+      dl.appendChild(el("dd", null, f[1]));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="kind"]'), function (r) {
+    r.addEventListener("change", function () { if (r.checked) renderKind(r.value); });
+  });
+  (function buildTable() {
+    var t = el("table");
+    var cap = el("caption", null, "Subagent, teammate and workflow compared");
+    cap.style.cssText = "position:absolute;left:-9999px";
+    t.appendChild(cap);
+    var head = el("tr");
+    head.appendChild(el("th", null, ""));
+    ["sub", "team", "wf"].forEach(function (k) { var th = el("th", null, KINDS[k].label); th.scope = "col"; head.appendChild(th); });
+    var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
+    var tb = el("tbody");
+    KINDS.sub.facts.forEach(function (f, i) {
+      var tr = el("tr");
+      var th = el("th", null, f[0]); th.scope = "row"; tr.appendChild(th);
+      ["sub", "team", "wf"].forEach(function (k) { tr.appendChild(el("td", null, KINDS[k].facts[i][1])); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    $("tableWrap").appendChild(t);
+  })();
+
+  /* ---------- copy ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function (btn) {
+    btn.addEventListener("click", function () {
+      var pre = $(btn.getAttribute("data-copy"));
+      var text = pre.textContent;
+      function done(ok) {
+        btn.textContent = ok ? "Copied" : "Press Ctrl+C";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+      }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done(false);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, select);
+        } else { select(); }
+      } catch (e) { select(); }
+    });
+  });
+
+  /* ---------- choose ---------- */
+  function recommend(shape, repeat, prefs) {
+    var r;
+    if (shape === "single") {
+      r = { tag: "Direct or one subagent", title: "Do it directly, or hand it to one subagent",
+        body: "A single focused task needs no coordination. Use a subagent only if the reading or searching would flood the main context.",
+        next: ["Ask me to do it, or name a type such as Explore for a broad code search."] };
+    } else if (shape === "independent") {
+      r = repeat === "yes"
+        ? { tag: "Workflow", title: "Script it as a workflow",
+            body: "The parts are independent and the shape repeats, so the plan is worth writing once.",
+            next: ["Say \"use a workflow\" and list the stages.", "Keep the number of agents small; cost grows with each one."] }
+        : { tag: "Subagents", title: "Parallel subagents, merged by me",
+            body: "The parts do not depend on each other, so they run side by side and I merge the results in one pass.",
+            next: ["Name the parts and ask for parallel subagents.", "I finish with one merge and consistency pass."] };
+    } else if (shape === "staged") {
+      r = repeat === "yes"
+        ? { tag: "Workflow", title: "A workflow with one stage per step",
+            body: "Each stage feeds the next and the pipeline repeats. Independent research runs in parallel inside a stage.",
+            next: ["Say \"use a workflow\" and describe the stages in order.", "Add a final check stage that flags conflicts."] }
+        : { tag: "Staged subagents", title: "Staged subagents, coordinated by me",
+            body: "This is a dependency, not a negotiation. Research the independent parts in parallel, reconcile them in one step, then check for conflicts.",
+            next: ["Fix the anchors first, such as dates and budget.", "Run stage one in parallel, then one reconcile pass, then a conflict check."] };
+    } else {
+      r = { tag: "Agent team", title: "An agent team (experimental)",
+        body: "The roles have to react to each other's findings while they work. Teammates message each other and share a task list. They cost the most tokens.",
+        next: ["Set CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 and use an interactive session.", "Describe the team in plain language.", "If the dispute is only about an interface, settle the contract first and use subagents."] };
+    }
+    r.skill = prefs;
+    return r;
+  }
+  function renderResult() {
+    var shape = document.querySelector('input[name="shape"]:checked').value;
+    var repeat = document.querySelector('input[name="repeat"]:checked').value;
+    var r = recommend(shape, repeat, $("prefs").checked);
+    var box = $("result");
+    box.replaceChildren();
+    box.appendChild(el("span", "tag", r.tag));
+    box.appendChild(el("h3", null, r.title));
+    box.appendChild(el("p", null, r.body));
+    var ul = el("ul", "plain");
+    r.next.forEach(function (n) { ul.appendChild(el("li", null, n)); });
+    box.appendChild(ul);
+    if (r.skill) {
+      var s = el("div", "skillnote");
+      s.appendChild(el("h3", null, "Add a skill"));
+      s.appendChild(el("p", "small", "Your preferences and procedure live in a skill that loads when the task matches. It can tell me which pattern to use. It pays off once you have repeated the same corrections two or three times."));
+      box.appendChild(s);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="shape"], input[name="repeat"], #prefs'), function (i) {
+    i.addEventListener("change", renderResult);
+  });
+  $("presetTrip").addEventListener("click", function () {
+    document.querySelector('input[name="shape"][value="staged"]').checked = true;
+    document.querySelector('input[name="repeat"][value="no"]').checked = true;
+    $("prefs").checked = true;
+    renderResult();
+  });
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = "agentsGuideTheme";
+  function darkQuery() {
+    return window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  }
+  function effectiveTheme() {
+    var t = document.documentElement.dataset.theme;
+    if (t === "light" || t === "dark") return t;
+    var mq = darkQuery();
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function renderThemeLabel() {
+    $("themeToggleLabel").textContent = effectiveTheme() === "dark" ? "Light mode" : "Dark mode";
+  }
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* storage blocked or unavailable; follow the OS setting */ }
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    renderThemeLabel();
+    $("themeToggle").addEventListener("click", function () {
+      var next = effectiveTheme() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* choice applies for this visit only */ }
+      renderThemeLabel();
+    });
+    var mq = darkQuery();
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", renderThemeLabel);
+      else if (mq.addListener) mq.addListener(renderThemeLabel);
+    }
+  }
+
+  /* ---------- init ---------- */
+  initTheme();
+  renderAgents();
+  renderKind("sub");
+  renderResult();
+  showTab(location.hash.replace("#", ""), false);
+})();
+</script>
+</body>
+</html>
