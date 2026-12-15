@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך הנדסי ויזואלי: פרויקט face2voice</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-solid: #2563eb;
+    --primary-soft: #eff6ff;
+    --primary-border: #93c5fd;
+    --primary-text: #1e40af;
+    --frozen-bg: #f0f9ff;
+    --frozen-border: #0284c7;
+    --frozen-text: #075985;
+    --train-bg: #f0fdf4;
+    --train-border: #16a34a;
+    --train-text: #166534;
+    --ft-bg: #fffbeb;
+    --ft-border: #d97706;
+    --ft-text: #92400e;
+    --pending-bg: #f8fafc;
+    --pending-border: #cbd5e1;
+    --pending-text: #475569;
+    --chart-1: #2563eb;
+    --chart-2: #ea580c;
+    --warning: #d97706;
+    --canvas-bg: #ffffff;
+    --shadow-elevated: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+    --radius: 12px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-solid: #2563eb;
+      --primary-soft: #172554;
+      --primary-border: #3b82f6;
+      --primary-text: #dbeafe;
+      --frozen-bg: #0c263b;
+      --frozen-border: #38bdf8;
+      --frozen-text: #bae6fd;
+      --train-bg: #0d281b;
+      --train-border: #4ade80;
+      --train-text: #bbf7d0;
+      --ft-bg: #2e1f07;
+      --ft-border: #fbbf24;
+      --ft-text: #fde68a;
+      --pending-bg: #111827;
+      --pending-border: #334155;
+      --pending-text: #94a3b8;
+      --chart-1: #60a5fa;
+      --chart-2: #fb923c;
+      --warning: #f59e0b;
+      --canvas-bg: #0f172a;
+      --shadow-elevated: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --border-soft: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-solid: #2563eb;
+    --primary-soft: #172554;
+    --primary-border: #3b82f6;
+    --primary-text: #dbeafe;
+    --frozen-bg: #0c263b;
+    --frozen-border: #38bdf8;
+    --frozen-text: #bae6fd;
+    --train-bg: #0d281b;
+    --train-border: #4ade80;
+    --train-text: #bbf7d0;
+    --ft-bg: #2e1f07;
+    --ft-border: #fbbf24;
+    --ft-text: #fde68a;
+    --pending-bg: #111827;
+    --pending-border: #334155;
+    --pending-text: #94a3b8;
+    --chart-1: #60a5fa;
+    --chart-2: #fb923c;
+    --warning: #f59e0b;
+    --canvas-bg: #0f172a;
+    --shadow-elevated: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scrollbar-color: var(--border) var(--bg);
+    scrollbar-width: thin;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .mono {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .theme-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 1.38rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1.04rem;
+    line-height: 1.35;
+  }
+
+  p {
+    margin: 0 0 10px;
+    max-width: 72ch;
+  }
+  p:last-child { margin-bottom: 0; }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Main Tab Bar */
+  .tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 12px;
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--primary-solid);
+    border-color: var(--primary-solid);
+    color: #ffffff;
+  }
+
+  .tab-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tab-btn[aria-selected="true"] .tab-tag {
+    background: rgba(15, 23, 42, 0.38);
+    color: #ffffff;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .tab-panel[hidden] {
+    display: none;
+  }
+
+  .section-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .badge-frozen { background: var(--frozen-bg); border-color: var(--frozen-border); color: var(--frozen-text); }
+  .badge-train { background: var(--train-bg); border-color: var(--train-border); color: var(--train-text); }
+  .badge-ft { background: var(--ft-bg); border-color: var(--ft-border); color: var(--ft-text); }
+  .badge-io { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+  .badge-pending { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
+
+  /* Pipeline Explorer */
+  .pipeline-track {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pipe-node {
+    text-align: right;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pipe-node:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .pipe-node[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .pipe-title { font-weight: 700; font-size: 0.94rem; line-height: 1.3; margin-bottom: 3px; }
+  .pipe-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+  }
+
+  .detail-head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 12px;
+  }
+
+  .detail-foot {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 12px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .detail-item { display: flex; flex-direction: column; gap: 4px; }
+  .detail-item strong { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .detail-item span { font-size: 0.93rem; }
+
+  /* Generic clean grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .panel-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-box ul {
+    margin: 4px 0 0;
+    padding: 0 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.9rem;
+  }
+
+  .panel-box.is-upcoming {
+    border-style: dashed;
+    border-color: var(--border);
+    background: var(--bg);
+  }
+
+  .box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .link-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .link-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Stage 1 Visual Lab */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.95fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .canvas-frame {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+
+  .lab-controls { display: flex; flex-direction: column; gap: 14px; }
+
+  .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .seg-btn {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .seg-btn:hover { border-color: var(--primary); }
+  .seg-btn[aria-pressed="true"] { background: var(--primary-solid); border-color: var(--primary-solid); color: #ffffff; }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .action-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .action-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-2); }
+  .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .control-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+  }
+
+  .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-item { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; }
+  .stat-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+  .stat-val { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Embedded Flow Matching Sim */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .sim-canvas-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sim-canvas-box canvas {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    margin: 0 auto;
+  }
+
+  .sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .sim-time-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 200px;
+  }
+
+  .sim-time-label > span:first-child { white-space: nowrap; }
+
+  .sim-controls {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+
+  .sim-controls fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sim-controls legend {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+    padding: 0;
+  }
+
+  .sim-radio {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+
+  .sim-range-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sim-range-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .sim-stats-dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .sim-stats-dl dt { color: var(--muted); }
+  .sim-stats-dl dd { margin: 0; text-align: left; font-weight: 600; }
+
+  .sim-exp-list {
+    margin: 4px 0 0;
+    padding: 0 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.88rem;
+  }
+
+  .btn-primary {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-solid);
+    background: var(--primary-solid);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Bilingual YourTTS */
+  .callout {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-text);
+    font-size: 0.92rem;
+    max-width: none;
+  }
+
+  .tts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+
+  .tts-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tts-block.state-frozen { border-color: var(--frozen-border); background: var(--frozen-bg); color: var(--frozen-text); }
+  .tts-block.state-ft { border-color: var(--ft-border); background: var(--ft-bg); color: var(--ft-text); }
+  .tts-block-title { font-weight: 700; font-size: 0.94rem; color: var(--text); }
+  .tts-block-desc { font-size: 0.86rem; line-height: 1.5; }
+
+  .schema-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .schema-field {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  details p {
+    margin-top: 8px;
+    font-size: 0.92rem;
+  }
+
+  a { color: var(--primary); font-weight: 600; text-underline-offset: 4px; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  a.link-btn { display: inline-block; text-decoration: none; }
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .src-note { max-width: 80ch; }
+
+  .table-wrap {
+    overflow-x: auto;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+  }
+  table.ref { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.ref th, table.ref td {
+    padding: 9px 12px;
+    text-align: right;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  table.ref th { background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+  table.ref tr:last-child td { border-bottom: 0; }
+  table.ref td:first-child { white-space: nowrap; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.84rem; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: 0 0 auto; box-sizing: border-box; }
+  .dot-a { background: var(--chart-1); }
+  .dot-b { background: var(--chart-2); }
+  .dot-off { background: transparent; border: 2px solid var(--warning); }
+
+  .callout-note {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    font-size: 0.86rem;
+    color: var(--muted);
+    max-width: none;
+  }
+
+  @media (max-width: 600px) {
+    table.ref thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table.ref tr { display: block; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); }
+    table.ref tr:last-child { border-bottom: 0; }
+    table.ref td { display: block; padding: 3px 0; border: 0; white-space: normal; }
+    table.ref td::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  }
+  @media (pointer: coarse) {
+    .action-btn, .seg-btn, a.link-btn, .btn-primary { min-height: 44px; }
+    .sim-radio { padding-block: 6px; }
+  }
+
+  .answers { display: flex; flex-direction: column; gap: 10px; }
+  .answers p { margin: 0; }
+
+  @media (max-width: 960px) {
+    .pipeline-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 780px) {
+    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 14px 48px; gap: 24px; }
+    .header-top { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+    .theme-toggle { align-self: flex-end; }
+    .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tab-btn {
+      flex: 1 1 calc(50% - 4px);
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: right;
+      white-space: normal;
+      gap: 5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pipe-node, .theme-toggle, .seg-btn, .action-btn, .tab-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="header-top">
+      <h1>מדריך הנדסי ויזואלי: <span class="ltr">face2voice</span></h1>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="החלף מצב תצוגה">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        <span id="themeLabel">מצב בהיר</span>
+      </button>
+    </div>
+    <p class="muted small src-note">
+      המספרים, היעדים והשלבים כאן נלקחו מהדו"ח המקדים ומתוכנית הצוות. מה שהוא פרשנות או הצעה ולא כתוב בהם מסומן במפורש כך.
+    </p>
+  </header>
+
+  <!-- 5-Tab Navigation -->
+  <nav class="tabs-nav" role="tablist" aria-label="חלקי המדריך לפי שלבי הצנרת">
+    <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
+      <span>מפת-על</span>
+      <span class="tab-tag">מודול 0</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-preprocessing" aria-controls="panel-preprocessing" aria-selected="false" data-tab="preprocessing">
+      <span>נתונים וקידוד</span>
+      <span class="tab-tag">תשתית</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-stage1" aria-controls="panel-stage1" aria-selected="false" data-tab="stage1">
+      <span>שלב 1: ליבה</span>
+      <span class="tab-tag">מודולים 4–7</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-stage23" aria-controls="panel-stage23" aria-selected="false" data-tab="stage23">
+      <span>שלב 2–3: TTS ועברית</span>
+      <span class="tab-tag">מודולים 2, 3, 9</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
+      <span>הערכה ומצגת</span>
+      <span class="tab-tag">יעדים</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1: OVERVIEW & MODULE 0 ==================== -->
+  <section id="panel-overview" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-overview">
+    <div class="section-block">
+      <div class="section-header">
+        <h2>הצנרת המלאה מקצה לקצה</h2>
+        <p class="muted small">לחץ על כל שלב בצנרת (מימין לשמאל) כדי לראות קלט, פלט, ממדים וסטטוס אימון, או קפוץ ישר לטאב העומק שלו.</p>
+      </div>
+
+      <div class="pipeline-track" role="group" aria-label="שלבי הצנרת">
+        <button type="button" class="pipe-node" data-node="input" aria-pressed="false">
+          <div>
+            <div class="pipe-title">קלט למשתמש</div>
+            <div class="pipe-sub">תמונת פנים + טקסט</div>
+          </div>
+          <span class="badge badge-io">קלט</span>
+        </button>
+
+        <button type="button" class="pipe-node" data-node="arcface" aria-pressed="false">
+          <div>
+            <div class="pipe-title">מקודד פנים</div>
+            <div class="pipe-sub"><span class="ltr">ArcFace</span></div>
+          </div>
+          <span class="badge badge-frozen">קפוא</span>
+        </button>
+
+        <button type="button" class="pipe-node" data-node="stage1" aria-pressed="true">
+          <div>
+            <div class="pipe-title">שלב 1: ליבה גנרטיבית</div>
+            <div class="pipe-sub"><span class="ltr">OT-CFM / DDIM / MLP</span></div>
+          </div>
+          <span class="badge badge-train">מאומן מאפס</span>
+        </button>
+
+        <button type="button" class="pipe-node" data-node="emb" aria-pressed="false">
+          <div>
+            <div class="pipe-title">וקטור קול נדגם</div>
+            <div class="pipe-sub"><span class="mono">512-D (S^511)</span></div>
+          </div>
+          <span class="badge badge-io">ממשק ביניים</span>
+        </button>
+
+        <button type="button" class="pipe-node" data-node="stage2" aria-pressed="false">
+          <div>
+            <div class="pipe-title">שלב 2–3: סינתזת דיבור</div>
+            <div class="pipe-sub"><span class="ltr">YourTTS + Phonikud</span></div>
+          </div>
+          <span class="badge badge-ft">חלקי בעברית</span>
+        </button>
+
+        <button type="button" class="pipe-node" data-node="watermark" aria-pressed="false">
+          <div>
+            <div class="pipe-title">חותמת מים ופלט</div>
+            <div class="pipe-sub"><span class="ltr">AudioSeal → WAV</span></div>
+          </div>
+          <span class="badge badge-frozen">קפוא</span>
+        </button>
+      </div>
+
+      <div id="nodeDetail" class="detail-panel" aria-live="polite"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>המפה המנטלית (מודול 0 — בלי נוסחאות)</h2>
+        <p class="muted small">ארבע משפחות המודלים שנפגוש בפרויקט: איך כל אחת מפיקה קול מתוך רעש או פנים, ומה התפקיד שלה במערכת.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>רגרסיה (<span class="ltr">MLP</span>)</h3>
+            <span class="badge badge-io">צעד 1</span>
+          </div>
+          <p class="small">מנחשת וקטור קול אחד ישירות מהפנים. כשהמיפוי הוא אחד-לרבים, היא מתכנסת לממוצע — קול גנרי ומטושטש.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> קו בסיס בשלב 1 שמדגים למה צריך מודל גנרטיבי.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3><span class="ltr">VAE</span></h3>
+            <span class="badge badge-io">צעד 1</span>
+          </div>
+          <p class="small">דוחס קול למרחב פנימי מסודר ומשחזר ממנו בקפיצה אחת. מהיר מאוד, אך משלם מעט בחדות השחזור.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> הלב של <span class="ltr">YourTTS</span> (<span class="ltr">VITS</span>) בשלב 2, והבסיס להבנת הפסד הדיפוזיה.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>דיפוזיה (<span class="ltr">DDIM</span>)</h3>
+            <span class="badge badge-ft">20–50 צעדים</span>
+          </div>
+          <p class="small">הורסת קול בהדרגה עם רעש ולומדת לנקות אותו צעד-אחר-צעד. מפיקה קולות חדים, אך המסלול מפותל יחסית.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> מודל ההשוואה (Comparator) בשלב 1.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3><span class="ltr">Flow Matching</span></h3>
+            <span class="badge badge-train">5–10 צעדים</span>
+          </div>
+          <p class="small">לומדת שדה מהירויות שמוביל מרעש אל קול במסלול כמעט ישר. מהירה יותר מדיפוזיה ופשוטה יותר לאימון.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> המודל הראשי (<span class="ltr">OT-CFM + CFG</span>) בשלב 1.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>איך ללמוד עם הדף</h2>
+        <p class="muted small">הדף הוא מפה וסימולציה. הגזירות והקוד נמצאים בקבצים הבאים; כל מודול בתוכנית הלימוד מפנה לחלק המתאים.</p>
+      </div>
+      <div class="link-row">
+        <a class="link-btn" href="flow-matching-sim.html">סימולציית Flow Matching עצמאית</a>
+        <span class="schema-field">תוכנית הלימוד (מודולים 0–9): <span class="mono">notes/study-plan.md</span></span>
+        <span class="schema-field">מחברת 2D (<span class="ltr">Score, DDPM/DDIM, OT-CFM, CFG</span>): <span class="mono">notes/01_generative_models_2d.ipynb</span></span>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>סימונים בדו"ח ובדף</h2>
+        <p class="muted small">אותם סימנים מופיעים בדו"ח, במחברת ובקוד. שימו לב לכיוון הזמן: ב-Flow Matching ו-DDPM הוא הפוך.</p>
+      </div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
+        <table class="ref">
+          <caption class="small muted" style="text-align:right;padding:8px 12px;caption-side:top;">טבלת סימונים</caption>
+          <thead><tr><th scope="col">סימון</th><th scope="col">משמעות</th><th scope="col">הערה</th></tr></thead>
+          <tbody>
+            <tr><td data-label="סימון" class="mono">c ∈ S^511</td><td data-label="משמעות">וקטור פנים: <span class="ltr">ArcFace</span>, ממוצע על <span class="mono">K=8</span> פריימים, נורמת 1</td><td data-label="הערה">ערוץ ההתניה של שלב 1</td></tr>
+            <tr><td data-label="סימון" class="mono">e ∈ S^511</td><td data-label="משמעות">וקטור הקול האמיתי: <span class="ltr">H/ASP</span>, ממוצע על הקלטות, נורמת 1</td><td data-label="הערה">יעד האימון של שלב 1</td></tr>
+            <tr><td data-label="סימון" class="mono">ê</td><td data-label="משמעות">וקטור קול שנדגם: <span class="mono">e₁ / ‖e₁‖</span></td><td data-label="הערה">הקלט של <span class="ltr">YourTTS</span> בשלב 2</td></tr>
+            <tr><td data-label="סימון" class="mono">z ~ N(0, I)</td><td data-label="משמעות">רעש גאוסי ב-<span class="mono">R^512</span></td><td data-label="הערה">נקודת ההתחלה של הדגימה</td></tr>
+            <tr><td data-label="סימון"><span class="mono">τ</span> (בדו"ח), <span class="mono">t</span> (כאן)</td><td data-label="משמעות">זמן ב-<span class="ltr">Flow Matching</span>: <span class="mono">0</span> = רעש, <span class="mono">1</span> = דאטה</td><td data-label="הערה">ב-<span class="ltr">DDPM</span> הכיוון הפוך: <span class="mono">t=0</span> דאטה, <span class="mono">t=T</span> רעש</td></tr>
+            <tr><td data-label="סימון" class="mono">w_ψ(e_τ, τ | c)</td><td data-label="משמעות">רשת המהירות של <span class="ltr">CFM</span></td><td data-label="הערה">פלט: וקטור 512-D</td></tr>
+            <tr><td data-label="סימון" class="mono">ε_φ(e_t, t | c)</td><td data-label="משמעות">רשת חיזוי הרעש של <span class="ltr">DDPM</span></td><td data-label="הערה">מקבילה ל-score עד כדי סקאלה</td></tr>
+            <tr><td data-label="סימון" class="mono">g_ω(c)</td><td data-label="משמעות">קו הבסיס: רגרסיה, וקטור יחיד לכל פנים</td><td data-label="הערה">בלי רעש ובלי זמן</td></tr>
+            <tr><td data-label="סימון" class="mono">σ_min</td><td data-label="משמעות">קבוע קטן בנתיב: <span class="mono">e_τ = (1−(1−σ_min)τ)·z + τ·e</span></td><td data-label="הערה">בסימולציה כאן <span class="mono">σ_min=0</span></td></tr>
+            <tr><td data-label="סימון" class="mono">γ ≥ 0, ∅</td><td data-label="משמעות">סקאלת <span class="ltr">CFG</span> ותנאי ריק: <span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span></td><td data-label="הערה"><span class="mono">γ=0</span> הוא מודל מותנה רגיל; באימון <span class="mono">c←∅</span> בהסתברות 0.1</td></tr>
+            <tr><td data-label="סימון" class="mono">ᾱ_t</td><td data-label="משמעות">מכפלה מצטברת של <span class="mono">1−β_s</span> בלוח הזמנים (<span class="ltr">cosine</span>)</td><td data-label="הערה"><span class="mono">e_t = √ᾱ_t·e + √(1−ᾱ_t)·ε</span></td></tr>
+            <tr><td data-label="סימון" class="mono">S^511, R^512</td><td data-label="משמעות">ספרת היחידה ב-512 ממדים, והמרחב האוקלידי שבו מאמנים</td><td data-label="הערה">מנרמלים בסוף הדגימה</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PREPROCESSING ==================== -->
+  <section id="panel-preprocessing" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-preprocessing" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>הכנת נתונים וקידוד מראש (<span class="ltr">Preprocessing</span>)</h2>
+        <p class="muted small">כל וקטורי הפנים והקול מחולצים פעם אחת מראש ונשמרים על הדיסק, כך שאימון שלב 1 רץ מהר במרחב וקטורים קומפקטי.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>ערוץ הפנים (<span class="ltr">c ∈ S^511</span>)</h3>
+            <span class="badge badge-frozen">ArcFace קפוא</span>
+          </div>
+          <ul>
+            <li>סינון פריימים מטושטשים ובחירת <span class="mono">K=8</span> פריימים חזיתיים לכל דובר.</li>
+            <li>יישור פנים לפי 5 נקודות ציון (בדרך כלל: שתי עיניים, אף, שתי פינות פה).</li>
+            <li>קידוד עם <span class="ltr">ArcFace</span>, מיצוע על הפריימים ונרמול <span class="mono">L2</span> ליחידה.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>ערוץ הקול (<span class="ltr">e ∈ S^511</span>)</h3>
+            <span class="badge badge-frozen">H/ASP קפוא</span>
+          </div>
+          <ul>
+            <li>המרת אודיו ל-<span class="mono">16 kHz</span> מונו (תואם <span class="ltr">YourTTS</span> ו-<span class="ltr">AudioSeal</span>).</li>
+            <li>חיתוך שתיקות (<span class="ltr">VAD</span>) להפחתת רעשי רקע מסרטוני ראיונות.</li>
+            <li>קידוד דרך מקודד הדובר של <span class="ltr">YourTTS</span> ומיצוע על פני הקלטות לוקטור יחידה.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>ערוץ הטקסט (EN / HE)</h3>
+            <span class="badge badge-ft">Phonikud לעברית</span>
+          </div>
+          <ul>
+            <li>באנגלית (<span class="ltr">LibriTTS-R</span>): תווים גולמיים ישירות (ה-checkpoint של <span class="ltr">YourTTS</span> קורא תווים).</li>
+            <li>בעברית (<span class="ltr">SASPEECH</span>): המרה מטקסט לא מנוקד לפונמות <span class="ltr">IPA</span> מוטעמות בעזרת <span class="ltr">Phonikud</span>.</li>
+            <li>סימני <span class="ltr">IPA</span> חדשים מקבלים הטמעה מאותחלת מהאות הלטינית הקרובה ביותר + מזהה שפה <span class="mono">he</span>.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>מאגרי הנתונים וסכמת ה-Manifest המשותפת</h2>
+        <p class="muted small">כל הצוות עובד מול מבנה שדות אחיד כדי שכל שלב יתחבר לשלב הבא בלי התאמות ידניות.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel-box">
+          <h3>ארבעת מאגרי הנתונים</h3>
+          <ul>
+            <li><strong><span class="ltr">VoxCeleb2</span></strong> (מעל 6,000 דוברים): אימון שלב 1 והערכה על דוברים שלא נראו.</li>
+            <li><strong><span class="ltr">LRS3-TED</span></strong> (5,594 סרטונים): בדיקה צולבת והשוואה לספרות (<span class="ltr">Face-TTS</span>).</li>
+            <li><strong><span class="ltr">LibriTTS-R</span></strong> (585 שעות, 2,456 דוברים): סינתזה באנגלית ועוגן בבאצ'ים המעורבים.</li>
+            <li><strong><span class="ltr">SASPEECH</span></strong> (~30 שעות, דובר יחיד): התאמה ובדיקה בעברית.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <h3>שדות ה-Manifest המוסכמים</h3>
+          <p class="small muted">כל רשומה בדאטה מחזיקה את השדות הבאים:</p>
+          <div class="schema-bar">
+            <span class="schema-field mono">utterance_id</span>
+            <span class="schema-field mono">speaker_id</span>
+            <span class="schema-field mono">audio_path</span>
+            <span class="schema-field mono">text</span>
+            <span class="schema-field mono">language (en/he)</span>
+            <span class="schema-field mono">face_emb_path</span>
+            <span class="schema-field mono">voice_emb_path</span>
+          </div>
+          <p class="small muted" style="margin-top:6px;">שכבה שתיפתח לאחר הרצת הסקריפטים: סטטיסטיקות דוברים בפועל, חלוקת Train/Val/Test ובדיקת דליפת ערוץ אודיו.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: STAGE 1 ==================== -->
+  <section id="panel-stage1" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage1" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>שכבת אינטואיציה (מודול 0): למה מודל גנרטיבי ולא רגרסיה?</h2>
+        <p class="muted small">
+          לאותה תמונת פנים יש כמה קולות טבעיים ואפשריים (המחשה דו-ממדית למרחב בן 512 ממדים).
+          החלף בין שלושת המודלים ובדוק איך המסלולים מרעש אל קול נראים.
+        </p>
+        <p class="callout-note">
+          המחשה סכמטית: מיקום הקולות והצורה של המסלולים צוירו ידנית כדי להסביר את הרעיון, והם לא פלט של מודל.
+          הדגימה המחושבת במדויק נמצאת בסימולציה שמתחת.
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <div class="canvas-frame">
+          <canvas id="stage1Canvas" width="600" height="390" role="img" aria-label="הדמיה דו-ממדית של דגימת וקטורי קול מתוך מרחב קולות אפשריים עבור תמונת פנים אחת"></canvas>
+        </div>
+
+        <div class="lab-controls">
+          <div class="seg-group" role="group" aria-label="בחירת מודל בשלב 1">
+            <button type="button" class="seg-btn" data-model="regression" aria-pressed="false">רגרסיה (<span class="ltr">MLP</span>)</button>
+            <button type="button" class="seg-btn" data-model="ddim" aria-pressed="false">דיפוזיה (<span class="ltr">DDIM</span>)</button>
+            <button type="button" class="seg-btn" data-model="cfm" aria-pressed="true"><span class="ltr">OT-CFM + CFG</span></button>
+          </div>
+
+          <div id="cfgControl" class="control-box">
+            <div class="control-top">
+              <span id="cfgLabel">עוצמת הכוונה (<span class="mono">CFG γ</span>)</span>
+              <span id="cfgOut" class="mono">1.0</span>
+            </div>
+            <div class="seg-group" role="group" aria-labelledby="cfgLabel">
+              <button type="button" class="seg-btn mono" data-cfg="0" aria-pressed="false">0</button>
+              <button type="button" class="seg-btn mono" data-cfg="1" aria-pressed="true">1</button>
+              <button type="button" class="seg-btn mono" data-cfg="2" aria-pressed="false">2</button>
+              <button type="button" class="seg-btn mono" data-cfg="4" aria-pressed="false">4</button>
+            </div>
+            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין קולות; ערכים גבוהים מהדקים את הדגימות לקול התואם ביותר לפנים. הערכים הם אלה של סריקת ה-CFG בדו"ח: 0, 1, 2, 4.</div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="resampleBtn" class="action-btn">דגום 8 קולות חדשים</button>
+            <button type="button" id="togglePathsBtn" class="action-btn" aria-pressed="true">הסתר מסלולים</button>
+          </div>
+
+          <div id="modelExplain" class="panel-box" aria-live="polite"></div>
+
+          <div class="stat-row" aria-live="polite">
+            <div class="stat-item">
+              <span class="stat-label">צעדי דגימה בפרויקט</span>
+              <span id="statSteps" class="stat-val">5–10 צעדי Euler</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">פיזור בין 8 הדגימות (המחשה)</span>
+              <span id="statDiv" class="stat-val">מאוזן</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="flow-sim-section">
+      <div class="section-header">
+        <h2>סימולציית <span class="ltr">Flow Matching</span> מדויקת (שני ירחים: צעדים, <span class="ltr">ODE/SDE</span> ו-<span class="ltr">CFG</span>)</h2>
+        <p class="muted small">
+          הדאטה הוא תערובת של 20 גאוסיאנים בצורת שני ירחים (מחלקה A ומחלקה B). שדה המהירות מחושב <strong>במדויק</strong> מהנוסחה, בלי שגיאות אימון — כך רואים את התנהגות השיטה עצמה.
+        </p>
+        <div class="legend" role="group" aria-label="מקרא הסימולציה">
+          <span class="legend-item"><span class="dot dot-a" aria-hidden="true"></span>ירח A (העליון), כחול</span>
+          <span class="legend-item"><span class="dot dot-b" aria-hidden="true"></span>ירח B (התחתון), כתום</span>
+          <span class="legend-item"><span class="dot dot-off" aria-hidden="true"></span>טבעת ריקה: נחתה מחוץ לדאטה</span>
+        </div>
+        <div class="link-row">
+          <a class="link-btn" href="flow-matching-sim.html">הגרסה העצמאית</a>
+          <span class="schema-field">אותו דבר עם רשת מאומנת (חלק 3–4): <span class="mono">notes/01_generative_models_2d.ipynb</span></span>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-canvas-box">
+          <canvas id="fmCv" role="img" aria-describedby="fmStats"></canvas>
+          <div class="sim-bar">
+            <label class="sim-time-label">
+              <span>זמן <span class="mono">t</span></span>
+              <input id="fmTview" type="range" min="0" max="1" step="0.01" value="1" class="ltr">
+              <span id="fmTviewOut" class="mono" style="min-width:38px;">1.00</span>
+            </label>
+            <button id="fmPlay" type="button" class="btn-primary">הפעל אנימציה</button>
+            <button id="fmReseed" type="button" class="action-btn">רעש חדש</button>
+          </div>
+          <p class="small muted">
+            בזמן <span class="mono">t=0</span> רעש גאוסי, בזמן <span class="mono">t=1</span> דאטה. נקודה מלאה: דגימה שנחתה על ירח; טבעת ריקה: דגימה שנחתה מחוץ לדאטה (מעל 3 סטיות תקן).
+          </p>
+        </div>
+
+        <div class="sim-controls" aria-label="פרמטרים לסימולציית Flow Matching">
+          <fieldset>
+            <legend>דוגם</legend>
+            <label class="sim-radio"><input type="radio" name="fmSampler" value="ode" checked> ODE (דטרמיניסטי, כמו Flow Matching ו-DDIM)</label>
+            <label class="sim-radio"><input type="radio" name="fmSampler" value="sde"> SDE (מוסיף רעש בכל צעד, באופן דומה ל-DDPM)</label>
+          </fieldset>
+
+          <label class="sim-range-label" id="fmEtaWrap">
+            <span class="sim-range-top"><span>עוצמת רעש ב-SDE <span class="mono">η</span></span><span id="fmEtaOut" class="mono">1.0</span></span>
+            <input id="fmEta" type="range" min="0" max="3" step="0.1" value="1" class="ltr">
+          </label>
+
+          <label class="sim-range-label">
+            <span class="sim-range-top"><span>מספר צעדים</span><span id="fmStepsOut" class="mono">32</span></span>
+            <input id="fmSteps" type="range" min="0" max="7" step="1" value="5" class="ltr" aria-describedby="fmStepsHint">
+            <span id="fmStepsHint" class="small muted mono" style="text-align:left;">1, 2, 4, 8, 16, 32, 64, 128</span>
+          </label>
+
+          <fieldset>
+            <legend>התניה (מה לבקש מהמודל)</legend>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="none" checked> בלי התניה</label>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="0"> רק ירח A (עליון)</label>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="1"> רק ירח B (תחתון)</label>
+          </fieldset>
+
+          <label class="sim-range-label" id="fmGammaWrap">
+            <span class="sim-range-top"><span>סקאלת CFG <span class="mono">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
+            <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr">
+            <span class="small muted mono" style="text-align:left;">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
+            <span class="small muted">אותה מוסכמה כמו משוואה 2 בדו"ח המקדים: <span class="mono">γ=0</span> הוא מודל מותנה רגיל.</span>
+          </label>
+
+          <fieldset>
+            <legend>תצוגה</legend>
+            <label class="sim-radio"><input id="fmShowTraj" type="checkbox" checked> מסלולים</label>
+            <label class="sim-radio"><input id="fmShowField" type="checkbox"> שדה המהירות בזמן <span class="mono">t</span></label>
+            <label class="sim-radio"><input id="fmShowData" type="checkbox" checked> דוגמאות אמת</label>
+          </fieldset>
+
+          <label class="sim-range-label">
+            <span class="sim-range-top"><span>מספר דגימות</span><span id="fmNOut" class="mono">400</span></span>
+            <input id="fmN" type="range" min="50" max="1500" step="50" value="400" class="ltr">
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel-box">
+          <h3>מדדים על הדגימות הנוכחיות</h3>
+          <dl id="fmStats" class="sim-stats-dl" aria-live="polite"></dl>
+          <p class="small muted">"כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת — מדד פשוט לגיוון. גם דגימה מושלמת מגאוסיאן דו-ממדי נמצאת מעל 3 סטיות תקן בכ-1% מהמקרים (<span class="mono">e^−4.5 ≈ 1.1%</span>), ולכן "מחוץ לדאטה" לא יגיע לאפס.</p>
+        </div>
+
+        <div class="panel-box">
+          <h3>ניסויים מומלצים לעשות כאן</h3>
+          <ol class="sim-exp-list">
+            <li><strong>צעד אחד:</strong> שים את מספר הצעדים על 1 — לאן כל הדגימות נוחתות, ולמה?</li>
+            <li><strong>4 מול 32:</strong> כמה צעדים צריך עד שהמדד "מחוץ לדאטה" יורד כמעט לאפס?</li>
+            <li><strong>מסלולים עקומים:</strong> הזז את <span class="mono">t</span> והצג שדה מהירות — למה המסלולים עקומים למרות אימון על קווים ישרים?</li>
+            <li><strong>סריקת CFG:</strong> בחר ירח A ועבור על <span class="mono">γ = 0, 1, 2, 4</span> ואז <span class="mono">8</span> — מה קורה לכיסוי ולדיוק?</li>
+            <li><strong>ODE מול SDE:</strong> השווה בין שניהם ב-128 צעדים מול 8 צעדים.</li>
+          </ol>
+        </div>
+      </div>
+
+      <details>
+        <summary>מה אמור לצאת בניסויים (ערכים מהסימולציה, כ-1500 דגימות; אצלך עם 400 דגימות המספרים יזוזו מעט)</summary>
+        <div class="answers">
+          <p><strong>1. צעד אחד:</strong> בלי התניה כל הדגימות נוחתות בנקודה אחת, ממוצע הדאטה <span class="mono">(0, 0)</span>: 100% מחוץ לדאטה וכיסוי <span class="mono">0/20</span>. ב-<span class="mono">t=0</span> הנקודה היא רעש טהור שלא תלוי בדאטה, אז המהירות הממוצעת היא <span class="mono">E[x₁] − x</span>, וצעד אוילר באורך 1 נוחת בדיוק על <span class="mono">E[x₁]</span>. עם התניה על ירח A הכול נוחת על ממוצע הירח, בערך <span class="mono">(−0.8, 0.5)</span>, שקרוב לקצה של ירח B: "מחוץ לדאטה" יוצא 0% אבל "על המטרה" גם 0%. זו אותה בעיה של הרגרסיה: ממוצע של קולות אפשריים הוא לא קול אפשרי.</p>
+          <p><strong>2. 4 מול 32:</strong> "מחוץ לדאטה" יורד בערך כך: 4 צעדים 11%, 8 צעדים 3.4%, 16 צעדים 0.8%, 32 צעדים 0.7%. אחרי כ-16 צעדים מגיעים לרצפה של כ-1%, לא לאפס.</p>
+          <p><strong>3. מסלולים עקומים:</strong> האימון משתמש בקווים ישרים בין זוגות (רעש, דאטה), אבל השדה בנקודה <span class="mono">x</span> הוא הממוצע של כל הקווים שעוברים דרכה. איפה שהרבה קווים נחתכים, הממוצע מצביע לכיוון ביניים ולא ישר לירח מסוים. המסלול היה ישר רק אילו הדאטה היה נקודה אחת.</p>
+          <p><strong>4. סריקת CFG על ירח A (32 צעדים, ODE):</strong> הכיסוי יורד <span class="mono">10, 10, 9, 7, 5</span> מתוך 10 עבור <span class="mono">γ = 0, 1, 2, 4, 8</span>. "על המטרה" כמעט לא זז (98.5–99.7% עד <span class="mono">γ=4</span>), כי הדיוק כבר רווי, ובסוף יש ירידה ל-92% ו-8% מחוץ לדאטה ב-<span class="mono">γ=8</span>. הדגימות נסחפות לקצה הרחוק של ירח A (ממוצע <span class="mono">x</span> עובר מ-−0.8 ל-−2.2), הרחק מירח B. זה אותו מתח בין התאמה לגיוון שהדו"ח בודק ב-<span class="mono">γ ∈ {0,1,2,4}</span>, עם מדד הגיוון כמדד הראשי.</p>
+          <p><strong>5. ODE מול SDE:</strong> עם <span class="mono">η=1</span> ב-8 צעדים: SDE כ-1.9% מחוץ לדאטה מול ODE כ-3.4%; ב-128 צעדים כ-0.5% מול כ-0.9%. הרעש של ה-SDE מתקן חלק משגיאת הדיסקרטיזציה בצעדים מעטים, ובתמורה אין עוד התאמה אחד-לאחד בין רעש התחלתי לקול.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>איך הסימולציה מחושבת (המתמטיקה המדויקת)</summary>
+        <p>מסלול ההסתברות: <span class="mono">x_t = t·x₁ + (1−t)·ε</span> עם <span class="mono">ε ~ N(0, I)</span> (ה-<span class="mono">z</span> של הדו"ח) ו-<span class="mono">σ_min = 0</span>. לכל רכיב <span class="mono">k</span> עם מרכז <span class="mono">μ_k</span> וסטיית תקן <span class="mono">s</span> מתקיים <span class="mono">x_t | k ~ N(t·μ_k, v_t·I)</span> כאשר <span class="mono">v_t = t²s² + (1−t)²</span>.</p>
+        <p>המהירות האנליטית היא <span class="mono">u_k = μ_k + ((t·s² − (1−t)) / v_t)·(x − t·μ_k)</span> ממושקל לפי הסתברות אפוסטריורית, וה-SDE הוא <span class="mono">dx = [u + ½σ_t²·∇log p_t] dt + σ_t dW</span> עם <span class="mono">σ_t = η(1−t)</span>.</p>
+        <p>הקשר בין מהירות ל-score בנתיב הזה: <span class="mono">∇log p_t(x) = (t·u_t(x) − x) / (1−t)</span>, ולהפך <span class="mono">u_t(x) = (x + (1−t)·∇log p_t(x)) / t</span>. אפשר להמיר כל אחד מהם בשני, וזה מה שמאפשר לקבל SDE משדה מהירות. הזהות נבדקה מספרית על שדה הסימולציה (שגיאה בסדר גודל 1e-14).</p>
+        <p>מגבלות: כאן השדה מחושב מהנוסחה, בלי רשת. ברשת מאומנת יש שגיאת קירוב, והמרחב הוא 512 ממדים ולא 2, אבל מבנה הדגימה והמתח בין צעדים, רעש ו-CFG זהה.</p>
+      </details>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>נדבכי העומק שייפתחו בטאב הזה (מודולים 4–7)</h2>
+        <p class="muted small">בכל פעם שנסיים מודול ליבה בתוכנית הלימודים, נוסיף לכאן את הארכיטקטורה המדויקת, המשוואות וההסבר ההנדסי.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3>פונקציית ה-Score ו-<span class="ltr">Denoising Score Matching</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 4</span>
+          </div>
+          <p class="small muted">מהו שדה ה-Score, איך נוסחת Tweedie מקשרת אותו לניקוי רעש, ולמה דגימת Langevin נכשלת באזורים דלילים בלי ריבוי סקאלות רעש.</p>
+        </article>
+
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3>מודל ההשוואה: <span class="ltr">DDPM / DDIM</span> ו-<span class="ltr">Cosine Schedule</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 5</span>
+          </div>
+          <p class="small muted">גזירת תהליך ההוספה של רעש בצורה סגורה, שקילות חיזוי רעש ל-Score, ולמה <span class="ltr">DDIM</span> הדטרמיניסטי מאפשר לדלג ל-20–50 צעדים.</p>
+        </article>
+
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3>המודל הראשי: <span class="ltr">OT-CFM</span> וארכיטקטורת <span class="ltr">Residual MLP + FiLM</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 6</span>
+          </div>
+          <p class="small muted">משוואה 1 מהדו"ח המקדים, ממדי השכבות (~14M פרמטרים), הזרקת זמן ופנים דרך <span class="ltr">FiLM</span>, ולמה מסלולים מתעקמים בזמן דגימה למרות אימון ישר.</p>
+        </article>
+
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 7</span>
+          </div>
+          <p class="small muted">השמטת תנאי הפנים בהסתברות <span class="mono">p_uncond=0.1</span>, משוואה 2 של <span class="ltr">CFG</span>, וסריקת <span class="mono">γ ∈ {0, 1, 2, 4}</span> למדידת התאמה מול גיוון.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: STAGE 2 & 3 ==================== -->
+  <section id="panel-stage23" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage23" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>שלב 2 ו-3: איך <span class="ltr">YourTTS</span> עובד באנגלית ובעברית בלי קריסת דובר?</h2>
+        <p class="muted small">
+          מאגר העברית (<span class="ltr">SASPEECH</span>) מכיל דובר יחיד. החלף שפה כדי לראות אילו רכיבים ב-<span class="ltr">YourTTS</span> נשארים קפואים לחלוטין ואילו מתעדכנים ב-Fine-tuning.
+        </p>
+      </div>
+
+      <div class="seg-group" style="max-width:360px;" role="group" aria-label="בחירת שפת סינתזה">
+        <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">מסלול אנגלית (<span class="ltr">en</span>)</button>
+        <button type="button" class="seg-btn" data-lang="he" aria-pressed="false">מסלול עברית (<span class="ltr">he</span>)</button>
+      </div>
+
+      <div id="langSummary" class="callout" aria-live="polite"></div>
+      <div id="ttsGrid" class="tts-grid" aria-live="polite"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>נדבכי העומק שייפתחו בטאב הזה (מודולים 2, 3, 9)</h2>
+        <p class="muted small">איך בנוי <span class="ltr">VITS / YourTTS</span> מבפנים — מהמתמטיקה של <span class="ltr">VAE</span> ו-Flows ועד ההרצה בפועל עם <span class="ltr">Phonikud</span> ו-<span class="ltr">AudioSeal</span>.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3><span class="ltr">Conditional VAE</span> ו-<span class="ltr">ELBO</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 2</span>
+          </div>
+          <p class="small muted">למה <span class="ltr">VITS</span> מאומן עם הפסד <span class="ltr">KL</span>, ואיך הקפאת ה-Posterior Encoder וה-Decoder מבטלת את הצורך באימון <span class="ltr">GAN</span> בהתאמה לעברית.</p>
+        </article>
+
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3><span class="ltr">Normalizing Flow</span> בתוך <span class="ltr">VITS</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 3</span>
+          </div>
+          <p class="small muted">איך טרנספורמציה הפיכה משפרת את גמישות ה-Prior של הטקסט והקול, ואיך זה מוביל רעיונית ל-<span class="ltr">Flow Matching</span>.</p>
+        </article>
+
+        <article class="panel-box is-upcoming">
+          <div class="box-head">
+            <h3>מחסנית הדיבור: <span class="ltr">YourTTS + Phonikud + AudioSeal</span></h3>
+            <span class="badge badge-pending">ייפתח במודול 9</span>
+          </div>
+          <p class="small muted">דיאגרמת בלוקים מלאה של <span class="ltr">YourTTS</span>, מיפוי סימני ה-IPA החדשים בעברית, והטמעת חותמת המים על כל פלט <span class="mono">16 kHz</span>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: EVALUATION & PRESENTATION Q&A ==================== -->
+  <section id="panel-evaluation" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-evaluation" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>יעדי ההצלחה הכמותיים לפי שלב</h2>
+        <p class="muted small">המדדים שהוגדרו בדו"ח המקדים ויהוו את טבלאות התוצאות במצגת (10 דקות) ובדו"ח הסופי.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel-box">
+          <h3>שלב 1 — ליבה גנרטיבית (אנגלית)</h3>
+          <ul>
+            <li>התאמת מגדר בין הפנים לקול: לפחות <span class="mono">90%</span>.</li>
+            <li>קרבת דובר (<span class="ltr">SECS</span>) גבוהה מקו בסיס של פנים אקראיות בלפחות <span class="mono">0.12</span>.</li>
+            <li>התאמת פנים-קול מתוך 5 אפשרויות: לפחות <span class="mono">35%</span> (ניחוש מקרי הוא <span class="mono">20%</span>).</li>
+            <li>המודל הראשי (<span class="ltr">CFM</span>) מגוון יותר מרגרסיה ולפחות ברמה של <span class="ltr">DDIM</span> ב-10 צעדים או פחות.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <h3>שלב 2 — סינתזה באנגלית</h3>
+          <ul>
+            <li>מפעילים את <span class="ltr">YourTTS</span> קפוא לגמרי על וקטורי הקול שנדגמו.</li>
+            <li>ציון טבעיות (<span class="ltr">UTMOS</span>) של לפחות <span class="mono">3.5</span>.</li>
+            <li>שיעור שגיאות מילים (<span class="ltr">Whisper WER</span>) של לכל היותר <span class="mono">6%</span> על משפטי בדיקה מ-<span class="ltr">LibriTTS-R</span>.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <h3>שלב 3 — התאמה לעברית ושימור זהות</h3>
+          <ul>
+            <li>שיעור שגיאות תווים בעברית (<span class="ltr">SASPEECH CER</span>) של לכל היותר <span class="mono">12%</span>.</li>
+            <li>ירידה בטבעיות באנגלית (<span class="ltr">UTMOS</span>) אחרי האימון המשולב: לכל היותר <span class="mono">0.15</span>.</li>
+            <li>שימור זהות דובר בין אנגלית לעברית עבור אותו וקטור קול (<span class="ltr">EN-HE SECS</span>): לפחות <span class="mono">0.72</span>.</li>
+            <li>התאמת מגדר בעברית בטווח של עד <span class="mono">5%</span> מההתאמה באנגלית.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>איך כל מדד מחושב</h2>
+        <p class="muted small">ההגדרות נגזרות מהדו"ח המקדים ומתוכנית הצוות. סעיפים שמסומנים "פרשנות" לא מפורטים שם, ושווה לאשר אותם עם מי שמממש את ההערכה (אדם 4 בתוכנית).</p>
+      </div>
+
+      <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת הגדרות מדדים (ניתנת לגלילה)">
+        <table class="ref">
+          <caption class="small muted" style="text-align:right;padding:8px 12px;caption-side:top;">הגדרות מדדים</caption>
+          <thead><tr><th scope="col">מדד</th><th scope="col">איך מחשבים</th><th scope="col">מה לשים לב</th></tr></thead>
+          <tbody>
+            <tr>
+              <td data-label="מדד">התאמת מגדר</td>
+              <td data-label="איך מחשבים">מסווג אודיו חיצוני קובע את מגדר הקול הנדגם, ומשווים למגדר הדובר שהפנים שלו נכנסו למודל.</td>
+              <td data-label="מה לשים לב">מדווחים בנפרד לפי מגדר וגיל. בעברית היעד הוא בטווח 5% מהאנגלית (נקודות אחוז או יחסי: <em>פרשנות</em>, לא מפורט בדו"ח).</td>
+            </tr>
+            <tr>
+              <td data-label="מדד"><span class="ltr">SECS</span> מול קו בסיס</td>
+              <td data-label="איך מחשבים">קוסינוס בין <span class="mono">ê</span> לווקטור הקול האמיתי של הדובר. קו הבסיס הוא אותו קוסינוס כשה-<span class="mono">ê</span> נדגם מפנים אקראיות של דובר אחר. היעד: הפרש של לפחות <span class="mono">0.12</span>. <em>פרשנות.</em></td>
+              <td data-label="מה לשים לב">הפרש ולא ערך מוחלט, כדי להפריד בין התאמה לפנים לבין קרבה כללית בין וקטורי דובר (<em>פרשנות</em>).</td>
+            </tr>
+            <tr>
+              <td data-label="מדד">התאמה מ-5 אפשרויות</td>
+              <td data-label="איך מחשבים">לקול נדגם מציגים 5 פנים: הנכונות ו-4 אקראיות, ובוחרים את המתאימה. מקרי: 20%. <em>הפרוטוקול המדויק הוא פרשנות.</em> בספרות: <span class="ltr">Face-TTS</span> 38.0%, קול אמיתי 48.6% (טבלה 1 בדו"ח). היעד: לפחות 35%.</td>
+              <td data-label="מה לשים לב">היעד קרוב לתוצאה של <span class="ltr">Face-TTS</span>. תוצאת הקול האמיתי היא נקודת ייחוס (<em>פרשנות</em>).</td>
+            </tr>
+            <tr>
+              <td data-label="מדד"><span class="ltr">Top-1 / Top-5</span></td>
+              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. מקור ההגדרה: <span class="ltr">[7]</span>, <span class="ltr">[8]</span> בדו"ח.</td>
+              <td data-label="מה לשים לב">גודל מאגר המועמדים קובע את הרמה המקרית, ולכן חייבים לדווח אותו.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד">גיוון</td>
+              <td data-label="איך מחשבים">לכל פנים דוגמים 8 קולות. הגיוון הוא ממוצע המרחק הקוסיני <span class="mono">1 − cos</span> בין כל זוג, ואז ממוצע על פני הפנים. סורקים <span class="mono">γ ∈ {0,1,2,4}</span>.</td>
+              <td data-label="מה לשים לב">הציפייה: הגיוון יורד עם <span class="mono">γ</span> בעוד ההתאמה עולה. הסריקה אמורה לבדוק זאת, ולכן מציגים את שתי העקומות יחד.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד"><span class="ltr">WER / CER</span></td>
+              <td data-label="איך מחשבים"><span class="ltr">Whisper</span> מתמלל את הדיבור שסונתז ומשווים לטקסט הקלט: <span class="ltr">WER</span> באנגלית (<span class="mono">≤ 6%</span>), <span class="ltr">CER</span> בעברית (<span class="mono">≤ 12%</span>).</td>
+              <td data-label="מה לשים לב">בעברית מדווחים בנפרד שגיאה שמקורה ב-<span class="ltr">G2P</span> ושגיאה אקוסטית.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד"><span class="ltr">UTMOS</span></td>
+              <td data-label="איך מחשבים">מנבא אוטומטי של ציון טבעיות (<span class="ltr">MOS</span>), לא מבחן האזנה אנושי. היעד באנגלית: לפחות 3.5, וירידה של עד 0.15 אחרי הכוונון לעברית.</td>
+              <td data-label="מה לשים לב">ציוני <span class="ltr">MOS</span> ממחקרי האזנה שונים לא ניתנים להשוואה ישירה, כך כתוב בדו"ח.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד"><span class="ltr">EN–HE SECS</span></td>
+              <td data-label="איך מחשבים">קוסינוס בין שני משפטים, אחד באנגלית ואחד בעברית, שנוצרו מאותו <span class="mono">ê</span>. היעד: לפחות <span class="mono">0.72</span>.</td>
+              <td data-label="מה לשים לב">זה המדד שמראה אם הכוונון לעברית שמר על זהות הדובר או קרס לדובר היחיד.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>שאלות עומק צפויות מהסגל במצגת</h2>
+        <p class="muted small">נקודות תורפה והחלטות תכנון שכדאי שכל חברי הצוות ידעו להסביר בחדות — נעשיר אותן ככל שנסיים עוד מודולים.</p>
+      </div>
+
+      <details>
+        <summary>למה מאמנים את שלב 1 במרחב <span class="mono">R^512</span> ומנרמלים בסוף לספירה <span class="mono">S^511</span>?</summary>
+        <p>אימון <span class="ltr">OT-CFM</span> אוקלידי ב-<span class="mono">R^512</span> עם הטלה חזרה לספרת היחידה (<span class="mono">ê = e₁ / ‖e₁‖</span>) פשוט ויציב מאוד להרצה. החלופה המדויקת יותר מתמטית היא <span class="ltr">Riemannian Flow Matching</span> ישירות על הספירה — חשוב להכיר את ההבדל ולהציג את הנרמול כבחירה הנדסית מודעת (ואת הגרסה הרימנית כעבודה עתידית).</p>
+      </details>
+
+      <details>
+        <summary>איך מונעים מהמודל לקרוס לדובר היחיד של <span class="ltr">SASPEECH</span> כשמאמנים עברית?</summary>
+        <p>משלבים שתי הגנות יחד: (1) מקפיאים לגמרי את מקודד הדובר, שכבות ההתניה על הדובר, ה-Posterior Encoder וה-HiFi-GAN, ומאמנים רק את מקודד הטקסט, ה-Flow ומנבא המשך; (2) מאמנים על באצ'ים מעורבים של <span class="mono">60% LibriTTS-R</span> (מרובה דוברים באנגלית) ו-<span class="mono">40% SASPEECH</span>, ועוקבים אחרי <span class="ltr">SECS</span> באנגלית (<span class="ltr">LibriTTS-R</span>) בזמן הכוונון. את <span class="ltr">EN-HE SECS</span> מעריכים בסוף.</p>
+      </details>
+
+      <details>
+        <summary>למה לפצל לשני שלבים במקום לאמן מודל אקוסטי מקצה לקצה מפנים לדיבור?</summary>
+        <p>סרטוני פנים-קול כמו <span class="ltr">VoxCeleb2</span> ו-<span class="ltr">LRS3</span> מכילים אודיו רועש מראיונות. פיצול למרחב וקטור דובר (<span class="mono">512-D</span>) מרחיק את הרעש הזה מהאודיו הסופי, מאפשר להשתמש ב-TTS באיכות אולפן, ומאפשר להשמיע את אותו קול גם באנגלית וגם בעברית.</p>
+      </details>
+
+      <details>
+        <summary>איך מתמודדים עם הטיות במאגרי סלבריטאים ועם חשש מהתחזות קולית?</summary>
+        <p>ממסגרים את הבעיה כדגימת קול אפשרי והגיוני ולא "שחזור הקול האמיתי", מדווחים מדדים מפולחים לפי מגדר וגיל מול קו בסיס אקראי, לא משחררים משקלים, מוחקים תמונות לאחר הרצה ומטמיעים חותמת מים של <span class="ltr">AudioSeal</span> בכל פלט.</p>
+      </details>
+
+      <details>
+        <summary>מה פירוש <span class="ltr">OT</span> ב-<span class="ltr">OT-CFM</span> בפרויקט שלנו, ומה הוא לא?</summary>
+        <p>בדו"ח הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של Lipman ועמיתיו <span class="ltr">[1]</span>: לכל זוג <span class="mono">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן (משוואה 1 עם <span class="mono">σ_min</span>). זה לא ה-<span class="ltr">minibatch OT coupling</span> של Tong ועמיתיו, שבו מזווגים רעש לדאטה בתוך באץ' לפי תכנון תחבורה. במשוואה 1 הזוגות נבחרים בלי תלות. כשאומרים "OT" במצגת כדאי להגיד איזה מהשניים, ולהזכיר שהשני יכול להיות הרחבה עתידית.</p>
+      </details>
+
+      <details>
+        <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
+        <p>השדה שהרשת לומדת הוא הממוצע של המהירויות המותנות על כל הזוגות שיכולים להגיע לנקודה <span class="mono">x</span> בזמן <span class="mono">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. בזמן <span class="mono">τ=0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="mono">E[e | c] − (1−σ_min)·z</span>, וצעד אוילר יחיד נוחת על <span class="mono">E[e | c] + σ_min·z</span>: הממוצע המותנה עד כדי <span class="mono">σ_min</span> קטן. זה מה שרגרסיה עם MSE לומדת, ולכן צעד אחד שקול לה בקירוב (הרגרסיה בדו"ח גם מנרמלת את הפלט ומוסיפה הפסד קוסינוס). לכן מספר הצעדים (5–10) הוא פשרה בין זמן ריצה לבין היכולת להתרחק מהממוצע. רואים את שניהם בסימולציה בלשונית שלב 1.</p>
+      </details>
+
+      <details>
+        <summary>מה עושה <span class="ltr">CFG</span>, כמה הוא עולה, ומה המחיר שלו?</summary>
+        <p>באימון מוחלפת ההתניה ב-<span class="mono">∅</span> בהסתברות 0.1, כך שרשת אחת לומדת גם שדה מותנה וגם לא מותנה. בדגימה משתמשים ב-<span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span>, כלומר ממשיכים מעבר לשדה המותנה בכיוון שמבדיל אותו מהלא-מותנה. המחיר: שתי הערכות רשת לכל צעד (הערכה, לא נמדד: זניח ברשת של כ-14M פרמטרים על וקטור 512), וירידה בגיוון כש-<span class="mono">γ</span> גדל. שימו לב לאמנה: בדו"ח <span class="mono">γ=0</span> הוא מודל מותנה רגיל, ובחלק מהספרות מגדירים <span class="mono">w = 1+γ</span>.</p>
+      </details>
+
+      <details>
+        <summary>מה עושים אם <span class="ltr">CFM</span> לא עוקף את <span class="ltr">DDIM</span> או את הרגרסיה?</summary>
+        <p>הדו"ח מתחייב לניתוח שגיאות משווה של שלושת המודלים ולא להסתיר את התוצאה. אם ההעברה לעברית מראה דליפת מבטא או סחיפת דובר, מבצעים אבלציה לכל אחת מההגנות בנפרד (הקפאה, באצ'ים מעורבים). חשוב לנסח מראש מה יחשב כשלון ואיזה גרף יראה אותו.</p>
+      </details>
+
+      <details>
+        <summary>מה הפער בין אודיו רועש מראיונות לבין מה ש-<span class="ltr">YourTTS</span> מצפה לו?</summary>
+        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות בדו"ח: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ). כך מנוסח הכלל בהנחיות הפרויקט של הצוות (AGENTS.md).</p>
+      </details>
+
+      <details>
+        <summary>כלל הקורס שמנוסח בהנחיות הפרויקט: ללא <span class="ltr">GAN</span>. איך <span class="ltr">HiFi-GAN</span> עומד בזה?</summary>
+        <p>הליבה המאומנת היא מודל גנרטיבי מהקורס (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), ו-<span class="ltr">HiFi-GAN</span> הוא דקודר מאומן מראש וקפוא בסוף הצנרת. בכוונון לעברית לא מאמנים מבחין ולא מחשבים הפסד אדוורסרי, רק <span class="ltr">KL</span> ומשך. כך מנוסח הכלל בהנחיות הפרויקט של הצוות; כדאי לוודא שהוא תואם את הנוסח ב-Final Project Rules לפני המצגת.</p>
+      </details>
+
+      <details>
+        <summary>איך מבטיחים שאין דליפה בין אימון לבדיקה?</summary>
+        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, והדו"ח מעריך על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה. הצעה (לא בדו"ח): כדאי לבדוק גם חפיפה בין VoxCeleb2 ל-LRS3 לפני שמציגים בדיקה צולבת.</p>
+      </details>
+
+      <details>
+        <summary>שאלה פתוחה (הצעה שלי, לא בדו"ח): קנה המידה של הוקטורים מול הרעש</summary>
+        <p>לרעש <span class="mono">z ~ N(0, I)</span> ב-512 ממדים יש נורמה בערך <span class="mono">√512 ≈ 22.6</span>, ולווקטור הקול <span class="mono">e</span> נורמה 1. כל קואורדינטה של <span class="mono">e</span> קטנה בערך פי 22 מסטיית התקן של הרעש. משוואה 1 עדיין תקפה, אבל זה משפיע על יחס אות-לרעש לאורך הנתיב ועל לוח הזמנים של <span class="ltr">DDPM</span>. בדיקה זולה לשבועות 3–4: להכפיל את <span class="mono">e</span> ב-<span class="mono">√512</span> לפני האימון, לחלק ולנרמל אחרי הדגימה, ולהשוות לגרסה בלי הכפלה. לא נבדק בפרויקט עדיין, ולכן הדף לא טוען שזה הכרחי.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------- 0. Theme Toggle ----------------
+  function isDark() {
+    const explicit = document.documentElement.getAttribute("data-theme");
+    if (explicit === "dark") return true;
+    if (explicit === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  const SUN_SVG = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+  const MOON_SVG = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+
+  function applyTheme(mode, persist) {
+    document.documentElement.setAttribute("data-theme", mode);
+    if (persist) {
+      try { localStorage.setItem("face2voice-theme", mode); } catch (_) { /* ignore */ }
+    }
+    const dark = mode === "dark";
+    themeIcon.innerHTML = dark ? SUN_SVG : MOON_SVG;
+    themeLabel.textContent = dark ? "מצב בהיר" : "מצב כהה";
+    themeToggle.setAttribute("aria-label", dark ? "עבור למצב בהיר" : "עבור למצב כהה");
+  }
+
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("face2voice-theme"); } catch (_) { /* ignore */ }
+  const initialTheme = (savedTheme === "dark" || savedTheme === "light")
+    ? savedTheme
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(initialTheme, false);
+
+  // ---------------- 1. 5-Tab Controller ----------------
+  const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+  const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+  function activateTab(tabId, updateHash = true) {
+    const valid = tabBtns.some(b => b.dataset.tab === tabId);
+    const target = valid ? tabId : "overview";
+    tabBtns.forEach(b => {
+      const active = b.dataset.tab === target;
+      b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active ? 0 : -1;
+    });
+    tabPanels.forEach(p => {
+      p.hidden = p.id !== `panel-${target}`;
+    });
+    if (updateHash) {
+      try { history.replaceState(null, "", `#${target}`); } catch (_) { /* ignore */ }
+    }
+    if (target === "stage1") {
+      drawStage1();
+      drawFlowSim();
+    }
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    btn.addEventListener("keydown", e => {
+      let next = null;
+      if (e.key === "ArrowLeft") next = (idx + 1) % tabBtns.length;
+      else if (e.key === "ArrowRight") next = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabBtns.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        tabBtns[next].focus();
+        activateTab(tabBtns[next].dataset.tab);
+      }
+    });
+  });
+
+  document.addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      activateTab(jump.dataset.jump);
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  });
+
+  // ---------------- 2. Pipeline Explorer ----------------
+  const NODES = {
+    input: {
+      title: "קלט למשתמש",
+      badge: "קלט",
+      badgeClass: "badge-io",
+      io: "תמונת פורטרט (JPG/PNG) + טקסט באנגלית או בעברית לא מנוקדת + תג שפה (en/he) + פרמטרי שליטה אופציונליים.",
+      status: "קלט בזמן הרצה (Gradio / Inference).",
+      why: "מאפשר להפיק כמה מועמדי קול לאותה תמונה, או לשמור וקטור קול מועדף ולהשמיע אותו בשתי השפות.",
+      data: "נבדק על פיצולי בדיקה, פורטרטים סינתטיים או חברי צוות בהסכמה; תמונות נמחקות מיד לאחר הרצה.",
+      jumpTab: "preprocessing",
+      jumpLabel: "עבור לטאב נתונים וקידוד מראש"
+    },
+    arcface: {
+      title: "מקודד פנים — ArcFace",
+      badge: "קפוא (מאומן מראש)",
+      badgeClass: "badge-frozen",
+      io: "קלט: פריים פנים מיושר (5 נקודות ציון, מסונן מטשטוש). פלט: וקטור פנים c באורך 512 ומנורמל ליחידה.",
+      status: "קפוא לחלוטין — מחושב ונשמר מראש על הדיסק לכל דובר.",
+      why: "ממצה מאפיינים חזותיים רלוונטיים לזהות הפנים כך ששלב 1 מתמקד רק במיפוי הגנרטיבי.",
+      data: "מחושב על סרטוני VoxCeleb2 ו-LRS3-TED (ממוצע על K=8 פריימים חזיתיים וחדים).",
+      jumpTab: "preprocessing",
+      jumpLabel: "עבור לטאב נתונים וקידוד מראש"
+    },
+    stage1: {
+      title: "שלב 1 — הליבה הגנרטיבית מפנים לקול",
+      badge: "מאומן מאפס",
+      badgeClass: "badge-train",
+      io: "קלט: וקטור פנים c (512-D) + רעש גאוסי z (512-D) + זמן t. פלט: וקטור קול משוחזר על ספרת היחידה.",
+      status: "מאומן מאפס על Residual MLP (~14M פרמטרים) ל-3 מודלים: OT-CFM + CFG (ראשי), DDPM/DDIM (השוואה), ו-Regression MLP.",
+      why: "הקשר בין פנים לקול הוא אחד-לרבים. מודל גנרטיבי דוגם קול חד אחד במקום ממוצע מטושטש.",
+      data: "זוגות (c, e) שחולצו מראש מ-VoxCeleb2 (אימון) ו-LRS3-TED (בדיקה צולבת).",
+      jumpTab: "stage1",
+      jumpLabel: "עבור לטאב שלב 1: הליבה הגנרטיבית"
+    },
+    emb: {
+      title: "וקטור הקול הנדגם (512-D)",
+      badge: "ממשק ביניים",
+      badgeClass: "badge-io",
+      io: "וקטור יחידה ê באורך 512 במרחב ההטמעה של YourTTS H/ASP.",
+      status: "תוצר של שלב 1 וקלט לשלב 2.",
+      why: "מונע מרעשי סרטוני ראיונות להגיע לאודיו הסופי ומאפשר לשמור על אותה זהות דובר בין אנגלית לעברית.",
+      data: "באימון, וקטור היעד e מופק מאודיו מנוקה-שתיקות (VAD) דרך מקודד H/ASP קפוא.",
+      jumpTab: "stage1",
+      jumpLabel: "עבור לטאב שלב 1"
+    },
+    stage2: {
+      title: "שלב 2 ו-3 — סינתזת דיבור דו-לשונית (YourTTS + Phonikud)",
+      badge: "קפוא EN / חלקי HE",
+      badgeClass: "badge-ft",
+      io: "קלט: וקטור קול ê (512-D) + טקסט (תווים באנגלית, או IPA מוטעם מ-Phonikud בעברית). פלט: אודיו 16 kHz מונו.",
+      status: "באנגלית קפוא לגמרי. בעברית: Fine-tuning רק למקודד הטקסט, ה-Flow ומנבא המשך על באצ'ים מעורבים (60%/40%).",
+      why: "הקפאת מנגנון הדובר והווקודר שומרת על איכות אולפן ומונעת קריסה לקול הדובר היחיד של SASPEECH.",
+      data: "LibriTTS-R (אנגלית מרובת דוברים) + SASPEECH (~30 שעות עברית, דובר יחיד).",
+      jumpTab: "stage23",
+      jumpLabel: "עבור לטאב שלב 2–3: TTS ועברית"
+    },
+    watermark: {
+      title: "חותמת מים ופלט סופי — AudioSeal",
+      badge: "קפוא (מאומן מראש)",
+      badgeClass: "badge-frozen",
+      io: "קלט: גל קול 16 kHz מונו. פלט: קובץ WAV עם חותמת מים בלתי נשמעת + וקטור הקול ê לשימוש חוזר.",
+      status: "קפוא — מופעל אוטומטית על כל פלט.",
+      why: "מענה בטיחותי נגד התחזות קולית: מאפשר זיהוי בדיעבד שהקול סונתז.",
+      data: "אין צורך באימון נוסף.",
+      jumpTab: "evaluation",
+      jumpLabel: "עבור לטאב הערכה ושאלות למצגת"
+    }
+  };
+
+  const detailEl = document.getElementById("nodeDetail");
+  const nodeBtns = Array.from(document.querySelectorAll(".pipe-node"));
+
+  function renderNode(key) {
+    const n = NODES[key];
+    nodeBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.node === key)));
+    detailEl.innerHTML = `
+      <div class="detail-head">
+        <h3>${n.title}</h3>
+        <span class="badge ${n.badgeClass}">${n.badge}</span>
+      </div>
+      <div class="detail-item"><strong>קלט ופלט</strong><span>${n.io}</span></div>
+      <div class="detail-item"><strong>סטטוס אימון</strong><span>${n.status}</span></div>
+      <div class="detail-item"><strong>למה זה בנוי כך</strong><span>${n.why}</span></div>
+      <div class="detail-item"><strong>נתונים ושימוש</strong><span>${n.data}</span></div>
+      <div class="detail-foot">
+        <button type="button" class="link-btn" data-jump="${n.jumpTab}">${n.jumpLabel} ←</button>
+      </div>
+    `;
+  }
+
+  nodeBtns.forEach(btn => btn.addEventListener("click", () => renderNode(btn.dataset.node)));
+  renderNode("stage1");
+
+  // ---------------- 3. Stage 1 Visual Lab ----------------
+  const canvas = document.getElementById("stage1Canvas");
+  const ctx = canvas.getContext("2d");
+  const LAB_W = 600, LAB_H = 390;
+  const modelBtns = Array.from(document.querySelectorAll("[data-model]"));
+  const cfgControl = document.getElementById("cfgControl");
+  const cfgOut = document.getElementById("cfgOut");
+  const resampleBtn = document.getElementById("resampleBtn");
+  const togglePathsBtn = document.getElementById("togglePathsBtn");
+  const modelExplain = document.getElementById("modelExplain");
+  const statSteps = document.getElementById("statSteps");
+  const statDiv = document.getElementById("statDiv");
+
+  const MODES = [
+    { x: 175, y: 120, r: 44, label: "קול עמוק ורגוע" },
+    { x: 430, y: 135, r: 42, label: "קול בהיר וחד" },
+    { x: 305, y: 295, r: 46, label: "קול חם ובינוני" }
+  ];
+  const MEAN = {
+    x: (MODES[0].x + MODES[1].x + MODES[2].x) / 3,
+    y: (MODES[0].y + MODES[1].y + MODES[2].y) / 3
+  };
+
+  let currentModel = "cfm";
+  let cfgScale = 1;
+  let showPaths = true;
+  let seeds = [];
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function generateSeeds() {
+    seeds = [];
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const dist = 125 + Math.random() * 55;
+      seeds.push({
+        sx: Math.max(32, Math.min(568, MEAN.x + Math.cos(angle) * dist)),
+        sy: Math.max(32, Math.min(358, MEAN.y + Math.sin(angle) * dist)),
+        modeIdx: i % MODES.length,
+        jx: randn(),
+        jy: randn()
+      });
+    }
+  }
+
+  function drawStage1() {
+    const dark = isDark();
+    const dpr = window.devicePixelRatio || 1;
+    const fs = Math.min(1.9, Math.max(1, LAB_W / (canvas.clientWidth || LAB_W)));
+    if (canvas.width !== Math.round(LAB_W * dpr)) {
+      canvas.width = Math.round(LAB_W * dpr);
+      canvas.height = Math.round(LAB_H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, LAB_W, LAB_H);
+
+    ctx.strokeStyle = dark ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.05)";
+    ctx.lineWidth = 1;
+    for (let x = 40; x < LAB_W; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LAB_H); ctx.stroke();
+    }
+    for (let y = 40; y < LAB_H; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LAB_W, y); ctx.stroke();
+    }
+
+    MODES.forEach(m => {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? "rgba(56,189,248,0.14)" : "rgba(37,99,235,0.09)";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "rgba(56,189,248,0.55)" : "rgba(37,99,235,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = dark ? "#e2e8f0" : "#1e293b";
+      ctx.font = `600 ${Math.round(12 * fs)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(m.label, m.x, m.y - m.r - 8);
+    });
+
+    ctx.beginPath();
+    ctx.arc(MEAN.x, MEAN.y, 26, 0, Math.PI * 2);
+    ctx.fillStyle = dark ? "rgba(248,113,113,0.14)" : "rgba(220,38,38,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = dark ? "rgba(248,113,113,0.5)" : "rgba(220,38,38,0.4)";
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = dark ? "#fca5a5" : "#991b1b";
+    ctx.font = `600 ${Math.round(11 * fs)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+    ctx.strokeText("אזור הממוצע (קול מטושטש)", MEAN.x, MEAN.y - 34);
+    ctx.fillText("אזור הממוצע (קול מטושטש)", MEAN.x, MEAN.y - 34);
+
+    const isReg = currentModel === "regression";
+    togglePathsBtn.disabled = isReg;
+    resampleBtn.disabled = isReg;
+
+    if (isReg) {
+      ctx.beginPath();
+      ctx.arc(MEAN.x, MEAN.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#ef4444";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      statSteps.textContent = "צעד 1 (דטרמיניסטי)";
+      statDiv.textContent = "אפס (0 — דטרמיניסטי)";
+      modelExplain.innerHTML = `
+        <h3>רגרסיה (<span class="ltr">Regression MLP</span>) — קו בסיס</h3>
+        <p class="small">מקבלת רק את וקטור הפנים (בלי רעש ובלי זמן) ומחזירה באופן דטרמיניסטי נקודה יחידה. מכיוון שיש כמה קולות אפשריים, היא קורסת לממוצע ביניהם — נקודה שלא שייכת לאף קול טבעי חד.</p>
+      `;
+      return;
+    }
+
+    const endpoints = [];
+
+    seeds.forEach(s => {
+      const mode = MODES[s.modeIdx];
+      let tx, ty;
+
+      if (currentModel === "ddim") {
+        tx = mode.x + s.jx * 18;
+        ty = mode.y + s.jy * 18;
+      } else {
+        const chosen = (cfgScale >= 4 && s.modeIdx === 2) ? MODES[0] : mode;
+        const spread = Math.max(5, 22 - cfgScale * 4.2);
+        tx = chosen.x + s.jx * spread;
+        ty = chosen.y + s.jy * spread;
+      }
+      endpoints.push({ x: tx, y: ty });
+
+      if (showPaths) {
+        ctx.beginPath();
+        ctx.arc(s.sx, s.sy, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? "#94a3b8" : "#64748b";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(s.sx, s.sy);
+
+        if (currentModel === "ddim") {
+          // DDIM is deterministic: a smooth S-shaped curve fixed by the seed, no random jitter.
+          const ddx = tx - s.sx, ddy = ty - s.sy, len = Math.hypot(ddx, ddy) || 1;
+          const nx = -ddy / len, ny = ddx / len;
+          const amp = Math.max(-1.6, Math.min(1.6, s.jx)) * 38;
+          ctx.bezierCurveTo(
+            s.sx + ddx * 0.3 + nx * amp, s.sy + ddy * 0.3 + ny * amp,
+            s.sx + ddx * 0.7 - nx * amp * 0.6, s.sy + ddy * 0.7 - ny * amp * 0.6,
+            tx, ty
+          );
+          ctx.strokeStyle = dark ? "rgba(251,191,36,0.65)" : "rgba(217,119,6,0.55)";
+          ctx.lineWidth = 1.6;
+        } else {
+          const mx = (s.sx + tx) / 2 + (s.jx * 8);
+          const my = (s.sy + ty) / 2 + (s.jy * 8);
+          ctx.quadraticCurveTo(mx, my, tx, ty);
+          ctx.strokeStyle = dark ? "rgba(74,222,128,0.65)" : "rgba(22,163,74,0.6)";
+          ctx.lineWidth = 1.8;
+        }
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+      ctx.fillStyle = currentModel === "ddim" ? "#f59e0b" : "#16a34a";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    });
+
+    let sumDist = 0, count = 0;
+    for (let i = 0; i < endpoints.length; i++) {
+      for (let j = i + 1; j < endpoints.length; j++) {
+        sumDist += Math.hypot(endpoints[i].x - endpoints[j].x, endpoints[i].y - endpoints[j].y);
+        count++;
+      }
+    }
+    const avgDist = Math.round(sumDist / count);
+
+    if (currentModel === "ddim") {
+      statSteps.textContent = "20–50 צעדי DDIM";
+      statDiv.textContent = `גבוה (${avgDist})`;
+      modelExplain.innerHTML = `
+        <h3>דיפוזיה (<span class="ltr">DDPM / DDIM</span>) — מודל השוואה</h3>
+        <p class="small">מתחילה מרעש ומנקה אותו בהדרגה. ב-DDIM הדגימה דטרמיניסטית: אותו רעש נותן תמיד אותו קול. כל דגימה נוחתת בתוך אזור של קול אמיתי וחד, אבל המסלול חלק ומעוקל ולכן דורש 20–50 צעדים.</p>
+      `;
+    } else {
+      statSteps.textContent = "5–10 צעדי Euler";
+      const divLabel = cfgScale === 0 ? "גבוה מאוד" : cfgScale <= 2 ? "מאוזן" : "מצומצם";
+      statDiv.textContent = `${divLabel} (${avgDist})`;
+      modelExplain.innerHTML = `
+        <h3><span class="ltr">OT-CFM + CFG</span> — המודל הראשי</h3>
+        <p class="small">נוסע במסלולים כמעט ישרים מהרעש אל קול חד בפחות צעדים. סקאלת <span class="ltr">CFG</span> שולטת באיזון: ב-<span class="mono">γ=${cfgScale}</span> ${
+          cfgScale === 0 ? "אין הכוונה נוספת — מקסימום גיוון." :
+          cfgScale <= 2 ? "מקבלים איזון טוב בין התאמה לפנים לבין גיוון." :
+          "ההתאמה לפנים מתחזקת, על חשבון צמצום הגיוון (mode collapse חלקי)."
+        }</p>
+      `;
+    }
+  }
+
+  themeToggle.addEventListener("click", () => {
+    applyTheme(isDark() ? "light" : "dark", true);
+    drawStage1();
+    drawFlowSim();
+  });
+
+  modelBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentModel = btn.dataset.model;
+      modelBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === currentModel)));
+      cfgControl.style.display = currentModel === "cfm" ? "flex" : "none";
+      drawStage1();
+    });
+  });
+
+  Array.from(document.querySelectorAll("[data-cfg]")).forEach(btn => {
+    btn.addEventListener("click", () => {
+      cfgScale = Number(btn.dataset.cfg);
+      document.querySelectorAll("[data-cfg]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      cfgOut.textContent = cfgScale.toFixed(1);
+      drawStage1();
+    });
+  });
+
+  resampleBtn.addEventListener("click", () => {
+    generateSeeds();
+    drawStage1();
+  });
+
+  togglePathsBtn.addEventListener("click", () => {
+    showPaths = !showPaths;
+    togglePathsBtn.setAttribute("aria-pressed", String(showPaths));
+    togglePathsBtn.textContent = showPaths ? "הסתר מסלולים" : "הצג מסלולים";
+    drawStage1();
+  });
+
+  generateSeeds();
+  drawStage1();
+  window.addEventListener("resize", drawStage1);
+
+  // ---------------- 3b. Embedded Exact Flow Matching Sim ----------------
+  const FM_S = 0.13, FM_K = 10, FM_R = 3.2;
+  const fmComps = [];
+  for (let i = 0; i < FM_K; i++) {
+    const th = Math.PI * i / (FM_K - 1);
+    fmComps.push({ x: (Math.cos(th) - 0.5) * 1.6, y: (Math.sin(th) - 0.25) * 1.6, c: 0 });
+  }
+  for (let i = 0; i < FM_K; i++) {
+    const th = Math.PI * i / (FM_K - 1);
+    fmComps.push({ x: (1 - Math.cos(th) - 0.5) * 1.6, y: (0.5 - Math.sin(th) - 0.25) * 1.6, c: 1 });
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function fmGauss(rng) {
+    let u = 0; while (u === 0) u = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng());
+  }
+
+  function fmField(x, y, t, cls) {
+    const v = t * t * FM_S * FM_S + (1 - t) * (1 - t);
+    const a = (t * FM_S * FM_S - (1 - t)) / v;
+    let m = -Infinity; const lw = [];
+    for (let k = 0; k < fmComps.length; k++) {
+      if (cls !== null && fmComps[k].c !== cls) { lw.push(null); continue; }
+      const dx = x - t * fmComps[k].x, dy = y - t * fmComps[k].y;
+      const l = -(dx * dx + dy * dy) / (2 * v);
+      lw.push(l); if (l > m) m = l;
+    }
+    let Z = 0, vx = 0, vy = 0, sx = 0, sy = 0;
+    for (let k = 0; k < fmComps.length; k++) {
+      if (lw[k] === null) continue;
+      const w = Math.exp(lw[k] - m); Z += w;
+      const dx = x - t * fmComps[k].x, dy = y - t * fmComps[k].y;
+      vx += w * (fmComps[k].x + a * dx); vy += w * (fmComps[k].y + a * dy);
+      sx += w * (-dx / v); sy += w * (-dy / v);
+    }
+    return [vx / Z, vy / Z, sx / Z, sy / Z];
+  }
+
+  function fmGuided(x, y, t, cls, g) {
+    const u = fmField(x, y, t, null);
+    if (cls === null) return u;
+    const c = fmField(x, y, t, cls);
+    return c.map((ci, i) => (1 + g) * ci - g * u[i]);
+  }
+
+  const fm$ = id => document.getElementById(id);
+  const fmCv = fm$("fmCv"), fmCtx = fmCv.getContext("2d");
+  const FM_STEPS = [1, 2, 4, 8, 16, 32, 64, 128];
+  let fmSeed = 7, fmTraj = [], fmDataPts = [], fmPlaying = false;
+
+  function fmParams() {
+    const clsV = document.querySelector("input[name=fmCls]:checked").value;
+    return {
+      sampler: document.querySelector("input[name=fmSampler]:checked").value,
+      eta: +fm$("fmEta").value,
+      steps: FM_STEPS[+fm$("fmSteps").value],
+      cls: clsV === "none" ? null : +clsV,
+      gamma: +fm$("fmGamma").value,
+      n: +fm$("fmN").value
+    };
+  }
+
+  function fmNearest(x, y) {
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < fmComps.length; k++) {
+      const d = Math.hypot(x - fmComps[k].x, y - fmComps[k].y);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return [best, bd];
+  }
+
+  function fmStats(p) {
+    let off = 0, onTarget = 0, mx = 0, my = 0; const hit = new Set();
+    for (const path of fmTraj) {
+      const [x, y] = path[path.length - 1];
+      mx += x; my += y;
+      const [k, d] = fmNearest(x, y);
+      if (d > 3 * FM_S) { off++; continue; }
+      hit.add(k);
+      if (p.cls !== null && fmComps[k].c === p.cls) onTarget++;
+    }
+    const n = fmTraj.length, pct = v => (100 * v / n).toFixed(1) + "%";
+    const wanted = fmComps.filter(c => p.cls === null || c.c === p.cls).length;
+    const covered = [...hit].filter(k => p.cls === null || fmComps[k].c === p.cls).length;
+    const rows = [
+      ["מחוץ לדאטה", pct(off)],
+      ["על המטרה (ירח מבוקש)", p.cls === null ? "אין התניה" : pct(onTarget)],
+      ["כיסוי רכיבים", `${covered} / ${wanted}`],
+      ["מרכז הדגימות (x, y)", `(${(mx / n).toFixed(2)}, ${(my / n).toFixed(2)})`],
+      ["הערכות רשת לדגימה", (p.cls === null || p.gamma === 0) ? `${p.steps}` : `${2 * p.steps} (מותנה + לא מותנה)`]
+    ];
+    fm$("fmStats").innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd class="mono">${b}</dd>`).join("");
+  }
+
+  function fmSimulate() {
+    const p = fmParams();
+    const rng = mulberry32(fmSeed), nrng = mulberry32(fmSeed * 7919 + 1);
+    fmTraj = [];
+    for (let i = 0; i < p.n; i++) {
+      let x = fmGauss(rng), y = fmGauss(rng);
+      const path = [[x, y]];
+      for (let s = 0; s < p.steps; s++) {
+        const t = s / p.steps, dt = 1 / p.steps;
+        const [vx, vy, sx, sy] = fmGuided(x, y, t, p.cls, p.gamma);
+        if (p.sampler === "sde") {
+          const sig = p.eta * (1 - t);
+          x += (vx + 0.5 * sig * sig * sx) * dt + sig * Math.sqrt(dt) * fmGauss(nrng);
+          y += (vy + 0.5 * sig * sig * sy) * dt + sig * Math.sqrt(dt) * fmGauss(nrng);
+        } else {
+          x += vx * dt; y += vy * dt;
+        }
+        path.push([x, y]);
+      }
+      fmTraj.push(path);
+    }
+    const drng = mulberry32(99); fmDataPts = [];
+    for (let i = 0; i < 600; i++) {
+      const k = Math.floor(drng() * fmComps.length);
+      fmDataPts.push([fmComps[k].x + FM_S * fmGauss(drng), fmComps[k].y + FM_S * fmGauss(drng)]);
+    }
+    fmStats(p);
+  }
+
+  function fmColors() {
+    const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+    return {
+      c0: g("--chart-1") || "#2563eb",
+      c1: g("--chart-2") || "#ea580c",
+      muted: g("--muted") || "#64748b",
+      warn: g("--warning") || "#d97706",
+      fg: g("--text") || "#0f172a",
+      border: g("--border") || "#cbd5e1"
+    };
+  }
+
+  function drawFlowSim() {
+    const parentW = fmCv.parentElement ? fmCv.parentElement.clientWidth : 520;
+    if (parentW <= 40) return; // hidden tab
+    const W = Math.min(parentW - 28, 560), dpr = window.devicePixelRatio || 1;
+    fmCv.style.width = W + "px"; fmCv.style.height = W + "px";
+    fmCv.width = W * dpr; fmCv.height = W * dpr;
+    fmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fmCtx.clearRect(0, 0, W, W);
+
+    const X = x => (x + FM_R) / (2 * FM_R) * W;
+    const Y = y => (FM_R - y) / (2 * FM_R) * W;
+    const col = fmColors(), p = fmParams(), tv = +fm$("fmTview").value;
+
+    if (fm$("fmShowData").checked) {
+      fmCtx.fillStyle = col.muted; fmCtx.globalAlpha = 0.35;
+      for (const [x, y] of fmDataPts) {
+        fmCtx.beginPath(); fmCtx.arc(X(x), Y(y), 1.5, 0, Math.PI * 2); fmCtx.fill();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    if (fm$("fmShowField").checked) {
+      const G = 17, tt = Math.min(tv, 0.995);
+      fmCtx.strokeStyle = col.fg; fmCtx.globalAlpha = 0.45; fmCtx.lineWidth = 1;
+      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+        const x = -FM_R + (i + 0.5) * 2 * FM_R / G;
+        const y = -FM_R + (j + 0.5) * 2 * FM_R / G;
+        const [vx, vy] = fmGuided(x, y, tt, p.cls, p.gamma);
+        const L = Math.hypot(vx, vy) || 1, len = 0.6 * (2 * FM_R / G);
+        const ex = x + vx / L * len, ey = y + vy / L * len;
+        fmCtx.beginPath(); fmCtx.moveTo(X(x), Y(y)); fmCtx.lineTo(X(ex), Y(ey)); fmCtx.stroke();
+        const ang = Math.atan2(Y(ey) - Y(y), X(ex) - X(x));
+        fmCtx.beginPath();
+        fmCtx.moveTo(X(ex), Y(ey)); fmCtx.lineTo(X(ex) - 4 * Math.cos(ang - 0.5), Y(ey) - 4 * Math.sin(ang - 0.5));
+        fmCtx.moveTo(X(ex), Y(ey)); fmCtx.lineTo(X(ex) - 4 * Math.cos(ang + 0.5), Y(ey) - 4 * Math.sin(ang + 0.5));
+        fmCtx.stroke();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    const pos = path => {
+      const f = tv * (path.length - 1), i = Math.min(Math.floor(f), path.length - 2), r = f - i;
+      if (path.length === 1) return path[0];
+      return [path[i][0] + r * (path[i + 1][0] - path[i][0]), path[i][1] + r * (path[i + 1][1] - path[i][1])];
+    };
+
+    if (fm$("fmShowTraj").checked) {
+      fmCtx.lineWidth = 0.8; fmCtx.globalAlpha = Math.max(0.08, Math.min(0.35, 60 / fmTraj.length));
+      for (const path of fmTraj) {
+        const [k] = fmNearest(...path[path.length - 1]);
+        fmCtx.strokeStyle = fmComps[k].c ? col.c1 : col.c0;
+        fmCtx.beginPath(); fmCtx.moveTo(X(path[0][0]), Y(path[0][1]));
+        const f = tv * (path.length - 1);
+        for (let i = 1; i <= Math.floor(f); i++) fmCtx.lineTo(X(path[i][0]), Y(path[i][1]));
+        const q = pos(path); fmCtx.lineTo(X(q[0]), Y(q[1])); fmCtx.stroke();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    for (const path of fmTraj) {
+      const [x, y] = pos(path), end = path[path.length - 1], [k, d] = fmNearest(end[0], end[1]);
+      const c = fmComps[k].c ? col.c1 : col.c0;
+      fmCtx.beginPath(); fmCtx.arc(X(x), Y(y), 2.6, 0, Math.PI * 2);
+      if (tv >= 0.999 && d > 3 * FM_S) {
+        fmCtx.strokeStyle = col.warn; fmCtx.lineWidth = 1.4; fmCtx.stroke();
+      } else {
+        fmCtx.fillStyle = tv < 0.999 ? col.fg : c;
+        fmCtx.globalAlpha = tv < 0.999 ? 0.7 : 0.9;
+        fmCtx.fill(); fmCtx.globalAlpha = 1;
+      }
+    }
+    fmCv.setAttribute("aria-label", `גרף ${fmTraj.length} דגימות בזמן t=${tv.toFixed(2)}, ${p.steps} צעדים, דוגם ${p.sampler.toUpperCase()}`);
+  }
+
+  function fmSyncLabels() {
+    const p = fmParams();
+    fm$("fmStepsOut").textContent = p.steps;
+    fm$("fmGammaOut").textContent = p.gamma.toFixed(1);
+    fm$("fmEtaOut").textContent = p.eta.toFixed(1);
+    fm$("fmNOut").textContent = p.n;
+    fm$("fmTviewOut").textContent = (+fm$("fmTview").value).toFixed(2);
+    fm$("fmEtaWrap").style.opacity = p.sampler === "sde" ? 1 : 0.5;
+    fm$("fmEta").disabled = p.sampler !== "sde";
+    fm$("fmGammaWrap").style.opacity = p.cls === null ? 0.5 : 1;
+    fm$("fmGamma").disabled = p.cls === null;
+  }
+
+  function fmRerun() { fmSyncLabels(); fmSimulate(); drawFlowSim(); }
+
+  document.querySelectorAll("input[name=fmSampler], input[name=fmCls], #fmEta, #fmSteps, #fmGamma, #fmN").forEach(el => el.addEventListener("input", fmRerun));
+  document.querySelectorAll("#fmShowTraj, #fmShowField, #fmShowData").forEach(el => el.addEventListener("input", drawFlowSim));
+  fm$("fmTview").addEventListener("input", () => { fmSyncLabels(); drawFlowSim(); });
+  fm$("fmReseed").addEventListener("click", () => { fmSeed = (fmSeed * 48271) % 2147483647; fmRerun(); });
+  fm$("fmPlay").addEventListener("click", () => {
+    if (reduceMotion) { fm$("fmTview").value = 1; fmSyncLabels(); drawFlowSim(); return; }
+    if (fmPlaying) return;
+    fmPlaying = true;
+    const t0 = performance.now(), D = 2500;
+    const tick = now => {
+      const r = Math.min(1, (now - t0) / D);
+      fm$("fmTview").value = r.toFixed(2);
+      fmSyncLabels(); drawFlowSim();
+      if (r < 1) requestAnimationFrame(tick); else fmPlaying = false;
+    };
+    requestAnimationFrame(tick);
+  });
+  window.addEventListener("resize", drawFlowSim);
+  fmRerun();
+
+  // ---------------- 4. Bilingual YourTTS ----------------
+  const langBtns = Array.from(document.querySelectorAll("[data-lang]"));
+  const langSummary = document.getElementById("langSummary");
+  const ttsGrid = document.getElementById("ttsGrid");
+
+  const TTS_COMPONENTS = [
+    {
+      name: "עיבוד טקסט קלט (תווים / Phonikud G2P)",
+      enState: "frozen",
+      enDesc: "טקסט אנגלי עובר כתווים גולמיים (ללא צורך בממיר פונמות).",
+      heState: "frozen",
+      heDesc: "Phonikud הוא ממיר G2P מאומן מראש שלא עובר אימון בפרויקט — הופך עברית לא מנוקדת ל-IPA מוטעם."
+    },
+    {
+      name: "מקודד טקסט (Text Encoder + הטמעות IPA ו-he)",
+      enState: "frozen",
+      enDesc: "קפוא — משתמש במשקלים המאומנים של YourTTS.",
+      heState: "ft",
+      heDesc: "עובר Fine-tuning יחד עם הטמעות סימני ה-IPA החדשים (מאותחלות מהאותיות הלטיניות הקרובות) ומזהה השפה he. לפי מאמר YourTTS, הטמעת השפה היא וקטור נלמד בן 4 ממדים שמשורשר להטמעה של כל תו."
+    },
+    {
+      name: "Normalizing Flow",
+      enState: "frozen",
+      enDesc: "קפוא — שומר על המיפוי האקוסטי המקורי של YourTTS.",
+      heState: "ft",
+      heDesc: "עובר Fine-tuning על באצ'ים מעורבים (60% אנגלית, 40% עברית) תחת הפסד KL."
+    },
+    {
+      name: "מנבא משך (Duration Predictor)",
+      enState: "frozen",
+      enDesc: "קפוא — שומר על קצב והגייה אנגלית מקורית.",
+      heState: "ft",
+      heDesc: "עובר Fine-tuning על באצ'ים מעורבים כדי להתאים את קצב הפונמות והאינטונציה בעברית."
+    },
+    {
+      name: "מקודד דובר (H/ASP) והתניית דובר",
+      enState: "frozen",
+      enDesc: "קפואים — מקבלים ישירות את ê משלב 1.",
+      heState: "frozen",
+      heDesc: "קפואים לחלוטין — זה המנגנון שמונע קריסה לקול הדובר היחיד של SASPEECH."
+    },
+    {
+      name: "Posterior Encoder + HiFi-GAN",
+      enState: "frozen",
+      enDesc: "קפואים — מפיקים אודיו באיכות אולפן <span class='mono'>16 kHz</span>.",
+      heState: "frozen",
+      heDesc: "קפואים לחלוטין — אין אימון GAN ואין הפסד שחזור, רק הפסדי KL ומשך."
+    }
+  ];
+
+  function renderLang(lang) {
+    langBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    if (lang === "en") {
+      langSummary.innerHTML = "<strong>מסלול אנגלית (שלב 2):</strong> כל רכיבי <span class='ltr'>YourTTS</span> קפואים לגמרי. הטקסט נכנס כתווים, וקטור הקול <span class='mono'>ê</span> שנדגם משלב 1 קובע את זהות הדובר, ובסוף מוצמדת חותמת מים.";
+    } else {
+      langSummary.innerHTML = "<strong>מסלול עברית (שלב 3):</strong> מאמנים רק 3 רכיבי שפה על באצ'ים מעורבים (<span class='mono'>60% LibriTTS-R + 40% SASPEECH</span>), ומשאירים את כל שכבות הדובר והווקודר קפואות כדי שאותו וקטור <span class='mono'>ê</span> יישמע אותו אדם גם בעברית.";
+    }
+
+    ttsGrid.innerHTML = TTS_COMPONENTS.map(c => {
+      const state = lang === "en" ? c.enState : c.heState;
+      const desc = lang === "en" ? c.enDesc : c.heDesc;
+      const badgeText = state === "frozen" ? "קפוא" : "Fine-tuning";
+      const badgeCls = state === "frozen" ? "badge-frozen" : "badge-ft";
+      return `
+        <div class="tts-block state-${state}">
+          <div class="box-head">
+            <span class="tts-block-title">${c.name}</span>
+            <span class="badge ${badgeCls}">${badgeText}</span>
+          </div>
+          <p class="tts-block-desc">${desc}</p>
+        </div>
+      `;
+    }).join("");
+  }
+
+  langBtns.forEach(btn => btn.addEventListener("click", () => renderLang(btn.dataset.lang)));
+  renderLang("en");
+
+  // Initialize from URL hash if present
+  const initialHash = (window.location.hash || "").replace("#", "");
+  activateTab(initialHash || "overview", false);
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+      let saved = null;
+      try { saved = localStorage.getItem("face2voice-theme"); } catch (_) { /* ignore */ }
+      if (!saved) {
+        applyTheme(e.matches ? "dark" : "light", false);
+        drawStage1();
+        drawFlowSim();
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
