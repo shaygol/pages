@@ -708,7 +708,6 @@
 
   a.link-btn { display: inline-block; text-decoration: none; }
   .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .src-note { max-width: 80ch; }
 
   .table-wrap {
     overflow-x: auto;
@@ -799,9 +798,6 @@
         <span id="themeLabel">מצב בהיר</span>
       </button>
     </div>
-    <p class="muted small src-note">
-      המספרים, היעדים והשלבים כאן נלקחו מהדו"ח המקדים ומתוכנית הצוות. מה שהוא פרשנות או הצעה ולא כתוב בהם מסומן במפורש כך.
-    </p>
   </header>
 
   <!-- 5-Tab Navigation -->
@@ -823,7 +819,7 @@
       <span class="tab-tag">מודולים 2, 3, 9</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
-      <span>הערכה ומצגת</span>
+      <span>הערכה ושאלות</span>
       <span class="tab-tag">יעדים</span>
     </button>
   </nav>
@@ -948,8 +944,8 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>סימונים בדו"ח ובדף</h2>
-        <p class="muted small">אותם סימנים מופיעים בדו"ח, במחברת ובקוד. שימו לב לכיוון הזמן: ב-Flow Matching ו-DDPM הוא הפוך.</p>
+        <h2>סימונים</h2>
+        <p class="muted small">אותם סימנים מופיעים במחברת ובקוד. שימו לב לכיוון הזמן: ב-Flow Matching ו-DDPM הוא הפוך.</p>
       </div>
       <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
         <table class="ref">
@@ -960,7 +956,7 @@
             <tr><td data-label="סימון" class="mono">e ∈ S^511</td><td data-label="משמעות">וקטור הקול האמיתי: <span class="ltr">H/ASP</span>, ממוצע על הקלטות, נורמת 1</td><td data-label="הערה">יעד האימון של שלב 1</td></tr>
             <tr><td data-label="סימון" class="mono">ê</td><td data-label="משמעות">וקטור קול שנדגם: <span class="mono">e₁ / ‖e₁‖</span></td><td data-label="הערה">הקלט של <span class="ltr">YourTTS</span> בשלב 2</td></tr>
             <tr><td data-label="סימון" class="mono">z ~ N(0, I)</td><td data-label="משמעות">רעש גאוסי ב-<span class="mono">R^512</span></td><td data-label="הערה">נקודת ההתחלה של הדגימה</td></tr>
-            <tr><td data-label="סימון"><span class="mono">τ</span> (בדו"ח), <span class="mono">t</span> (כאן)</td><td data-label="משמעות">זמן ב-<span class="ltr">Flow Matching</span>: <span class="mono">0</span> = רעש, <span class="mono">1</span> = דאטה</td><td data-label="הערה">ב-<span class="ltr">DDPM</span> הכיוון הפוך: <span class="mono">t=0</span> דאטה, <span class="mono">t=T</span> רעש</td></tr>
+            <tr><td data-label="סימון"><span class="mono">τ</span> או <span class="mono">t</span></td><td data-label="משמעות">זמן ב-<span class="ltr">Flow Matching</span>: <span class="mono">0</span> = רעש, <span class="mono">1</span> = דאטה</td><td data-label="הערה">ב-<span class="ltr">DDPM</span> הכיוון הפוך: <span class="mono">t=0</span> דאטה, <span class="mono">t=T</span> רעש</td></tr>
             <tr><td data-label="סימון" class="mono">w_ψ(e_τ, τ | c)</td><td data-label="משמעות">רשת המהירות של <span class="ltr">CFM</span></td><td data-label="הערה">פלט: וקטור 512-D</td></tr>
             <tr><td data-label="סימון" class="mono">ε_φ(e_t, t | c)</td><td data-label="משמעות">רשת חיזוי הרעש של <span class="ltr">DDPM</span></td><td data-label="הערה">מקבילה ל-score עד כדי סקאלה</td></tr>
             <tr><td data-label="סימון" class="mono">g_ω(c)</td><td data-label="משמעות">קו הבסיס: רגרסיה, וקטור יחיד לכל פנים</td><td data-label="הערה">בלי רעש ובלי זמן</td></tr>
@@ -1024,7 +1020,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>מאגרי הנתונים וסכמת ה-Manifest המשותפת</h2>
-        <p class="muted small">כל הצוות עובד מול מבנה שדות אחיד כדי שכל שלב יתחבר לשלב הבא בלי התאמות ידניות.</p>
+        <p class="muted small">מבנה שדות אחיד לכל הנתונים, כדי שכל שלב יתחבר לשלב הבא בלי התאמות ידניות.</p>
       </div>
 
       <div class="grid-2">
@@ -1094,7 +1090,7 @@
               <button type="button" class="seg-btn mono" data-cfg="2" aria-pressed="false">2</button>
               <button type="button" class="seg-btn mono" data-cfg="4" aria-pressed="false">4</button>
             </div>
-            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין קולות; ערכים גבוהים מהדקים את הדגימות לקול התואם ביותר לפנים. הערכים הם אלה של סריקת ה-CFG בדו"ח: 0, 1, 2, 4.</div>
+            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין קולות; ערכים גבוהים מהדקים את הדגימות לקול התואם ביותר לפנים. אלה הערכים של סריקת ה-CFG בפרויקט: 0, 1, 2, 4.</div>
           </div>
 
           <div class="action-row">
@@ -1181,7 +1177,7 @@
             <span class="sim-range-top"><span>סקאלת CFG <span class="mono">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
             <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr">
             <span class="small muted mono" style="text-align:left;">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
-            <span class="small muted">אותה מוסכמה כמו משוואה 2 בדו"ח המקדים: <span class="mono">γ=0</span> הוא מודל מותנה רגיל.</span>
+            <span class="small muted">המוסכמה כאן: <span class="mono">γ=0</span> הוא מודל מותנה רגיל.</span>
           </label>
 
           <fieldset>
@@ -1223,14 +1219,14 @@
           <p><strong>1. צעד אחד:</strong> בלי התניה כל הדגימות נוחתות בנקודה אחת, ממוצע הדאטה <span class="mono">(0, 0)</span>: 100% מחוץ לדאטה וכיסוי <span class="mono">0/20</span>. ב-<span class="mono">t=0</span> הנקודה היא רעש טהור שלא תלוי בדאטה, אז המהירות הממוצעת היא <span class="mono">E[x₁] − x</span>, וצעד אוילר באורך 1 נוחת בדיוק על <span class="mono">E[x₁]</span>. עם התניה על ירח A הכול נוחת על ממוצע הירח, בערך <span class="mono">(−0.8, 0.5)</span>, שקרוב לקצה של ירח B: "מחוץ לדאטה" יוצא 0% אבל "על המטרה" גם 0%. זו אותה בעיה של הרגרסיה: ממוצע של קולות אפשריים הוא לא קול אפשרי.</p>
           <p><strong>2. 4 מול 32:</strong> "מחוץ לדאטה" יורד בערך כך: 4 צעדים 11%, 8 צעדים 3.4%, 16 צעדים 0.8%, 32 צעדים 0.7%. אחרי כ-16 צעדים מגיעים לרצפה של כ-1%, לא לאפס.</p>
           <p><strong>3. מסלולים עקומים:</strong> האימון משתמש בקווים ישרים בין זוגות (רעש, דאטה), אבל השדה בנקודה <span class="mono">x</span> הוא הממוצע של כל הקווים שעוברים דרכה. איפה שהרבה קווים נחתכים, הממוצע מצביע לכיוון ביניים ולא ישר לירח מסוים. המסלול היה ישר רק אילו הדאטה היה נקודה אחת.</p>
-          <p><strong>4. סריקת CFG על ירח A (32 צעדים, ODE):</strong> הכיסוי יורד <span class="mono">10, 10, 9, 7, 5</span> מתוך 10 עבור <span class="mono">γ = 0, 1, 2, 4, 8</span>. "על המטרה" כמעט לא זז (98.5–99.7% עד <span class="mono">γ=4</span>), כי הדיוק כבר רווי, ובסוף יש ירידה ל-92% ו-8% מחוץ לדאטה ב-<span class="mono">γ=8</span>. הדגימות נסחפות לקצה הרחוק של ירח A (ממוצע <span class="mono">x</span> עובר מ-−0.8 ל-−2.2), הרחק מירח B. זה אותו מתח בין התאמה לגיוון שהדו"ח בודק ב-<span class="mono">γ ∈ {0,1,2,4}</span>, עם מדד הגיוון כמדד הראשי.</p>
+          <p><strong>4. סריקת CFG על ירח A (32 צעדים, ODE):</strong> הכיסוי יורד <span class="mono">10, 10, 9, 7, 5</span> מתוך 10 עבור <span class="mono">γ = 0, 1, 2, 4, 8</span>. "על המטרה" כמעט לא זז (98.5–99.7% עד <span class="mono">γ=4</span>), כי הדיוק כבר רווי, ובסוף יש ירידה ל-92% ו-8% מחוץ לדאטה ב-<span class="mono">γ=8</span>. הדגימות נסחפות לקצה הרחוק של ירח A (ממוצע <span class="mono">x</span> עובר מ-−0.8 ל-−2.2), הרחק מירח B. זה אותו מתח בין התאמה לגיוון שהפרויקט בודק ב-<span class="mono">γ ∈ {0,1,2,4}</span>, עם מדד הגיוון כמדד הראשי.</p>
           <p><strong>5. ODE מול SDE:</strong> עם <span class="mono">η=1</span> ב-8 צעדים: SDE כ-1.9% מחוץ לדאטה מול ODE כ-3.4%; ב-128 צעדים כ-0.5% מול כ-0.9%. הרעש של ה-SDE מתקן חלק משגיאת הדיסקרטיזציה בצעדים מעטים, ובתמורה אין עוד התאמה אחד-לאחד בין רעש התחלתי לקול.</p>
         </div>
       </details>
 
       <details>
         <summary>איך הסימולציה מחושבת (המתמטיקה המדויקת)</summary>
-        <p>מסלול ההסתברות: <span class="mono">x_t = t·x₁ + (1−t)·ε</span> עם <span class="mono">ε ~ N(0, I)</span> (ה-<span class="mono">z</span> של הדו"ח) ו-<span class="mono">σ_min = 0</span>. לכל רכיב <span class="mono">k</span> עם מרכז <span class="mono">μ_k</span> וסטיית תקן <span class="mono">s</span> מתקיים <span class="mono">x_t | k ~ N(t·μ_k, v_t·I)</span> כאשר <span class="mono">v_t = t²s² + (1−t)²</span>.</p>
+        <p>מסלול ההסתברות: <span class="mono">x_t = t·x₁ + (1−t)·ε</span> עם <span class="mono">ε ~ N(0, I)</span> (זה ה-<span class="mono">z</span> בשאר הדף) ו-<span class="mono">σ_min = 0</span>. לכל רכיב <span class="mono">k</span> עם מרכז <span class="mono">μ_k</span> וסטיית תקן <span class="mono">s</span> מתקיים <span class="mono">x_t | k ~ N(t·μ_k, v_t·I)</span> כאשר <span class="mono">v_t = t²s² + (1−t)²</span>.</p>
         <p>המהירות האנליטית היא <span class="mono">u_k = μ_k + ((t·s² − (1−t)) / v_t)·(x − t·μ_k)</span> ממושקל לפי הסתברות אפוסטריורית, וה-SDE הוא <span class="mono">dx = [u + ½σ_t²·∇log p_t] dt + σ_t dW</span> עם <span class="mono">σ_t = η(1−t)</span>.</p>
         <p>הקשר בין מהירות ל-score בנתיב הזה: <span class="mono">∇log p_t(x) = (t·u_t(x) − x) / (1−t)</span>, ולהפך <span class="mono">u_t(x) = (x + (1−t)·∇log p_t(x)) / t</span>. אפשר להמיר כל אחד מהם בשני, וזה מה שמאפשר לקבל SDE משדה מהירות. הזהות נבדקה מספרית על שדה הסימולציה (שגיאה בסדר גודל 1e-14).</p>
         <p>מגבלות: כאן השדה מחושב מהנוסחה, בלי רשת. ברשת מאומנת יש שגיאת קירוב, והמרחב הוא 512 ממדים ולא 2, אבל מבנה הדגימה והמתח בין צעדים, רעש ו-CFG זהה.</p>
@@ -1265,7 +1261,7 @@
             <h3>המודל הראשי: <span class="ltr">OT-CFM</span> וארכיטקטורת <span class="ltr">Residual MLP + FiLM</span></h3>
             <span class="badge badge-pending">ייפתח במודול 6</span>
           </div>
-          <p class="small muted">משוואה 1 מהדו"ח המקדים, ממדי השכבות (~14M פרמטרים), הזרקת זמן ופנים דרך <span class="ltr">FiLM</span>, ולמה מסלולים מתעקמים בזמן דגימה למרות אימון ישר.</p>
+          <p class="small muted">משוואת ההפסד, ממדי השכבות (~14M פרמטרים), הזרקת זמן ופנים דרך <span class="ltr">FiLM</span>, ולמה מסלולים מתעקמים בזמן דגימה למרות אימון ישר.</p>
         </article>
 
         <article class="panel-box is-upcoming">
@@ -1273,7 +1269,7 @@
             <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
             <span class="badge badge-pending">ייפתח במודול 7</span>
           </div>
-          <p class="small muted">השמטת תנאי הפנים בהסתברות <span class="mono">p_uncond=0.1</span>, משוואה 2 של <span class="ltr">CFG</span>, וסריקת <span class="mono">γ ∈ {0, 1, 2, 4}</span> למדידת התאמה מול גיוון.</p>
+          <p class="small muted">השמטת תנאי הפנים בהסתברות <span class="mono">p_uncond=0.1</span>, נוסחת ה-<span class="ltr">CFG</span>, וסריקת <span class="mono">γ ∈ {0, 1, 2, 4}</span> למדידת התאמה מול גיוון.</p>
         </article>
       </div>
     </div>
@@ -1337,7 +1333,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>יעדי ההצלחה הכמותיים לפי שלב</h2>
-        <p class="muted small">המדדים שהוגדרו בדו"ח המקדים ויהוו את טבלאות התוצאות במצגת (10 דקות) ובדו"ח הסופי.</p>
+        <p class="muted small">המדדים שמודדים את איכות כל שלב, והיעדים שנקבעו להם.</p>
       </div>
 
       <div class="grid-3">
@@ -1375,7 +1371,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>איך כל מדד מחושב</h2>
-        <p class="muted small">ההגדרות נגזרות מהדו"ח המקדים ומתוכנית הצוות. סעיפים שמסומנים "פרשנות" לא מפורטים שם, ושווה לאשר אותם עם מי שמממש את ההערכה (אדם 4 בתוכנית).</p>
+        <p class="muted small">סעיפים שמסומנים "פרשנות" הם הצעה לאופן החישוב ולא הגדרה שנקבעה.</p>
       </div>
 
       <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת הגדרות מדדים (ניתנת לגלילה)">
@@ -1386,7 +1382,7 @@
             <tr>
               <td data-label="מדד">התאמת מגדר</td>
               <td data-label="איך מחשבים">מסווג אודיו חיצוני קובע את מגדר הקול הנדגם, ומשווים למגדר הדובר שהפנים שלו נכנסו למודל.</td>
-              <td data-label="מה לשים לב">מדווחים בנפרד לפי מגדר וגיל. בעברית היעד הוא בטווח 5% מהאנגלית (נקודות אחוז או יחסי: <em>פרשנות</em>, לא מפורט בדו"ח).</td>
+              <td data-label="מה לשים לב">מדווחים בנפרד לפי מגדר וגיל. בעברית היעד הוא בטווח 5% מהאנגלית (נקודות אחוז או יחסי: <em>פרשנות</em>, לא הוגדר).</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">SECS</span> מול קו בסיס</td>
@@ -1395,12 +1391,12 @@
             </tr>
             <tr>
               <td data-label="מדד">התאמה מ-5 אפשרויות</td>
-              <td data-label="איך מחשבים">לקול נדגם מציגים 5 פנים: הנכונות ו-4 אקראיות, ובוחרים את המתאימה. מקרי: 20%. <em>הפרוטוקול המדויק הוא פרשנות.</em> בספרות: <span class="ltr">Face-TTS</span> 38.0%, קול אמיתי 48.6% (טבלה 1 בדו"ח). היעד: לפחות 35%.</td>
+              <td data-label="איך מחשבים">לקול נדגם מציגים 5 פנים: הנכונות ו-4 אקראיות, ובוחרים את המתאימה. מקרי: 20%. <em>הפרוטוקול המדויק הוא פרשנות.</em> בספרות: <span class="ltr">Face-TTS</span> 38.0%, קול אמיתי 48.6%. היעד: לפחות 35%.</td>
               <td data-label="מה לשים לב">היעד קרוב לתוצאה של <span class="ltr">Face-TTS</span>. תוצאת הקול האמיתי היא נקודת ייחוס (<em>פרשנות</em>).</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">Top-1 / Top-5</span></td>
-              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. מקור ההגדרה: <span class="ltr">[7]</span>, <span class="ltr">[8]</span> בדו"ח.</td>
+              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. ההגדרה מקובלת בעבודות <span class="ltr">Face-TTS</span> ו-<span class="ltr">Seeing Voices and Hearing Faces</span>.</td>
               <td data-label="מה לשים לב">גודל מאגר המועמדים קובע את הרמה המקרית, ולכן חייבים לדווח אותו.</td>
             </tr>
             <tr>
@@ -1416,7 +1412,7 @@
             <tr>
               <td data-label="מדד"><span class="ltr">UTMOS</span></td>
               <td data-label="איך מחשבים">מנבא אוטומטי של ציון טבעיות (<span class="ltr">MOS</span>), לא מבחן האזנה אנושי. היעד באנגלית: לפחות 3.5, וירידה של עד 0.15 אחרי הכוונון לעברית.</td>
-              <td data-label="מה לשים לב">ציוני <span class="ltr">MOS</span> ממחקרי האזנה שונים לא ניתנים להשוואה ישירה, כך כתוב בדו"ח.</td>
+              <td data-label="מה לשים לב">ציוני <span class="ltr">MOS</span> ממחקרי האזנה שונים לא ניתנים להשוואה ישירה.</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">EN–HE SECS</span></td>
@@ -1430,8 +1426,8 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>שאלות עומק צפויות מהסגל במצגת</h2>
-        <p class="muted small">נקודות תורפה והחלטות תכנון שכדאי שכל חברי הצוות ידעו להסביר בחדות — נעשיר אותן ככל שנסיים עוד מודולים.</p>
+        <h2>שאלות עומק</h2>
+        <p class="muted small">נקודות תורפה והחלטות תכנון שכדאי להבין ולדעת להסביר בחדות.</p>
       </div>
 
       <details>
@@ -1456,42 +1452,42 @@
 
       <details>
         <summary>מה פירוש <span class="ltr">OT</span> ב-<span class="ltr">OT-CFM</span> בפרויקט שלנו, ומה הוא לא?</summary>
-        <p>בדו"ח הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של Lipman ועמיתיו <span class="ltr">[1]</span>: לכל זוג <span class="mono">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן (משוואה 1 עם <span class="mono">σ_min</span>). זה לא ה-<span class="ltr">minibatch OT coupling</span> של Tong ועמיתיו, שבו מזווגים רעש לדאטה בתוך באץ' לפי תכנון תחבורה. במשוואה 1 הזוגות נבחרים בלי תלות. כשאומרים "OT" במצגת כדאי להגיד איזה מהשניים, ולהזכיר שהשני יכול להיות הרחבה עתידית.</p>
+        <p>ב-<span class="ltr">OT-CFM</span> של הפרויקט הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של Lipman ועמיתיו: לכל זוג <span class="mono">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן (בנוסחת ההפסד עם <span class="mono">σ_min</span>). זה לא ה-<span class="ltr">minibatch OT coupling</span> של Tong ועמיתיו, שבו מזווגים רעש לדאטה בתוך באץ' לפי תכנון תחבורה. כאן הזוגות נבחרים בלי תלות. כשאומרים "OT" כדאי לציין איזה מהשניים, ולהזכיר שהשני יכול להיות הרחבה עתידית.</p>
       </details>
 
       <details>
         <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
-        <p>השדה שהרשת לומדת הוא הממוצע של המהירויות המותנות על כל הזוגות שיכולים להגיע לנקודה <span class="mono">x</span> בזמן <span class="mono">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. בזמן <span class="mono">τ=0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="mono">E[e | c] − (1−σ_min)·z</span>, וצעד אוילר יחיד נוחת על <span class="mono">E[e | c] + σ_min·z</span>: הממוצע המותנה עד כדי <span class="mono">σ_min</span> קטן. זה מה שרגרסיה עם MSE לומדת, ולכן צעד אחד שקול לה בקירוב (הרגרסיה בדו"ח גם מנרמלת את הפלט ומוסיפה הפסד קוסינוס). לכן מספר הצעדים (5–10) הוא פשרה בין זמן ריצה לבין היכולת להתרחק מהממוצע. רואים את שניהם בסימולציה בלשונית שלב 1.</p>
+        <p>השדה שהרשת לומדת הוא הממוצע של המהירויות המותנות על כל הזוגות שיכולים להגיע לנקודה <span class="mono">x</span> בזמן <span class="mono">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. בזמן <span class="mono">τ=0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="mono">E[e | c] − (1−σ_min)·z</span>, וצעד אוילר יחיד נוחת על <span class="mono">E[e | c] + σ_min·z</span>: הממוצע המותנה עד כדי <span class="mono">σ_min</span> קטן. זה מה שרגרסיה עם MSE לומדת, ולכן צעד אחד שקול לה בקירוב (הרגרסיה בפרויקט גם מנרמלת את הפלט ומוסיפה הפסד קוסינוס). לכן מספר הצעדים (5–10) הוא פשרה בין זמן ריצה לבין היכולת להתרחק מהממוצע. רואים את שניהם בסימולציה בלשונית שלב 1.</p>
       </details>
 
       <details>
         <summary>מה עושה <span class="ltr">CFG</span>, כמה הוא עולה, ומה המחיר שלו?</summary>
-        <p>באימון מוחלפת ההתניה ב-<span class="mono">∅</span> בהסתברות 0.1, כך שרשת אחת לומדת גם שדה מותנה וגם לא מותנה. בדגימה משתמשים ב-<span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span>, כלומר ממשיכים מעבר לשדה המותנה בכיוון שמבדיל אותו מהלא-מותנה. המחיר: שתי הערכות רשת לכל צעד (הערכה, לא נמדד: זניח ברשת של כ-14M פרמטרים על וקטור 512), וירידה בגיוון כש-<span class="mono">γ</span> גדל. שימו לב לאמנה: בדו"ח <span class="mono">γ=0</span> הוא מודל מותנה רגיל, ובחלק מהספרות מגדירים <span class="mono">w = 1+γ</span>.</p>
+        <p>באימון מוחלפת ההתניה ב-<span class="mono">∅</span> בהסתברות 0.1, כך שרשת אחת לומדת גם שדה מותנה וגם לא מותנה. בדגימה משתמשים ב-<span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span>, כלומר ממשיכים מעבר לשדה המותנה בכיוון שמבדיל אותו מהלא-מותנה. המחיר: שתי הערכות רשת לכל צעד (הערכה, לא נמדד: זניח ברשת של כ-14M פרמטרים על וקטור 512), וירידה בגיוון כש-<span class="mono">γ</span> גדל. שימו לב לאמנה: כאן <span class="mono">γ=0</span> הוא מודל מותנה רגיל, ובחלק מהספרות מגדירים <span class="mono">w = 1+γ</span>.</p>
       </details>
 
       <details>
         <summary>מה עושים אם <span class="ltr">CFM</span> לא עוקף את <span class="ltr">DDIM</span> או את הרגרסיה?</summary>
-        <p>הדו"ח מתחייב לניתוח שגיאות משווה של שלושת המודלים ולא להסתיר את התוצאה. אם ההעברה לעברית מראה דליפת מבטא או סחיפת דובר, מבצעים אבלציה לכל אחת מההגנות בנפרד (הקפאה, באצ'ים מעורבים). חשוב לנסח מראש מה יחשב כשלון ואיזה גרף יראה אותו.</p>
+        <p>התוכנית היא להשוות את שלושת המודלים ולנתח שגיאות, גם כשהתוצאה לא יוצאת כמצופה. אם ההעברה לעברית מראה דליפת מבטא או סחיפת דובר, מבצעים אבלציה לכל אחת מההגנות בנפרד (הקפאה, באצ'ים מעורבים). חשוב לנסח מראש מה יחשב כשלון ואיזה גרף יראה אותו.</p>
       </details>
 
       <details>
         <summary>מה הפער בין אודיו רועש מראיונות לבין מה ש-<span class="ltr">YourTTS</span> מצפה לו?</summary>
-        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות בדו"ח: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ). כך מנוסח הכלל בהנחיות הפרויקט של הצוות (AGENTS.md).</p>
+        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות המתוכננות: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ).</p>
       </details>
 
       <details>
         <summary>כלל הקורס שמנוסח בהנחיות הפרויקט: ללא <span class="ltr">GAN</span>. איך <span class="ltr">HiFi-GAN</span> עומד בזה?</summary>
-        <p>הליבה המאומנת היא מודל גנרטיבי מהקורס (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), ו-<span class="ltr">HiFi-GAN</span> הוא דקודר מאומן מראש וקפוא בסוף הצנרת. בכוונון לעברית לא מאמנים מבחין ולא מחשבים הפסד אדוורסרי, רק <span class="ltr">KL</span> ומשך. כך מנוסח הכלל בהנחיות הפרויקט של הצוות; כדאי לוודא שהוא תואם את הנוסח ב-Final Project Rules לפני המצגת.</p>
+        <p>הליבה המאומנת היא מודל גנרטיבי מהקורס (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), ו-<span class="ltr">HiFi-GAN</span> הוא דקודר מאומן מראש וקפוא בסוף הצנרת. בכוונון לעברית לא מאמנים מבחין ולא מחשבים הפסד אדוורסרי, רק <span class="ltr">KL</span> ומשך. הכלל חל על המודל שמאמנים ולא על דקודר קפוא ומאומן מראש.</p>
       </details>
 
       <details>
         <summary>איך מבטיחים שאין דליפה בין אימון לבדיקה?</summary>
-        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, והדו"ח מעריך על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה. הצעה (לא בדו"ח): כדאי לבדוק גם חפיפה בין VoxCeleb2 ל-LRS3 לפני שמציגים בדיקה צולבת.</p>
+        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה. הצעה: כדאי לבדוק גם חפיפה בין VoxCeleb2 ל-LRS3 לפני שמציגים בדיקה צולבת.</p>
       </details>
 
       <details>
-        <summary>שאלה פתוחה (הצעה שלי, לא בדו"ח): קנה המידה של הוקטורים מול הרעש</summary>
-        <p>לרעש <span class="mono">z ~ N(0, I)</span> ב-512 ממדים יש נורמה בערך <span class="mono">√512 ≈ 22.6</span>, ולווקטור הקול <span class="mono">e</span> נורמה 1. כל קואורדינטה של <span class="mono">e</span> קטנה בערך פי 22 מסטיית התקן של הרעש. משוואה 1 עדיין תקפה, אבל זה משפיע על יחס אות-לרעש לאורך הנתיב ועל לוח הזמנים של <span class="ltr">DDPM</span>. בדיקה זולה לשבועות 3–4: להכפיל את <span class="mono">e</span> ב-<span class="mono">√512</span> לפני האימון, לחלק ולנרמל אחרי הדגימה, ולהשוות לגרסה בלי הכפלה. לא נבדק בפרויקט עדיין, ולכן הדף לא טוען שזה הכרחי.</p>
+        <summary>שאלה פתוחה (הצעה, לא נקבע בפרויקט): קנה המידה של הוקטורים מול הרעש</summary>
+        <p>לרעש <span class="mono">z ~ N(0, I)</span> ב-512 ממדים יש נורמה בערך <span class="mono">√512 ≈ 22.6</span>, ולווקטור הקול <span class="mono">e</span> נורמה 1. כל קואורדינטה של <span class="mono">e</span> קטנה בערך פי 22 מסטיית התקן של הרעש. הנתיב עדיין תקף, אבל זה משפיע על יחס אות-לרעש לאורך הנתיב ועל לוח הזמנים של <span class="ltr">DDPM</span>. בדיקה זולה: להכפיל את <span class="mono">e</span> ב-<span class="mono">√512</span> לפני האימון, לחלק ולנרמל אחרי הדגימה, ולהשוות לגרסה בלי הכפלה. לא נבדק, ולכן זו שאלה פתוחה ולא טענה.</p>
       </details>
     </div>
   </section>
@@ -1590,7 +1586,7 @@
       io: "תמונת פורטרט (JPG/PNG) + טקסט באנגלית או בעברית לא מנוקדת + תג שפה (en/he) + פרמטרי שליטה אופציונליים.",
       status: "קלט בזמן הרצה (Gradio / Inference).",
       why: "מאפשר להפיק כמה מועמדי קול לאותה תמונה, או לשמור וקטור קול מועדף ולהשמיע אותו בשתי השפות.",
-      data: "נבדק על פיצולי בדיקה, פורטרטים סינתטיים או חברי צוות בהסכמה; תמונות נמחקות מיד לאחר הרצה.",
+      data: "נבדק על פיצולי בדיקה, פורטרטים סינתטיים או מתנדבים בהסכמה; תמונות נמחקות מיד לאחר הרצה.",
       jumpTab: "preprocessing",
       jumpLabel: "עבור לטאב נתונים וקידוד מראש"
     },
@@ -1647,7 +1643,7 @@
       why: "מענה בטיחותי נגד התחזות קולית: מאפשר זיהוי בדיעבד שהקול סונתז.",
       data: "אין צורך באימון נוסף.",
       jumpTab: "evaluation",
-      jumpLabel: "עבור לטאב הערכה ושאלות למצגת"
+      jumpLabel: "עבור לטאב הערכה ושאלות"
     }
   };
 
