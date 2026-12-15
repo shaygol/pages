@@ -9,6 +9,7 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 | Page | Topic | What it covers |
 |---|---|---|
 | [learning/agents-field-guide.html](learning/agents-field-guide.html) | Learning | Built-in Claude Code agents, subagent vs teammate vs workflow, how to create each, and a chooser |
+| [learning/face2voice-guide/index.html](learning/face2voice-guide/index.html) | Learning | Hebrew study guide for a face-to-voice generative project: pipeline explorer, flow matching and classifier-free guidance simulation with computed answers, metric definitions, presentation Q&A. Includes `flow-matching-sim.html`, a standalone version of the simulation. |
 
 ## Layout
 

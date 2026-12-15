@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סימולציה: Flow Matching, דגימה ו-CFG</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root{--background:#ffffff;--card:#f8fafc;--border:#e2e8f0;--foreground:#0f172a;--muted-foreground:#475569;--primary:#2563eb;--primary-foreground:#ffffff;--warning:#d97706;--chart-1:#4e79a7;--chart-2:#f28e2b}
+  @media (prefers-color-scheme: dark){:root{--background:#0b1220;--card:#111827;--border:#334155;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--primary:#60a5fa;--primary-foreground:#0b1220;--warning:#f59e0b;--chart-1:#60a5fa;--chart-2:#fb923c}}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  input[type=range]{width:100%}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<main class="p-3 sm:p-4 space-y-3 max-w-6xl mx-auto">
+  <header class="space-y-1">
+    <h1 class="text-lg font-semibold">Flow Matching על שני ירחים: דגימה, מספר צעדים ו-CFG</h1>
+    <p class="text-[var(--muted-foreground)]">
+      הדאטה הוא תערובת של 20 גאוסיאנים קטנים בצורת שני ירחים (מחלקה A ומחלקה B).
+      שדה המהירות מחושב <strong>במדויק</strong> מהנוסחה של התערובת, בלי רשת: זה המודל שרשת מאומנת מושלמת הייתה לומדת.
+      כך רואים את התנהגות השיטה עצמה, בלי שגיאות אימון.
+    </p>
+  </header>
+
+  <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_340px]">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0" aria-labelledby="plot-h">
+      <h2 id="plot-h" class="sr-only">גרף הדגימות</h2>
+      <canvas id="cv" class="w-full block rounded" role="img" aria-describedby="stats"></canvas>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <label class="flex items-center gap-2 grow min-w-[200px]">
+          <span>זמן <span class="ltr font-mono">t</span></span>
+          <input id="tview" type="range" min="0" max="1" step="0.01" value="1" class="ltr accent-[var(--primary)]">
+          <span id="tviewOut" class="ltr font-mono tabular-nums w-10">1.00</span>
+        </label>
+        <button id="play" type="button" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">הפעל אנימציה</button>
+        <button id="reseed" type="button" class="px-3 py-1.5 rounded border border-[var(--border)]">רעש חדש</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        <span class="ltr">t=0</span> רעש גאוסי, <span class="ltr">t=1</span> דאטה.
+        נקודות אפורות: דוגמאות אמת. נקודה מלאה: דגימה שנחתה על ירח (הצבע לפי הירח הקרוב).
+        טבעת ריקה: דגימה שנחתה מחוץ לדאטה (רחוקה מכל רכיב יותר מ-3 סטיות תקן).
+      </p>
+    </section>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3 text-sm" aria-labelledby="ctl-h">
+      <h2 id="ctl-h" class="font-semibold">פרמטרים</h2>
+
+      <fieldset class="space-y-1">
+        <legend class="text-[var(--muted-foreground)] text-xs">דוגם</legend>
+        <label class="flex items-center gap-2"><input type="radio" name="sampler" value="ode" checked> ODE (דטרמיניסטי, כמו Flow Matching ו-DDIM)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="sampler" value="sde"> SDE (מוסיף רעש בכל צעד, כמו DDPM)</label>
+      </fieldset>
+
+      <label class="block space-y-1" id="etaWrap">
+        <span class="flex justify-between text-xs"><span>עוצמת רעש ב-SDE <span class="ltr font-mono">η</span></span><span id="etaOut" class="ltr font-mono">1.0</span></span>
+        <input id="eta" type="range" min="0" max="3" step="0.1" value="1" class="ltr accent-[var(--primary)]">
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex justify-between text-xs"><span>מספר צעדים</span><span id="stepsOut" class="ltr font-mono">32</span></span>
+        <input id="steps" type="range" min="0" max="7" step="1" value="5" class="ltr accent-[var(--primary)]" aria-describedby="stepsHint">
+        <span id="stepsHint" class="text-xs text-[var(--muted-foreground)]">1, 2, 4, 8, 16, 32, 64, 128</span>
+      </label>
+
+      <fieldset class="space-y-1">
+        <legend class="text-[var(--muted-foreground)] text-xs">התניה (מה לבקש מהמודל)</legend>
+        <label class="flex items-center gap-2"><input type="radio" name="cls" value="none" checked> בלי התניה</label>
+        <label class="flex items-center gap-2"><input type="radio" name="cls" value="0"> רק ירח A (עליון)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="cls" value="1"> רק ירח B (תחתון)</label>
+      </fieldset>
+
+      <label class="block space-y-1">
+        <span class="flex justify-between text-xs"><span>סקאלת CFG <span class="ltr font-mono">γ</span></span><span id="gammaOut" class="ltr font-mono">0.0</span></span>
+        <input id="gamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr accent-[var(--primary)]">
+        <span class="text-xs text-[var(--muted-foreground)] block ltr font-mono text-left">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
+        <span class="text-xs text-[var(--muted-foreground)] block">אותה מוסכמה כמו משוואה 2 בדוח המכין: <span class="ltr">γ=0</span> הוא מודל מותנה רגיל, בלי הכוונה.</span>
+      </label>
+
+      <fieldset class="space-y-1">
+        <legend class="text-[var(--muted-foreground)] text-xs">תצוגה</legend>
+        <label class="flex items-center gap-2"><input id="showTraj" type="checkbox" checked> מסלולים</label>
+        <label class="flex items-center gap-2"><input id="showField" type="checkbox"> שדה המהירות בזמן <span class="ltr font-mono">t</span></label>
+        <label class="flex items-center gap-2"><input id="showData" type="checkbox" checked> דוגמאות אמת</label>
+      </fieldset>
+
+      <label class="block space-y-1">
+        <span class="flex justify-between text-xs"><span>מספר דגימות</span><span id="nOut" class="ltr font-mono">400</span></span>
+        <input id="n" type="range" min="50" max="1500" step="50" value="400" class="ltr accent-[var(--primary)]">
+      </label>
+    </section>
+  </div>
+
+  <div class="grid gap-3 md:grid-cols-2">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2" aria-labelledby="stats-h">
+      <h2 id="stats-h" class="font-semibold">מדדים (מחושבים על הדגימות הנוכחיות)</h2>
+      <dl id="stats" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm" aria-live="polite"></dl>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        "כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת. זה מדד פשוט לגיוון.
+      </p>
+    </section>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2" aria-labelledby="exp-h">
+      <h2 id="exp-h" class="font-semibold">ניסויים לעשות</h2>
+      <ol class="list-decimal pr-5 space-y-1.5 text-sm">
+        <li><strong>צעד אחד.</strong> שים את מספר הצעדים על 1. לאן כל הדגימות נוחתות, ולמה? רמז: מה הניחוש הכי טוב לדאטה כשרואים רק רעש?</li>
+        <li><strong>4 מול 32.</strong> כמה צעדים צריך עד שהמדד "מחוץ לדאטה" יורד כמעט לאפס?</li>
+        <li><strong>מסלולים עקומים.</strong> כל זוג (רעש, דוגמה) אומן על קו ישר. למה המסלולים של המודל עקומים? הזז את <span class="ltr">t</span> והסתכל על השדה.</li>
+        <li><strong>CFG.</strong> בחר ירח A ועבור על <span class="ltr">γ = 0, 1, 2, 4</span>, הסוויפ מהדוח המכין. מה קורה ל"מחוץ לדאטה" ול"כיסוי"? ואז נסה <span class="ltr">γ = 8</span>.</li>
+        <li><strong>ODE מול SDE.</strong> עם 128 צעדים שניהם מגיעים לאותה התפלגות. מה קורה עם 8 צעדים?</li>
+      </ol>
+    </section>
+  </div>
+
+  <details class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-sm">
+    <summary class="font-semibold cursor-pointer">איך זה מחושב</summary>
+    <div class="space-y-2 mt-2 text-[var(--muted-foreground)]">
+      <p>מסלול ההסתברות: <span class="ltr font-mono">x_t = t·x₁ + (1−t)·ε</span>, כאשר <span class="ltr font-mono">ε ~ N(0, I)</span> ו-<span class="ltr font-mono">x₁</span> מהדאטה.
+      זה המסלול של Flow Matching / Rectified Flow עם <span class="ltr font-mono">σ_min = 0</span>. בדוח המכין יש <span class="ltr font-mono">σ_min</span> קטן; ההבדל זניח לאינטואיציה.</p>
+      <p>לכל רכיב <span class="ltr font-mono">k</span> עם מרכז <span class="ltr font-mono">μ_k</span> וסטיית תקן <span class="ltr font-mono">s</span>:
+      <span class="ltr font-mono">x_t | k ~ N(t·μ_k, v_t·I)</span> עם <span class="ltr font-mono">v_t = t²s² + (1−t)²</span>.
+      המהירות שהרשת לומדת היא התוחלת <span class="ltr font-mono">E[x₁ − ε | x_t]</span>, וכאן יש לה צורה סגורה:
+      <span class="ltr font-mono">u_k = μ_k + ((t·s² − (1−t)) / v_t)·(x − t·μ_k)</span>, ממושקל לפי ההסתברות האפוסטריורית של כל רכיב.</p>
+      <p>התניה על מחלקה = אותה נוסחה רק על רכיבי המחלקה. ה-score הוא <span class="ltr font-mono">∇log p_t(x) = Σ_k w_k·(−(x − t·μ_k)/v_t)</span>.
+      ה-SDE: <span class="ltr font-mono">dx = [v + ½σ_t²·∇log p_t] dt + σ_t dW</span> עם <span class="ltr font-mono">σ_t = η(1−t)</span>, ששומר על אותן התפלגויות שוליות כמו ה-ODE.</p>
+    </div>
+  </details>
+</main>
+
+<script>
+(() => {
+  const S = 0.13, K = 10, R = 3.2;
+  const comps = [];
+  for (let i = 0; i < K; i++) { const th = Math.PI * i / (K - 1); comps.push({ x: (Math.cos(th) - 0.5) * 1.6, y: (Math.sin(th) - 0.25) * 1.6, c: 0 }); }
+  for (let i = 0; i < K; i++) { const th = Math.PI * i / (K - 1); comps.push({ x: (1 - Math.cos(th) - 0.5) * 1.6, y: (0.5 - Math.sin(th) - 0.25) * 1.6, c: 1 }); }
+
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+
+  // Exact marginal velocity and score of the mixture along x_t = t x1 + (1-t) eps.
+  function field(x, y, t, cls) {
+    const v = t * t * S * S + (1 - t) * (1 - t);
+    const a = (t * S * S - (1 - t)) / v;
+    let m = -Infinity; const lw = [];
+    for (let k = 0; k < comps.length; k++) {
+      if (cls !== null && comps[k].c !== cls) { lw.push(null); continue; }
+      const dx = x - t * comps[k].x, dy = y - t * comps[k].y;
+      const l = -(dx * dx + dy * dy) / (2 * v); lw.push(l); if (l > m) m = l;
+    }
+    let Z = 0, vx = 0, vy = 0, sx = 0, sy = 0;
+    for (let k = 0; k < comps.length; k++) {
+      if (lw[k] === null) continue;
+      const w = Math.exp(lw[k] - m); Z += w;
+      const dx = x - t * comps[k].x, dy = y - t * comps[k].y;
+      vx += w * (comps[k].x + a * dx); vy += w * (comps[k].y + a * dy);
+      sx += w * (-dx / v); sy += w * (-dy / v);
+    }
+    return [vx / Z, vy / Z, sx / Z, sy / Z];
+  }
+  function guided(x, y, t, cls, g) {
+    const u = field(x, y, t, null);
+    if (cls === null) return u;
+    const c = field(x, y, t, cls);
+    return c.map((ci, i) => (1 + g) * ci - g * u[i]);
+  }
+
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const STEP_OPTS = [1, 2, 4, 8, 16, 32, 64, 128];
+  let seed = 7, traj = [], dataPts = [], playing = false;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function params() {
+    const clsV = document.querySelector('input[name=cls]:checked').value;
+    return {
+      sampler: document.querySelector('input[name=sampler]:checked').value,
+      eta: +$('eta').value, steps: STEP_OPTS[+$('steps').value],
+      cls: clsV === 'none' ? null : +clsV, gamma: +$('gamma').value, n: +$('n').value,
+    };
+  }
+
+  function simulate() {
+    const p = params();
+    const rng = mulberry32(seed), nrng = mulberry32(seed * 7919 + 1);
+    traj = [];
+    for (let i = 0; i < p.n; i++) {
+      let x = gauss(rng), y = gauss(rng);
+      const path = [[x, y]];
+      for (let s = 0; s < p.steps; s++) {
+        const t = s / p.steps, dt = 1 / p.steps;
+        const [vx, vy, sx, sy] = guided(x, y, t, p.cls, p.gamma);
+        if (p.sampler === 'sde') {
+          const sig = p.eta * (1 - t);
+          x += (vx + 0.5 * sig * sig * sx) * dt + sig * Math.sqrt(dt) * gauss(nrng);
+          y += (vy + 0.5 * sig * sig * sy) * dt + sig * Math.sqrt(dt) * gauss(nrng);
+        } else { x += vx * dt; y += vy * dt; }
+        path.push([x, y]);
+      }
+      traj.push(path);
+    }
+    const drng = mulberry32(99); dataPts = [];
+    for (let i = 0; i < 600; i++) { const k = Math.floor(drng() * comps.length); dataPts.push([comps[k].x + S * gauss(drng), comps[k].y + S * gauss(drng)]); }
+    stats(p);
+  }
+
+  function nearest(x, y) {
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < comps.length; k++) { const d = Math.hypot(x - comps[k].x, y - comps[k].y); if (d < bd) { bd = d; best = k; } }
+    return [best, bd];
+  }
+
+  function stats(p) {
+    let off = 0, onTarget = 0; const hit = new Set();
+    for (const path of traj) {
+      const [x, y] = path[path.length - 1]; const [k, d] = nearest(x, y);
+      if (d > 3 * S) { off++; continue; }
+      hit.add(k);
+      if (p.cls !== null && comps[k].c === p.cls) onTarget++;
+    }
+    const n = traj.length, pct = v => (100 * v / n).toFixed(1) + '%';
+    const wanted = comps.filter(c => p.cls === null || c.c === p.cls).length;
+    const covered = [...hit].filter(k => p.cls === null || comps[k].c === p.cls).length;
+    const rows = [
+      ['מחוץ לדאטה', pct(off)],
+      ['על המטרה (ירח מבוקש)', p.cls === null ? 'אין התניה' : pct(onTarget)],
+      ['כיסוי רכיבים', `${covered} / ${wanted}`],
+      ['הערכות רשת לדגימה', p.cls === null ? `${p.steps}` : `${2 * p.steps} (מותנה + לא מותנה)`],
+    ];
+    $('stats').innerHTML = rows.map(([a, b]) => `<dt class="text-[var(--muted-foreground)]">${a}</dt><dd class="ltr font-mono tabular-nums text-left">${b}</dd>`).join('');
+  }
+
+  function colors() {
+    const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+    return { c0: g('--chart-1') || '#4e79a7', c1: g('--chart-2') || '#f28e2b', muted: g('--muted-foreground') || '#888', warn: g('--warning') || '#d97706', fg: g('--foreground') || '#000', border: g('--border') || '#ccc' };
+  }
+
+  function draw() {
+    const W = Math.min(cv.parentElement.clientWidth - 24, 640), dpr = window.devicePixelRatio || 1;
+    cv.style.width = W + 'px'; cv.style.height = W + 'px'; cv.width = W * dpr; cv.height = W * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+    const X = x => (x + R) / (2 * R) * W, Y = y => (R - y) / (2 * R) * W;
+    const col = colors(), p = params(), tv = +$('tview').value;
+
+    ctx.strokeStyle = col.border; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, W - 1, W - 1);
+
+    if ($('showData').checked) { ctx.fillStyle = col.muted; ctx.globalAlpha = 0.35; for (const [x, y] of dataPts) { ctx.beginPath(); ctx.arc(X(x), Y(y), 1.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+
+    if ($('showField').checked) {
+      const G = 17, tt = Math.min(tv, 0.995); ctx.strokeStyle = col.fg; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+        const x = -R + (i + 0.5) * 2 * R / G, y = -R + (j + 0.5) * 2 * R / G;
+        const [vx, vy] = guided(x, y, tt, p.cls, p.gamma); const L = Math.hypot(vx, vy) || 1, len = 0.6 * (2 * R / G);
+        const ex = x + vx / L * len, ey = y + vy / L * len;
+        ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.lineTo(X(ex), Y(ey)); ctx.stroke();
+        const ang = Math.atan2(Y(ey) - Y(y), X(ex) - X(x)); ctx.beginPath();
+        ctx.moveTo(X(ex), Y(ey)); ctx.lineTo(X(ex) - 4 * Math.cos(ang - 0.5), Y(ey) - 4 * Math.sin(ang - 0.5));
+        ctx.moveTo(X(ex), Y(ey)); ctx.lineTo(X(ex) - 4 * Math.cos(ang + 0.5), Y(ey) - 4 * Math.sin(ang + 0.5)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const pos = path => { const f = tv * (path.length - 1), i = Math.min(Math.floor(f), path.length - 2), r = f - i; if (path.length === 1) return path[0]; return [path[i][0] + r * (path[i + 1][0] - path[i][0]), path[i][1] + r * (path[i + 1][1] - path[i][1])]; };
+
+    if ($('showTraj').checked) {
+      ctx.lineWidth = 0.8; ctx.globalAlpha = Math.max(0.08, Math.min(0.35, 60 / traj.length));
+      for (const path of traj) {
+        const [k] = nearest(...path[path.length - 1]); ctx.strokeStyle = comps[k].c ? col.c1 : col.c0;
+        ctx.beginPath(); ctx.moveTo(X(path[0][0]), Y(path[0][1]));
+        const f = tv * (path.length - 1);
+        for (let i = 1; i <= Math.floor(f); i++) ctx.lineTo(X(path[i][0]), Y(path[i][1]));
+        const q = pos(path); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    for (const path of traj) {
+      const [x, y] = pos(path), end = path[path.length - 1], [k, d] = nearest(end[0], end[1]);
+      const c = comps[k].c ? col.c1 : col.c0;
+      ctx.beginPath(); ctx.arc(X(x), Y(y), 2.6, 0, 7);
+      if (tv >= 0.999 && d > 3 * S) { ctx.strokeStyle = col.warn; ctx.lineWidth = 1.4; ctx.stroke(); }
+      else { ctx.fillStyle = tv < 0.999 ? col.fg : c; ctx.globalAlpha = tv < 0.999 ? 0.7 : 0.9; ctx.fill(); ctx.globalAlpha = 1; }
+    }
+    cv.setAttribute('aria-label', `גרף ${traj.length} דגימות בזמן t=${tv.toFixed(2)}, ${p.steps} צעדים, דוגם ${p.sampler.toUpperCase()}`);
+  }
+
+  function syncLabels() {
+    const p = params();
+    $('stepsOut').textContent = p.steps; $('gammaOut').textContent = p.gamma.toFixed(1);
+    $('etaOut').textContent = p.eta.toFixed(1); $('nOut').textContent = p.n;
+    $('tviewOut').textContent = (+$('tview').value).toFixed(2);
+    $('etaWrap').style.opacity = p.sampler === 'sde' ? 1 : 0.5; $('eta').disabled = p.sampler !== 'sde';
+    $('gamma').disabled = p.cls === null;
+  }
+  function rerun() { syncLabels(); simulate(); draw(); }
+
+  document.querySelectorAll('input[name=sampler], input[name=cls], #eta, #steps, #gamma, #n').forEach(el => el.addEventListener('input', rerun));
+  document.querySelectorAll('#showTraj, #showField, #showData').forEach(el => el.addEventListener('input', draw));
+  $('tview').addEventListener('input', () => { syncLabels(); draw(); });
+  $('reseed').addEventListener('click', () => { seed = (seed * 48271) % 2147483647; rerun(); });
+  $('play').addEventListener('click', () => {
+    if (reduceMotion) { $('tview').value = 1; syncLabels(); draw(); return; }
+    if (playing) return; playing = true; const t0 = performance.now(), D = 2500;
+    const tick = now => { const r = Math.min(1, (now - t0) / D); $('tview').value = r.toFixed(2); syncLabels(); draw(); if (r < 1) requestAnimationFrame(tick); else playing = false; };
+    requestAnimationFrame(tick);
+  });
+  window.addEventListener('resize', draw);
+  window.addEventListener('themechange', draw);
+  rerun();
+})();
+</script>
+</body>
+</html>
