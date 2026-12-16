@@ -39,6 +39,6 @@ The script refuses to run without the private-terms file, runs the leak check on
 
 ## Notes
 
-- Content is public. Pages made from private projects do not belong here.
+- Content is public. A page derived from a private project is published only after names, ID numbers and links into the private repository are removed and the leak check with private terms passes (see Synced pages).
 - Pages marked as examples use invented data.
 - Not tested: every page was checked in a desktop browser only if its own notes say so.
