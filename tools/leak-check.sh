@@ -23,9 +23,23 @@ check "social-profile link" '(linkedin\.com/in/|facebook\.com/|instagram\.com/|x
 
 # Optional: private terms, one per line, kept outside the repository.
 # PRIVATE_TERMS_FILE=/path/to/terms.txt bash tools/leak-check.sh
-if [ -n "${PRIVATE_TERMS_FILE:-}" ] && [ -f "$PRIVATE_TERMS_FILE" ]; then
-  hits=$(git ls-files -z | xargs -0 grep -I -n -i -F -f "$PRIVATE_TERMS_FILE" -- 2>/dev/null | grep -v '^tools/leak-check.sh:' || true)
-  if [ -n "$hits" ]; then
+if [ -n "${PRIVATE_TERMS_FILE:-}" ]; then
+  if [ ! -f "$PRIVATE_TERMS_FILE" ]; then
+    echo "PRIVATE_TERMS_FILE does not exist: $PRIVATE_TERMS_FILE"
+    exit 1
+  fi
+  # A CRLF file makes every term miss, and a blank line matches every line.
+  terms=$(mktemp)
+  tr -d '\r' < "$PRIVATE_TERMS_FILE" | grep -v '^[[:space:]]*$' > "$terms" || true
+  # git grep rather than grep: GNU grep 3.0 in Git Bash aborts on -i -F, and
+  # the old pipeline turned that crash into a clean result.
+  rc=0
+  hits=$(git grep -I -n -i -F -f "$terms" -- . ':!tools/leak-check.sh') || rc=$?
+  rm -f "$terms"
+  if [ "$rc" -gt 1 ]; then
+    echo "private-term search failed (git grep exit $rc)"
+    fail=1
+  elif [ -n "$hits" ]; then
     echo "FOUND private term in:"
     echo "$hits" | cut -d: -f1,2 | sort -u
     fail=1
