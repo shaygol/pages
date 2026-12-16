@@ -133,6 +133,8 @@
     unicode-bidi: isolate;
   }
 
+  .nowrap { white-space: nowrap; }
+
   .mono {
     direction: ltr;
     unicode-bidi: isolate;
@@ -804,7 +806,7 @@
   <nav class="tabs-nav" role="tablist" aria-label="חלקי המדריך לפי שלבי הצנרת">
     <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
       <span>מפת-על</span>
-      <span class="tab-tag">מודול 0</span>
+      <span class="tab-tag">מבוא</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-preprocessing" aria-controls="panel-preprocessing" aria-selected="false" data-tab="preprocessing">
       <span>נתונים וקידוד</span>
@@ -812,11 +814,11 @@
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage1" aria-controls="panel-stage1" aria-selected="false" data-tab="stage1">
       <span>שלב 1: ליבה</span>
-      <span class="tab-tag">מודולים 4–7</span>
+      <span class="tab-tag">גנרטיבי</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage23" aria-controls="panel-stage23" aria-selected="false" data-tab="stage23">
       <span>שלב 2–3: TTS ועברית</span>
-      <span class="tab-tag">מודולים 2, 3, 9</span>
+      <span class="tab-tag">דיבור</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
       <span>הערכה ושאלות</span>
@@ -887,7 +889,7 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>המפה המנטלית (מודול 0 — בלי נוסחאות)</h2>
+        <h2>המפה המנטלית (בלי נוסחאות)</h2>
         <p class="muted small">ארבע משפחות המודלים שנפגוש בפרויקט: איך כל אחת מפיקה קול מתוך רעש או פנים, ומה התפקיד שלה במערכת.</p>
       </div>
 
@@ -933,19 +935,17 @@
     <div class="section-block">
       <div class="section-header">
         <h2>איך ללמוד עם הדף</h2>
-        <p class="muted small">הדף הוא מפה וסימולציה. הגזירות והקוד נמצאים בקבצים הבאים; כל מודול בתוכנית הלימוד מפנה לחלק המתאים.</p>
+        <p class="muted small">הדף הוא מפה וסימולציה. הסימולציה של שלב 1 זמינה גם כדף נפרד.</p>
       </div>
       <div class="link-row">
         <a class="link-btn" href="flow-matching-sim.html">סימולציית Flow Matching עצמאית</a>
-        <span class="schema-field">תוכנית הלימוד (מודולים 0–9): <span class="mono">notes/study-plan.md</span></span>
-        <span class="schema-field">מחברת 2D (<span class="ltr">Score, DDPM/DDIM, OT-CFM, CFG</span>): <span class="mono">notes/01_generative_models_2d.ipynb</span></span>
       </div>
     </div>
 
     <div class="section-block">
       <div class="section-header">
         <h2>סימונים</h2>
-        <p class="muted small">אותם סימנים מופיעים במחברת ובקוד. שימו לב לכיוון הזמן: ב-Flow Matching ו-DDPM הוא הפוך.</p>
+        <p class="muted small">הסימונים שבהם הדף משתמש. שימו לב לכיוון הזמן: ב-<span class="ltr">Flow Matching</span> ו-<span class="ltr">DDPM</span> הוא הפוך.</p>
       </div>
       <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
         <table class="ref">
@@ -985,7 +985,7 @@
             <span class="badge badge-frozen">ArcFace קפוא</span>
           </div>
           <ul>
-            <li>סינון פריימים מטושטשים ובחירת <span class="mono">K=8</span> פריימים חזיתיים לכל דובר.</li>
+            <li>בחירת <span class="mono">K=8</span> פריימים חזיתיים לכל קטע וידאו (<span class="ltr">track</span>). הסינון הוא לפי חזיתיות בלבד (<span class="mono">yaw_ratio</span>: הסטת האף ביחס למרחק בין העיניים, עד <span class="mono">0.49</span>), בלי סף טשטוש ובלי סף הטיה (<span class="ltr">roll</span>). הספים כוילו על 266,441 פריימים מ-<span class="ltr">VoxCeleb2</span>, והם תקפים רק לגודל הגלאי שבו כוילו.</li>
             <li>יישור פנים לפי 5 נקודות ציון (בדרך כלל: שתי עיניים, אף, שתי פינות פה).</li>
             <li>קידוד עם <span class="ltr">ArcFace</span>, מיצוע על הפריימים ונרמול <span class="mono">L2</span> ליחידה.</li>
           </ul>
@@ -1010,8 +1010,8 @@
           </div>
           <ul>
             <li>באנגלית (<span class="ltr">LibriTTS-R</span>): תווים גולמיים ישירות (ה-checkpoint של <span class="ltr">YourTTS</span> קורא תווים).</li>
-            <li>בעברית (<span class="ltr">SASPEECH</span>): המרה מטקסט לא מנוקד לפונמות <span class="ltr">IPA</span> מוטעמות בעזרת <span class="ltr">Phonikud</span>.</li>
-            <li>סימני <span class="ltr">IPA</span> חדשים מקבלים הטמעה מאותחלת מהאות הלטינית הקרובה ביותר + מזהה שפה <span class="mono">he</span>.</li>
+            <li>בעברית (<span class="ltr">SASPEECH</span>): התמלולים מגיעים עם ניקוד אוטומטי (<span class="ltr">Nakdimon</span>). מסירים אותו, ו-<span class="ltr">Phonikud</span> מנקד מחדש וממיר לפונמות <span class="ltr">IPA</span> מוטעמות. כך האימון מקבל את אותו סוג קלט כמו ההדגמה, שמקבלת עברית בלי ניקוד.</li>
+            <li>סימני <span class="ltr">IPA</span> חדשים מקבלים הטמעה מאותחלת מהסמל הקרוב ביותר שאומן ב-<span class="ltr">YourTTS</span> (בדרך כלל אות לטינית; סימן ההטעמה והעצירה הגרונית מאותחלים מהגרש), ומזהה שפה <span class="mono">he</span>.</li>
           </ul>
         </article>
       </div>
@@ -1027,10 +1027,10 @@
         <article class="panel-box">
           <h3>ארבעת מאגרי הנתונים</h3>
           <ul>
-            <li><strong><span class="ltr">VoxCeleb2</span></strong> (מעל 6,000 דוברים): אימון שלב 1 והערכה על דוברים שלא נראו.</li>
-            <li><strong><span class="ltr">LRS3-TED</span></strong> (5,594 סרטונים): בדיקה צולבת והשוואה לספרות (<span class="ltr">Face-TTS</span>).</li>
-            <li><strong><span class="ltr">LibriTTS-R</span></strong> (585 שעות, 2,456 דוברים): סינתזה באנגלית ועוגן בבאצ'ים המעורבים.</li>
-            <li><strong><span class="ltr">SASPEECH</span></strong> (~30 שעות, דובר יחיד): התאמה ובדיקה בעברית.</li>
+            <li><strong><span class="ltr">VoxCeleb2</span></strong>: אימון שלב 1 על 5,994 דוברי <span class="ltr">dev</span> (עד 10 קליפים לכל דובר, אחד מכל סרטון), והערכה על 118 דוברי <span class="ltr">test</span> שלא נראו. המקור הרשמי כבר לא מפיץ את המאגר.</li>
+            <li><strong><span class="ltr">LRS3-TED</span></strong>: תוכנן לבדיקה צולבת ולהשוואה ל-<span class="ltr nowrap">Face-TTS</span>, אבל גם ההפצה הרשמית שלו ירדה, וייתכן שלא ייכלל. בלעדיו, כל השוואה למספרים של <span class="ltr nowrap">Face-TTS</span> היא בין מאגרים שונים.</li>
+            <li><strong><span class="ltr">LibriTTS-R</span></strong> (585 שעות, 2,484 דוברים, מתוכם 1,172 בתתי-המאגרים <span class="ltr nowrap">clean-100</span> ו-<span class="ltr nowrap">clean-360</span> שבשימוש): סינתזה באנגלית ועוגן בבאצ'ים המעורבים.</li>
+            <li><strong><span class="ltr">SASPEECH</span></strong> (דובר יחיד, <span class="mono">44.1 kHz</span>): ארבע שעות עם תמלול שנבדק ידנית, ועוד כ-26 שעות עם תמלול אוטומטי של <span class="ltr">Whisper</span>. שגיאות התמלול האוטומטי מתערבבות בשגיאות ה-<span class="ltr">G2P</span>, ולכן מעדיפים להתחיל מהחלק שנבדק ידנית, למדוד, ורק אז להחליט. התאמה ובדיקה בעברית.</li>
           </ul>
         </article>
 
@@ -1056,7 +1056,7 @@
   <section id="panel-stage1" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage1" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>שכבת אינטואיציה (מודול 0): למה מודל גנרטיבי ולא רגרסיה?</h2>
+        <h2>שכבת אינטואיציה: למה מודל גנרטיבי ולא רגרסיה?</h2>
         <p class="muted small">
           לאותה תמונת פנים יש כמה קולות טבעיים ואפשריים (המחשה דו-ממדית למרחב בן 512 ממדים).
           החלף בין שלושת המודלים ובדוק איך המסלולים מרעש אל קול נראים.
@@ -1127,7 +1127,6 @@
         </div>
         <div class="link-row">
           <a class="link-btn" href="flow-matching-sim.html">הגרסה העצמאית</a>
-          <span class="schema-field">אותו דבר עם רשת מאומנת (חלק 3–4): <span class="mono">notes/01_generative_models_2d.ipynb</span></span>
         </div>
       </div>
 
@@ -1235,15 +1234,15 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>נדבכי העומק שייפתחו בטאב הזה (מודולים 4–7)</h2>
-        <p class="muted small">בכל פעם שנסיים מודול ליבה בתוכנית הלימודים, נוסיף לכאן את הארכיטקטורה המדויקת, המשוואות וההסבר ההנדסי.</p>
+        <h2>נדבכי העומק שייפתחו בטאב הזה</h2>
+        <p class="muted small">הנושאים הבאים יתווספו לכאן בהמשך: הארכיטקטורה המדויקת, המשוואות וההסבר ההנדסי.</p>
       </div>
 
       <div class="grid-2">
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3>פונקציית ה-Score ו-<span class="ltr">Denoising Score Matching</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 4</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">מהו שדה ה-Score, איך נוסחת Tweedie מקשרת אותו לניקוי רעש, ולמה דגימת Langevin נכשלת באזורים דלילים בלי ריבוי סקאלות רעש.</p>
         </article>
@@ -1251,7 +1250,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3>מודל ההשוואה: <span class="ltr">DDPM / DDIM</span> ו-<span class="ltr">Cosine Schedule</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 5</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">גזירת תהליך ההוספה של רעש בצורה סגורה, שקילות חיזוי רעש ל-Score, ולמה <span class="ltr">DDIM</span> הדטרמיניסטי מאפשר לדלג ל-20–50 צעדים.</p>
         </article>
@@ -1259,7 +1258,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3>המודל הראשי: <span class="ltr">OT-CFM</span> וארכיטקטורת <span class="ltr">Residual MLP + FiLM</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 6</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">משוואת ההפסד, ממדי השכבות (~14M פרמטרים), הזרקת זמן ופנים דרך <span class="ltr">FiLM</span>, ולמה מסלולים מתעקמים בזמן דגימה למרות אימון ישר.</p>
         </article>
@@ -1267,7 +1266,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 7</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">השמטת תנאי הפנים בהסתברות <span class="mono">p_uncond=0.1</span>, נוסחת ה-<span class="ltr">CFG</span>, וסריקת <span class="mono">γ ∈ {0, 1, 2, 4}</span> למדידת התאמה מול גיוון.</p>
         </article>
@@ -1296,7 +1295,7 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>נדבכי העומק שייפתחו בטאב הזה (מודולים 2, 3, 9)</h2>
+        <h2>נדבכי העומק שייפתחו בטאב הזה</h2>
         <p class="muted small">איך בנוי <span class="ltr">VITS / YourTTS</span> מבפנים — מהמתמטיקה של <span class="ltr">VAE</span> ו-Flows ועד ההרצה בפועל עם <span class="ltr">Phonikud</span> ו-<span class="ltr">AudioSeal</span>.</p>
       </div>
 
@@ -1304,7 +1303,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3><span class="ltr">Conditional VAE</span> ו-<span class="ltr">ELBO</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 2</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">למה <span class="ltr">VITS</span> מאומן עם הפסד <span class="ltr">KL</span>, ואיך הקפאת ה-Posterior Encoder וה-Decoder מבטלת את הצורך באימון <span class="ltr">GAN</span> בהתאמה לעברית.</p>
         </article>
@@ -1312,7 +1311,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3><span class="ltr">Normalizing Flow</span> בתוך <span class="ltr">VITS</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 3</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">איך טרנספורמציה הפיכה משפרת את גמישות ה-Prior של הטקסט והקול, ואיך זה מוביל רעיונית ל-<span class="ltr">Flow Matching</span>.</p>
         </article>
@@ -1320,7 +1319,7 @@
         <article class="panel-box is-upcoming">
           <div class="box-head">
             <h3>מחסנית הדיבור: <span class="ltr">YourTTS + Phonikud + AudioSeal</span></h3>
-            <span class="badge badge-pending">ייפתח במודול 9</span>
+            <span class="badge badge-pending">בהמשך</span>
           </div>
           <p class="small muted">דיאגרמת בלוקים מלאה של <span class="ltr">YourTTS</span>, מיפוי סימני ה-IPA החדשים בעברית, והטמעת חותמת המים על כל פלט <span class="mono">16 kHz</span>.</p>
         </article>
@@ -1391,12 +1390,12 @@
             </tr>
             <tr>
               <td data-label="מדד">התאמה מ-5 אפשרויות</td>
-              <td data-label="איך מחשבים">לקול נדגם מציגים 5 פנים: הנכונות ו-4 אקראיות, ובוחרים את המתאימה. מקרי: 20%. <em>הפרוטוקול המדויק הוא פרשנות.</em> בספרות: <span class="ltr">Face-TTS</span> 38.0%, קול אמיתי 48.6%. היעד: לפחות 35%.</td>
-              <td data-label="מה לשים לב">היעד קרוב לתוצאה של <span class="ltr">Face-TTS</span>. תוצאת הקול האמיתי היא נקודת ייחוס (<em>פרשנות</em>).</td>
+              <td data-label="איך מחשבים">לדיבור שנוצר מציגים 5 תמונות פנים, ומודל התאמה אוטומטי בוחר את המתאימה. מקרי: 20%. כך זה נמדד ב-<span class="ltr nowrap">Face-TTS</span> (סעיף 4.1 וטבלה 2 במאמר, גרסת <span class="ltr">arXiv v1</span>): מודל ההתאמה של <span class="ltr">Nagrani</span> ועמיתיו, מאומן על <span class="ltr">VoxCeleb2</span>, על דוברי <span class="ltr">LRS3</span> שלא נראו. התוצאות שם: <span class="ltr nowrap">Face-TTS</span> ‏38.0%, ו-48.6% בשורה "<span class="ltr nowrap">Mel.+HiFi-GAN (Upper bound)</span>", כלומר קול אמיתי אחרי מעבר ב-vocoder ולא הקול המקורי. היעד: לפחות 35%.</td>
+              <td data-label="מה לשים לב">ההשוואה הוגנת רק באותו פרוטוקול: מודל התאמה אוטומטי, 5 פנים, דוברים שלא נראו, ועל הדיבור הסופי. מודל התאמה שמאומן על אותם וקטורי <span class="ltr">ArcFace</span> ו-<span class="ltr">H/ASP</span> שהמודל לומד מהם ייתן הערכה מוטה. הערכה על <span class="ltr">VoxCeleb2</span> במקום <span class="ltr">LRS3</span> היא השוואה בין מאגרים שונים.</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">Top-1 / Top-5</span></td>
-              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. ההגדרה מקובלת בעבודות <span class="ltr">Face-TTS</span> ו-<span class="ltr">Seeing Voices and Hearing Faces</span>.</td>
+              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. ב-<span class="ltr">Face-TTS</span> המדד הזה לא מופיע: הוא מדווח רק על מבחן 5 האפשרויות ועל שני מבחני האזנה אנושיים (<span class="ltr">AB</span> התאמה כפויה, <span class="ltr">ABX</span> העדפה), ולכן אין ממנו נקודת השוואה.</td>
               <td data-label="מה לשים לב">גודל מאגר המועמדים קובע את הרמה המקרית, ולכן חייבים לדווח אותו.</td>
             </tr>
             <tr>
@@ -1472,7 +1471,7 @@
 
       <details>
         <summary>מה הפער בין אודיו רועש מראיונות לבין מה ש-<span class="ltr">YourTTS</span> מצפה לו?</summary>
-        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות המתוכננות: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ).</p>
+        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות המתוכננות: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ). את הנורמה כבר בדקנו: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו, כך שווקטור יחידה הוא קלט תקין והסקאלה שלו לא משנה (אומת בסינתזה).</p>
       </details>
 
       <details>
@@ -1482,7 +1481,7 @@
 
       <details>
         <summary>איך מבטיחים שאין דליפה בין אימון לבדיקה?</summary>
-        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה. הצעה: כדאי לבדוק גם חפיפה בין VoxCeleb2 ל-LRS3 לפני שמציגים בדיקה צולבת.</p>
+        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה, וקוד הפרויקט בודק שאין דובר שמופיע גם באימון וגם בבדיקה. הבדיקה היא על 118 דוברי ה-<span class="ltr">test</span> הרשמיים של <span class="ltr">VoxCeleb2</span>. נקודה עדינה: מקודד הקול <span class="ltr">H/ASP</span> של <span class="ltr">YourTTS</span> אומן בעצמו על <span class="ltr">VoxCeleb2 dev</span>, כלומר הוא כבר "שמע" את דוברי האימון של שלב 1, אבל לא את דוברי הבדיקה. אם תהיה בדיקה צולבת על <span class="ltr">LRS3</span>, צריך לבדוק גם חפיפת דוברים בינו לבין <span class="ltr">VoxCeleb2</span>.</p>
       </details>
 
       <details>
@@ -1594,10 +1593,10 @@
       title: "מקודד פנים — ArcFace",
       badge: "קפוא (מאומן מראש)",
       badgeClass: "badge-frozen",
-      io: "קלט: פריים פנים מיושר (5 נקודות ציון, מסונן מטשטוש). פלט: וקטור פנים c באורך 512 ומנורמל ליחידה.",
-      status: "קפוא לחלוטין — מחושב ונשמר מראש על הדיסק לכל דובר.",
+      io: "קלט: פריים פנים מיושר (5 נקודות ציון, נבחר לפי חזיתיות). פלט: וקטור פנים c באורך 512 ומנורמל ליחידה.",
+      status: "קפוא לחלוטין — מחושב ונשמר מראש על הדיסק לכל קטע וידאו.",
       why: "ממצה מאפיינים חזותיים רלוונטיים לזהות הפנים כך ששלב 1 מתמקד רק במיפוי הגנרטיבי.",
-      data: "מחושב על סרטוני VoxCeleb2 ו-LRS3-TED (ממוצע על K=8 פריימים חזיתיים וחדים).",
+      data: "מחושב על סרטוני VoxCeleb2 (ממוצע על K=8 פריימים חזיתיים לכל קטע וידאו).",
       jumpTab: "preprocessing",
       jumpLabel: "עבור לטאב נתונים וקידוד מראש"
     },
@@ -1608,7 +1607,7 @@
       io: "קלט: וקטור פנים c (512-D) + רעש גאוסי z (512-D) + זמן t. פלט: וקטור קול משוחזר על ספרת היחידה.",
       status: "מאומן מאפס על Residual MLP (~14M פרמטרים) ל-3 מודלים: OT-CFM + CFG (ראשי), DDPM/DDIM (השוואה), ו-Regression MLP.",
       why: "הקשר בין פנים לקול הוא אחד-לרבים. מודל גנרטיבי דוגם קול חד אחד במקום ממוצע מטושטש.",
-      data: "זוגות (c, e) שחולצו מראש מ-VoxCeleb2 (אימון) ו-LRS3-TED (בדיקה צולבת).",
+      data: "זוגות (c, e) שחולצו מראש מ-VoxCeleb2: וקטור פנים c לכל קטע וידאו, ווקטור קול e אחד לכל דובר (ממוצע על ההקלטות שלו).",
       jumpTab: "stage1",
       jumpLabel: "עבור לטאב שלב 1: הליבה הגנרטיבית"
     },
@@ -1630,7 +1629,7 @@
       io: "קלט: וקטור קול ê (512-D) + טקסט (תווים באנגלית, או IPA מוטעם מ-Phonikud בעברית). פלט: אודיו 16 kHz מונו.",
       status: "באנגלית קפוא לגמרי. בעברית: Fine-tuning רק למקודד הטקסט, ה-Flow ומנבא המשך על באצ'ים מעורבים (60%/40%).",
       why: "הקפאת מנגנון הדובר והווקודר שומרת על איכות אולפן ומונעת קריסה לקול הדובר היחיד של SASPEECH.",
-      data: "LibriTTS-R (אנגלית מרובת דוברים) + SASPEECH (~30 שעות עברית, דובר יחיד).",
+      data: "LibriTTS-R (אנגלית מרובת דוברים) + SASPEECH (עברית, דובר יחיד: ארבע שעות בתמלול ידני ועוד כ-26 שעות בתמלול Whisper).",
       jumpTab: "stage23",
       jumpLabel: "עבור לטאב שלב 2–3: TTS ועברית"
     },
@@ -2189,14 +2188,14 @@
       enState: "frozen",
       enDesc: "טקסט אנגלי עובר כתווים גולמיים (ללא צורך בממיר פונמות).",
       heState: "frozen",
-      heDesc: "Phonikud הוא ממיר G2P מאומן מראש שלא עובר אימון בפרויקט — הופך עברית לא מנוקדת ל-IPA מוטעם."
+      heDesc: "Phonikud הוא ממיר G2P מאומן מראש שלא עובר אימון בפרויקט. הוא מקבל עברית בלי ניקוד (מתמלולי SASPEECH מסירים קודם את הניקוד האוטומטי) ומחזיר IPA מוטעם."
     },
     {
       name: "מקודד טקסט (Text Encoder + הטמעות IPA ו-he)",
       enState: "frozen",
       enDesc: "קפוא — משתמש במשקלים המאומנים של YourTTS.",
       heState: "ft",
-      heDesc: "עובר Fine-tuning יחד עם הטמעות סימני ה-IPA החדשים (מאותחלות מהאותיות הלטיניות הקרובות) ומזהה השפה he. לפי מאמר YourTTS, הטמעת השפה היא וקטור נלמד בן 4 ממדים שמשורשר להטמעה של כל תו."
+      heDesc: "עובר Fine-tuning יחד עם הטמעות סימני ה-IPA החדשים (מאותחלות מהסמל המאומן הקרוב ביותר) ומזהה השפה he. לפי מאמר YourTTS, הטמעת השפה היא וקטור נלמד בן 4 ממדים שמשורשר להטמעה של כל תו."
     },
     {
       name: "Normalizing Flow",

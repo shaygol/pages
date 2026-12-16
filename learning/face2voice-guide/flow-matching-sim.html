@@ -4,20 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>סימולציה: Flow Matching, דגימה ו-CFG</title>
-<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<script>
+  // Apply a saved theme before first paint. Shares the key with index.html.
+  (function () {
+    try {
+      var t = localStorage.getItem('face2voice-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked: fall back to the OS preference */ }
+  })();
+</script>
 <style>
   :root{--background:#ffffff;--card:#f8fafc;--border:#e2e8f0;--foreground:#0f172a;--muted-foreground:#475569;--primary:#2563eb;--primary-foreground:#ffffff;--warning:#d97706;--chart-1:#4e79a7;--chart-2:#f28e2b}
-  @media (prefers-color-scheme: dark){:root{--background:#0b1220;--card:#111827;--border:#334155;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--primary:#60a5fa;--primary-foreground:#0b1220;--warning:#f59e0b;--chart-1:#60a5fa;--chart-2:#fb923c}}
+  :root[data-theme="dark"]{--background:#0b1220;--card:#111827;--border:#334155;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--primary:#60a5fa;--primary-foreground:#0b1220;--warning:#f59e0b;--chart-1:#60a5fa;--chart-2:#fb923c}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--background:#0b1220;--card:#111827;--border:#334155;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--primary:#60a5fa;--primary-foreground:#0b1220;--warning:#f59e0b;--chart-1:#60a5fa;--chart-2:#fb923c}}
+
+  /* Reset (what the Tailwind play CDN's Preflight used to provide) */
+  *,::before,::after{box-sizing:border-box;margin:0;padding:0;border:0 solid var(--border)}
+  html{line-height:1.5;-webkit-text-size-adjust:100%}
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  h1,h2{font-weight:inherit}
+  h1{font-size:1.5rem;line-height:2rem}
+  h2{font-size:1.125rem;line-height:1.5rem}
+  @media (max-width:400px){h1{font-size:1.25rem;line-height:1.75rem}h2{font-size:1rem;line-height:1.5rem}}
+  ol{list-style:none}
+  button,input{font:inherit;color:inherit;line-height:inherit}
+  button{background:transparent;cursor:pointer}
+  canvas{display:block}
   input[type=range]{width:100%}
   .ltr{direction:ltr;unicode-bidi:isolate}
   :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+  /* The utility classes this page uses */
+  .m-0{margin:0}.p-0{padding:0}.p-3{padding:.75rem}.px-3{padding-left:.75rem;padding-right:.75rem}
+  .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.pr-5{padding-right:1.25rem}.mt-2{margin-top:.5rem}
+  .mx-auto{margin-left:auto;margin-right:auto}.max-w-6xl{max-width:72rem}
+  .w-full{width:100%}.w-10{width:2.5rem}.min-w-0{min-width:0}.min-w-\[200px\]{min-width:200px}
+  .block{display:block}.flex{display:flex}.grid{display:grid}.flex-wrap{flex-wrap:wrap}.grow{flex-grow:1}
+  .items-center{align-items:center}.justify-between{justify-content:space-between}
+  .gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-x-4{column-gap:1rem}.gap-y-1{row-gap:.25rem}
+  .grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}
+  .space-y-1>*+*{margin-top:.25rem}.space-y-1\.5>*+*{margin-top:.375rem}
+  .space-y-2>*+*{margin-top:.5rem}.space-y-3>*+*{margin-top:.75rem}
+  .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}
+  .font-semibold{font-weight:600}.font-medium{font-weight:500}
+  .font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+  .tabular-nums{font-variant-numeric:tabular-nums}.text-left{text-align:left}
+  .antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  .list-decimal{list-style-type:decimal}.cursor-pointer{cursor:pointer}
+  .rounded{border-radius:.25rem}.rounded-lg{border-radius:.5rem}.border{border-width:1px}
+  .bg-\[var\(--background\)\]{background-color:var(--background)}
+  .bg-\[var\(--card\)\]{background-color:var(--card)}
+  .bg-\[var\(--primary\)\]{background-color:var(--primary)}
+  .text-\[var\(--foreground\)\]{color:var(--foreground)}
+  .text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}
+  .text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}
+  .border-\[var\(--border\)\]{border-color:var(--border)}
+  .accent-\[var\(--primary\)\]{accent-color:var(--primary)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+  @media (min-width:640px){.sm\:p-4{padding:1rem}}
+  @media (min-width:768px){
+    .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .md\:grid-cols-\[minmax\(0\,1fr\)_340px\]{grid-template-columns:minmax(0,1fr) 340px}
+  }
+
+  .theme-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:.85rem;font-weight:600}
+  .theme-toggle:hover{border-color:var(--primary)}
+  .theme-toggle svg{width:16px;height:16px}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 <main class="p-3 sm:p-4 space-y-3 max-w-6xl mx-auto">
   <header class="space-y-1">
-    <h1 class="text-lg font-semibold">Flow Matching על שני ירחים: דגימה, מספר צעדים ו-CFG</h1>
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <h1 class="font-semibold">Flow Matching על שני ירחים: דגימה, מספר צעדים ו-CFG</h1>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="עבור למצב כהה">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        <span id="themeLabel">מצב כהה</span>
+      </button>
+    </div>
     <p class="text-[var(--muted-foreground)]">
       הדאטה הוא תערובת של 20 גאוסיאנים קטנים בצורת שני ירחים (מחלקה A ומחלקה B).
       שדה המהירות מחושב <strong>במדויק</strong> מהנוסחה של התערובת, בלי רשת: זה המודל שרשת מאומנת מושלמת הייתה לומדת.
@@ -76,7 +140,7 @@
         <span class="flex justify-between text-xs"><span>סקאלת CFG <span class="ltr font-mono">γ</span></span><span id="gammaOut" class="ltr font-mono">0.0</span></span>
         <input id="gamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr accent-[var(--primary)]">
         <span class="text-xs text-[var(--muted-foreground)] block ltr font-mono text-left">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
-        <span class="text-xs text-[var(--muted-foreground)] block">אותה מוסכמה כמו משוואה 2 בדוח המכין: <span class="ltr">γ=0</span> הוא מודל מותנה רגיל, בלי הכוונה.</span>
+        <span class="text-xs text-[var(--muted-foreground)] block">המוסכמה כאן: <span class="ltr">γ=0</span> הוא מודל מותנה רגיל, בלי הכוונה.</span>
       </label>
 
       <fieldset class="space-y-1">
@@ -108,7 +172,7 @@
         <li><strong>צעד אחד.</strong> שים את מספר הצעדים על 1. לאן כל הדגימות נוחתות, ולמה? רמז: מה הניחוש הכי טוב לדאטה כשרואים רק רעש?</li>
         <li><strong>4 מול 32.</strong> כמה צעדים צריך עד שהמדד "מחוץ לדאטה" יורד כמעט לאפס?</li>
         <li><strong>מסלולים עקומים.</strong> כל זוג (רעש, דוגמה) אומן על קו ישר. למה המסלולים של המודל עקומים? הזז את <span class="ltr">t</span> והסתכל על השדה.</li>
-        <li><strong>CFG.</strong> בחר ירח A ועבור על <span class="ltr">γ = 0, 1, 2, 4</span>, הסוויפ מהדוח המכין. מה קורה ל"מחוץ לדאטה" ול"כיסוי"? ואז נסה <span class="ltr">γ = 8</span>.</li>
+        <li><strong>CFG.</strong> בחר ירח A ועבור על <span class="ltr">γ = 0, 1, 2, 4</span>, סריקת ה-<span class="ltr">CFG</span> של הפרויקט. מה קורה ל"מחוץ לדאטה" ול"כיסוי"? ואז נסה <span class="ltr">γ = 8</span>.</li>
         <li><strong>ODE מול SDE.</strong> עם 128 צעדים שניהם מגיעים לאותה התפלגות. מה קורה עם 8 צעדים?</li>
       </ol>
     </section>
@@ -118,7 +182,7 @@
     <summary class="font-semibold cursor-pointer">איך זה מחושב</summary>
     <div class="space-y-2 mt-2 text-[var(--muted-foreground)]">
       <p>מסלול ההסתברות: <span class="ltr font-mono">x_t = t·x₁ + (1−t)·ε</span>, כאשר <span class="ltr font-mono">ε ~ N(0, I)</span> ו-<span class="ltr font-mono">x₁</span> מהדאטה.
-      זה המסלול של Flow Matching / Rectified Flow עם <span class="ltr font-mono">σ_min = 0</span>. בדוח המכין יש <span class="ltr font-mono">σ_min</span> קטן; ההבדל זניח לאינטואיציה.</p>
+      זה המסלול של Flow Matching / Rectified Flow עם <span class="ltr font-mono">σ_min = 0</span>. בפרויקט עצמו משתמשים ב-<span class="ltr font-mono">σ_min</span> קטן; ההבדל זניח לאינטואיציה.</p>
       <p>לכל רכיב <span class="ltr font-mono">k</span> עם מרכז <span class="ltr font-mono">μ_k</span> וסטיית תקן <span class="ltr font-mono">s</span>:
       <span class="ltr font-mono">x_t | k ~ N(t·μ_k, v_t·I)</span> עם <span class="ltr font-mono">v_t = t²s² + (1−t)²</span>.
       המהירות שהרשת לומדת היא התוחלת <span class="ltr font-mono">E[x₁ − ε | x_t]</span>, וכאן יש לה צורה סגורה:
@@ -307,6 +371,30 @@
   });
   window.addEventListener('resize', draw);
   window.addEventListener('themechange', draw);
+
+  // Light/dark toggle. Same storage key as index.html, so the choice carries over.
+  const SUN = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+  const MOON = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+  const osDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    return t ? t === 'dark' : osDark.matches;
+  };
+  function showTheme() {
+    const dark = isDark();
+    $('themeIcon').innerHTML = dark ? SUN : MOON;
+    $('themeLabel').textContent = dark ? 'מצב בהיר' : 'מצב כהה';
+    $('themeToggle').setAttribute('aria-label', dark ? 'עבור למצב בהיר' : 'עבור למצב כהה');
+    window.dispatchEvent(new Event('themechange'));
+  }
+  $('themeToggle').addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('face2voice-theme', next); } catch (e) { /* storage blocked: the choice lasts for this visit only */ }
+    showTheme();
+  });
+  osDark.addEventListener('change', () => { if (!document.documentElement.hasAttribute('data-theme')) showTheme(); });
+  showTheme();
   rerun();
 })();
 </script>
