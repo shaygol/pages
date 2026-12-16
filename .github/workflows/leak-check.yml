@@ -13,5 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test the leak check
+        run: bash tools/test-leak-check.sh
       - name: Scan tracked files for personal data
         run: bash tools/leak-check.sh

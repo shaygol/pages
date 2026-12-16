@@ -21,20 +21,44 @@ check "phone number" '(\+|00)[0-9]{1,3}[ -]?[0-9]{2,4}[ -]?[0-9]{3,4}[ -]?[0-9]{
 check "home-folder path" '[A-Za-z]:\\+Users\\+[^\\ "<>]+|/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+'
 check "social-profile link" '(linkedin\.com/in/|facebook\.com/|instagram\.com/|x\.com/|twitter\.com/|t\.me/)[A-Za-z0-9._-]+'
 
-# Optional: private terms, one per line, kept outside the repository.
-# PRIVATE_TERMS_FILE=/path/to/terms.txt bash tools/leak-check.sh
-if [ -n "${PRIVATE_TERMS_FILE:-}" ]; then
-  if [ ! -f "$PRIVATE_TERMS_FILE" ]; then
-    echo "PRIVATE_TERMS_FILE does not exist: $PRIVATE_TERMS_FILE"
+# A private-terms file holds the very data it protects, so it must never be tracked.
+tracked=$(git ls-files | grep -i -E '(^|/)private-terms[^/]*\.txt$' || true)
+if [ -n "$tracked" ]; then
+  echo "FOUND tracked private-terms file (remove it with git rm --cached):"
+  echo "$tracked"
+  fail=1
+fi
+
+# Private terms: names, ID numbers and the like, one per line, kept outside the
+# repository. PRIVATE_TERMS_FILE names the file; without it, private-terms.txt
+# next to the repository folder is used when it exists (the same file
+# Skills-and-Tools reads). Without either, as in CI, this part is skipped.
+# '#' starts a comment and terms shorter than 3 characters are ignored. A term
+# matches as a whole word, case-insensitively.
+terms_file="${PRIVATE_TERMS_FILE:-}"
+if [ -n "$terms_file" ]; then
+  if [ ! -f "$terms_file" ]; then
+    echo "PRIVATE_TERMS_FILE does not exist: $terms_file"
     exit 1
   fi
+else
+  default="$(git rev-parse --show-toplevel)/../private-terms.txt"
+  [ -f "$default" ] && terms_file="$default"
+fi
+if [ -n "$terms_file" ]; then
   # A CRLF file makes every term miss, and a blank line matches every line.
   terms=$(mktemp)
-  tr -d '\r' < "$PRIVATE_TERMS_FILE" | grep -v '^[[:space:]]*$' > "$terms" || true
+  sed -e 's/\r$//' -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$terms_file" \
+    | awk 'length($0) >= 3' > "$terms"
+  if [ ! -s "$terms" ]; then
+    rm -f "$terms"
+    echo "the private-terms file has no terms: $terms_file"
+    exit 1
+  fi
   # git grep rather than grep: GNU grep 3.0 in Git Bash aborts on -i -F, and
   # the old pipeline turned that crash into a clean result.
   rc=0
-  hits=$(git grep -I -n -i -F -f "$terms" -- . ':!tools/leak-check.sh') || rc=$?
+  hits=$(git grep -I -n -i -w -F -f "$terms" -- . ':!tools/leak-check.sh') || rc=$?
   rm -f "$terms"
   if [ "$rc" -gt 1 ]; then
     echo "private-term search failed (git grep exit $rc)"

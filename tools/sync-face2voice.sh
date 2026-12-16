@@ -2,7 +2,10 @@
 # Publish a committed snapshot of the face2voice study guide.
 #
 # Usage, from anywhere:
-#   PRIVATE_TERMS_FILE=/path/to/terms.txt bash tools/sync-face2voice.sh <face2voice-repo> [ref]
+#   bash tools/sync-face2voice.sh <face2voice-repo> [ref]
+#
+# The private-terms file is required: PRIVATE_TERMS_FILE, or else
+# private-terms.txt next to this repository's folder (see tools/leak-check.sh).
 #
 # Copies every file under docs/guide/ at <ref> (default: origin/main) of the
 # face2voice repository into learning/face2voice-guide/, except the folder's
@@ -23,11 +26,12 @@ src_dir="docs/guide"
 
 die() { echo "sync-face2voice: $*" >&2; exit 2; }
 
-[ -n "$src" ] || die "usage: PRIVATE_TERMS_FILE=<file> bash tools/sync-face2voice.sh <face2voice-repo> [ref]"
-[ -n "${PRIVATE_TERMS_FILE:-}" ] || die "PRIVATE_TERMS_FILE is not set. The guide comes from a private project, so the private-terms check is required."
-[ -f "$PRIVATE_TERMS_FILE" ] || die "PRIVATE_TERMS_FILE does not exist: $PRIVATE_TERMS_FILE"
+[ -n "$src" ] || die "usage: bash tools/sync-face2voice.sh <face2voice-repo> [ref]"
 
 cd "$(dirname "$0")/.."
+# The guide comes from a private project, so the private-terms check is required.
+export PRIVATE_TERMS_FILE="${PRIVATE_TERMS_FILE:-$(cd .. && pwd)/private-terms.txt}"
+[ -f "$PRIVATE_TERMS_FILE" ] || die "no private-terms file: set PRIVATE_TERMS_FILE or create $PRIVATE_TERMS_FILE"
 [ -z "$(git status --porcelain)" ] || die "the pages working tree has uncommitted changes"
 base=$(git branch --show-current)
 [ "$base" = "main" ] || echo "note: branching from '$base', not main"
@@ -38,8 +42,6 @@ files=$(git -C "$src" ls-tree -r --name-only "$sha" -- "$src_dir/" | grep -v "^$
 [ -n "$files" ] || die "no files under $src_dir/ at $ref ($short)"
 
 echo "source: face2voice@$short, $(git -C "$src" log -1 --format='%cs %s' "$sha")"
-
-grep -q '[^[:space:]]' "$PRIVATE_TERMS_FILE" || die "PRIVATE_TERMS_FILE has no terms"
 
 undo() {
   git restore --source=HEAD --staged --worktree -- "$dest" 2>/dev/null || true
