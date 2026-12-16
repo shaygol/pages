@@ -27,6 +27,16 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 4. Read the page for names of people, clients and projects that the patterns cannot catch.
 5. Work on a branch and open a pull request.
 
+## Synced pages
+
+`learning/face2voice-guide/` is not edited here. Its source is `docs/guide/` in the face2voice project repository, and `tools/sync-face2voice.sh` publishes a committed snapshot of it:
+
+```bash
+PRIVATE_TERMS_FILE=/path/to/terms.txt bash tools/sync-face2voice.sh /path/to/face2voice origin/main
+```
+
+The script refuses to run without the private-terms file, runs the leak check on the copy, and commits on a new branch. It does not push.
+
 ## Notes
 
 - Content is public. Pages made from private projects do not belong here.
