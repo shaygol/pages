@@ -17,13 +17,13 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 - `learning/`: explainers.
 - `examples/`: demos and prototypes. Created when the first example arrives.
 - `reference/`: cheat sheets. Created when the first one arrives.
-- `tools/leak-check.sh`: the check CI runs on every push and pull request.
+- `tools/leak-check.sh`: the check CI runs on every push and pull request; `tools/test-leak-check.sh` tests it.
 
 ## Adding a page
 
 1. Save it as one file with a unique kebab-case name in the matching topic folder. A page that needs extra files gets its own subfolder.
 2. Add a card to `index.html` and a row to the table above.
-3. Run `bash tools/leak-check.sh`. It scans tracked files for emails, phone numbers, home-folder paths and social-profile links.
+3. Run `bash tools/leak-check.sh`. It scans tracked files for emails, phone numbers, home-folder paths and social-profile links, and for the whole-word terms in your private-terms file: `private-terms.txt` next to this repository's folder (the file Skills-and-Tools reads too), or the path in `PRIVATE_TERMS_FILE`. One term per line, `#` starts a comment. The file stays outside the repository; `.gitignore` and the check itself refuse a tracked one.
 4. Read the page for names of people, clients and projects that the patterns cannot catch.
 5. Work on a branch and open a pull request.
 
@@ -32,10 +32,10 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 `learning/face2voice-guide/` is not edited here. Its source is `docs/guide/` in the face2voice project repository, and `tools/sync-face2voice.sh` publishes a committed snapshot of it:
 
 ```bash
-PRIVATE_TERMS_FILE=/path/to/terms.txt bash tools/sync-face2voice.sh /path/to/face2voice origin/main
+bash tools/sync-face2voice.sh /path/to/face2voice origin/main
 ```
 
-The script refuses to run without the private-terms file, runs the leak check on the copy, and commits on a new branch. It does not push.
+The script refuses to run without the private-terms file (see Adding a page), runs the leak check on the copy, and commits on a new branch. It does not push.
 
 ## Notes
 
