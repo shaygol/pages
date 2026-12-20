@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scan tracked text files for personal data before they go public.
-# Run from the repository root: bash tools/leak-check.sh
+# Run from the repository root: bash scripts/leak-check.sh
 # Exit code 1 when any pattern matches.
 set -u
 
@@ -8,7 +8,7 @@ fail=0
 
 check() {
   local label="$1" pattern="$2" hits
-  hits=$(git ls-files -z | xargs -0 grep -I -n -E -- "$pattern" 2>/dev/null | grep -v '^tools/leak-check.sh:' || true)
+  hits=$(git ls-files -z | xargs -0 grep -I -n -E -- "$pattern" 2>/dev/null | grep -v '^scripts/leak-check.sh:' || true)
   if [ -n "$hits" ]; then
     echo "FOUND $label:"
     echo "$hits" | cut -c1-200
@@ -58,7 +58,7 @@ if [ -n "$terms_file" ]; then
   # git grep rather than grep: GNU grep 3.0 in Git Bash aborts on -i -F, and
   # the old pipeline turned that crash into a clean result.
   rc=0
-  hits=$(git grep -I -n -i -w -F -f "$terms" -- . ':!tools/leak-check.sh') || rc=$?
+  hits=$(git grep -I -n -i -w -F -f "$terms" -- . ':!scripts/leak-check.sh') || rc=$?
   rm -f "$terms"
   if [ "$rc" -gt 1 ]; then
     echo "private-term search failed (git grep exit $rc)"
