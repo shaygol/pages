@@ -9,13 +9,14 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 | Page | Topic | What it covers |
 |---|---|---|
 | [learning/agents-field-guide.html](learning/agents-field-guide.html) | Learning | Built-in Claude Code agents, subagent vs teammate vs workflow, how to create each, and a chooser |
+| [examples/bit-register-analyzer.html](examples/bit-register-analyzer.html) | Example | Bit register toggler with hex and decimal input, signed and unsigned modes, shifts, rotates, invert and byte swap |
 | [learning/face2voice-guide/index.html](learning/face2voice-guide/index.html) | Learning | Hebrew study guide for a face-to-voice generative project: pipeline explorer, flow matching and classifier-free guidance simulation with computed answers, metric definitions, presentation Q&A. Includes `flow-matching-sim.html`, a standalone version of the simulation. |
 
 ## Layout
 
 - `index.html`: landing page that links every page, grouped by topic.
 - `learning/`: explainers.
-- `examples/`: demos and prototypes. Created when the first example arrives.
+- `examples/`: demos and prototypes.
 - `reference/`: cheat sheets. Created when the first one arrives.
 - `tools/leak-check.sh`: the check CI runs on every push and pull request; `tools/test-leak-check.sh` tests it.
 
