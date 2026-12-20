@@ -2,10 +2,10 @@
 # Publish a committed snapshot of the face2voice study guide.
 #
 # Usage, from anywhere:
-#   bash tools/sync-face2voice.sh <face2voice-repo> [ref]
+#   bash scripts/sync-face2voice.sh <face2voice-repo> [ref]
 #
 # The private-terms file is required: PRIVATE_TERMS_FILE, or else
-# private-terms.txt next to this repository's folder (see tools/leak-check.sh).
+# private-terms.txt next to this repository's folder (see scripts/leak-check.sh).
 #
 # Copies every file under docs/guide/ at <ref> (default: origin/main) of the
 # face2voice repository into learning/face2voice-guide/, except the folder's
@@ -13,7 +13,7 @@
 # uncommitted edits are never published. Fetch in the source repository first
 # if <ref> is a remote branch.
 #
-# Then it runs tools/leak-check.sh with the private terms and, if clean, commits
+# Then it runs scripts/leak-check.sh with the private terms and, if clean, commits
 # on a new branch made from the current one (normally an up-to-date main). It
 # never pushes. If the check fails, the copied files
 # are removed again and nothing is committed.
@@ -26,7 +26,7 @@ src_dir="docs/guide"
 
 die() { echo "sync-face2voice: $*" >&2; exit 2; }
 
-[ -n "$src" ] || die "usage: bash tools/sync-face2voice.sh <face2voice-repo> [ref]"
+[ -n "$src" ] || die "usage: bash scripts/sync-face2voice.sh <face2voice-repo> [ref]"
 
 cd "$(dirname "$0")/.."
 # The guide comes from a private project, so the private-terms check is required.
@@ -61,7 +61,7 @@ if git diff --cached --quiet -- "$dest"; then
 fi
 
 # leak-check scans tracked files only, so the copy is staged first.
-if ! bash tools/leak-check.sh; then
+if ! bash scripts/leak-check.sh; then
   undo
   echo "sync-face2voice: leak check failed. Fix the lines above in $src_dir/ of face2voice (same file names and line numbers), commit, and run again." >&2
   exit 1

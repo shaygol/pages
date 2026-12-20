@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Tests for tools/leak-check.sh: run it in throwaway repositories and check the
+# Tests for scripts/leak-check.sh: run it in throwaway repositories and check the
 # exit code and output. All terms here are invented.
-# Run from the repository root: bash tools/test-leak-check.sh
+# Run from the repository root: bash scripts/test-leak-check.sh
 set -u
 
 script="$(cd "$(dirname "$0")" && pwd)/leak-check.sh"
@@ -13,10 +13,10 @@ n=0
 # new_repo <name>: an empty repository at $work/<name>/repo, so that
 # $work/<name>/private-terms.txt is its default terms file.
 new_repo() {
-  mkdir -p "$work/$1/repo/tools"
+  mkdir -p "$work/$1/repo/scripts"
   git -C "$work/$1/repo" init -q
   git -C "$work/$1/repo" config core.autocrlf false
-  cp "$script" "$work/$1/repo/tools/leak-check.sh"
+  cp "$script" "$work/$1/repo/scripts/leak-check.sh"
 }
 
 # add <name> <file> <content>: write a file and stage it (leak-check reads tracked files).
@@ -30,7 +30,7 @@ expect() {
   local name="$1" want="$2" text="$3" desc="$4" out rc
   shift 4
   n=$((n + 1))
-  out=$(cd "$work/$name/repo" && env -u PRIVATE_TERMS_FILE "$@" bash tools/leak-check.sh 2>&1)
+  out=$(cd "$work/$name/repo" && env -u PRIVATE_TERMS_FILE "$@" bash scripts/leak-check.sh 2>&1)
   rc=$?
   if [ "$rc" -ne "$want" ] || ! printf '%s' "$out" | grep -q -F -- "$text"; then
     echo "FAIL: $desc (exit $rc, wanted $want; output: $(printf '%s' "$out" | tr '\n' ' '))"
