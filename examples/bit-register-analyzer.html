@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit Register Analyzer</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --border: #000000;
+    --muted: #595959; /* 7.0:1 contrast ratio on #ffffff */
+    --hover: #f0f0f0;
+    --input-focus: #fafafa;
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --fg: #ffffff;
+    --border: #ffffff;
+    --muted: #a6a6a6; /* 8.5:1 contrast ratio on #000000 */
+    --hover: #1a1a1a;
+    --input-focus: #0d0d0d;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  main.container {
+    width: 100%;
+    max-width: 1650px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stats-bar {
+    font-size: 0.9rem;
+    font-weight: bold;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  /* Register at the top as the centerpiece */
+  .bits-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 8px;
+    padding-bottom: 24px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-start;
+  }
+  @media (min-width: 1100px) {
+    .bits-wrapper {
+      justify-content: center;
+    }
+  }
+  .bits-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    min-width: max-content;
+  }
+  .byte-group {
+    display: flex;
+    gap: 2px;
+  }
+  .bit-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 24px;
+    user-select: none;
+  }
+  .bit-index {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  button.bit-box {
+    width: 24px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  button.bit-box.on {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  button.bit-box:hover {
+    opacity: 0.8;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+  @media (min-width: 1400px) {
+    .bit-cell, button.bit-box {
+      width: 22px;
+    }
+    .bits-row {
+      gap: 10px;
+    }
+  }
+  /* Compact Inline IO Bar */
+  .io-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .io-inline {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+  }
+  label.io-label {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    background: var(--hover);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  input[type="text"] {
+    width: 220px;
+    border: none;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  input[type="text"]:focus {
+    background: var(--input-focus);
+  }
+  .copy-btn {
+    border: none;
+    border-left: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    min-width: 68px;
+  }
+  /* Controls Bar at the bottom */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .btn-group {
+    display: flex;
+    border: 1px solid var(--border);
+  }
+  button {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: background 0.1s, color 0.1s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+  .btn-group button {
+    border: none;
+    border-right: 1px solid var(--border);
+  }
+  .btn-group button:last-child {
+    border-right: none;
+  }
+  button:hover {
+    background: var(--hover);
+  }
+  button:active {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  button.active {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>
+</head>
+<body>
+
+<main class="container">
+  <header>
+    <h1>Bit Register Analyzer</h1>
+    <div class="header-right">
+      <div class="stats-bar">
+        <span>POPCOUNT: <span id="popcount-val">0</span> / <span id="width-stat">32</span></span>
+      </div>
+      <button id="theme-toggle" type="button" aria-pressed="false">DARK: OFF</button>
+    </div>
+  </header>
+
+  <!-- Register Display at the Top (Centerpiece) -->
+  <div class="bits-wrapper">
+    <div class="bits-row" id="bits-container" role="group" aria-label="Register bits"></div>
+  </div>
+
+  <!-- Compact Inline IO Bar -->
+  <div class="io-bar">
+    <div class="io-inline">
+      <label class="io-label" for="input-hex">HEX</label>
+      <input type="text" id="input-hex" spellcheck="false" placeholder="0x0" autocomplete="off">
+      <button type="button" class="copy-btn" data-target="input-hex">COPY</button>
+    </div>
+
+    <div class="io-inline">
+      <label class="io-label" for="input-dec">DEC (<span id="dec-mode-label">U</span>)</label>
+      <input type="text" id="input-dec" spellcheck="false" placeholder="0" autocomplete="off">
+      <button type="button" class="copy-btn" data-target="input-dec">COPY</button>
+    </div>
+  </div>
+
+  <!-- Options & Controls Below -->
+  <div class="controls-bar">
+    <!-- Width Selector -->
+    <div class="btn-group" id="width-selector" role="group" aria-label="Bit width">
+      <button type="button" data-width="8" aria-pressed="false">8-BIT</button>
+      <button type="button" data-width="16" aria-pressed="false">16-BIT</button>
+      <button type="button" data-width="32" class="active" aria-pressed="true">32-BIT</button>
+      <button type="button" data-width="64" aria-pressed="false">64-BIT</button>
+    </div>
+
+    <!-- Signed / Unsigned Selector -->
+    <div class="btn-group" id="sign-selector" role="group" aria-label="Number signedness">
+      <button type="button" data-signed="false" class="active" aria-pressed="true">UNSIGNED</button>
+      <button type="button" data-signed="true" aria-pressed="false">SIGNED</button>
+    </div>
+
+    <!-- Clear | Set All Grouped -->
+    <div class="btn-group" role="group" aria-label="Bulk bit actions">
+      <button type="button" id="btn-clear">CLEAR (0)</button>
+      <button type="button" id="btn-setall">SET ALL (1)</button>
+    </div>
+
+    <!-- Shift << | LSR >> | ASR >> Grouped -->
+    <div class="btn-group" role="group" aria-label="Bit shift actions">
+      <button type="button" id="btn-shl" title="Logical shift left (zero-fill)">SHIFT &lt;&lt;</button>
+      <button type="button" id="btn-lsr" title="Logical shift right (zero-fill)">LSR &gt;&gt;</button>
+      <button type="button" id="btn-asr" title="Arithmetic shift right (sign-extending)">ASR &gt;&gt;</button>
+    </div>
+
+    <!-- ROL | ROR Grouped -->
+    <div class="btn-group" role="group" aria-label="Bitwise rotate actions">
+      <button type="button" id="btn-rol" title="Rotate left (circular shift left)">ROL</button>
+      <button type="button" id="btn-ror" title="Rotate right (circular shift right)">ROR</button>
+    </div>
+
+    <!-- Single Actions -->
+    <button type="button" id="btn-invert">INVERT (~)</button>
+    <button type="button" id="btn-bswap">BYTE SWAP</button>
+  </div>
+</main>
+
+<script>
+  let bitWidth = 32;
+  let isSigned = false;
+  let regValue = 0n;
+
+  const bitsContainer = document.getElementById('bits-container');
+  const inputHex = document.getElementById('input-hex');
+  const inputDec = document.getElementById('input-dec');
+  const popcountVal = document.getElementById('popcount-val');
+  const widthStat = document.getElementById('width-stat');
+  const decModeLabel = document.getElementById('dec-mode-label');
+  const themeToggle = document.getElementById('theme-toggle');
+
+  function getMask(width) {
+    return (1n << BigInt(width)) - 1n;
+  }
+
+  function clampValue(val) {
+    return val & getMask(bitWidth);
+  }
+
+  function formatDecValue(val) {
+    if (isSigned) {
+      const signBit = 1n << BigInt(bitWidth - 1);
+      if ((val & signBit) !== 0n) {
+        return (val - (1n << BigInt(bitWidth))).toString(10);
+      }
+    }
+    return val.toString(10);
+  }
+
+  function renderBits(focusedBitIndex = null) {
+    bitsContainer.innerHTML = '';
+    const numBytes = bitWidth / 8;
+    let buttonToFocus = null;
+
+    for (let b = numBytes - 1; b >= 0; b--) {
+      const byteDiv = document.createElement('div');
+      byteDiv.className = 'byte-group';
+
+      for (let bitInByte = 7; bitInByte >= 0; bitInByte--) {
+        const bitIndex = b * 8 + bitInByte;
+        const isSet = ((regValue >> BigInt(bitIndex)) & 1n) === 1n;
+
+        const cell = document.createElement('div');
+        cell.className = 'bit-cell';
+
+        const idxLabel = document.createElement('div');
+        idxLabel.className = 'bit-index';
+        idxLabel.setAttribute('aria-hidden', 'true');
+        idxLabel.textContent = bitIndex;
+
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = 'bit-box' + (isSet ? ' on' : '');
+        box.textContent = isSet ? '1' : '0';
+        box.setAttribute('aria-label', `Bit ${bitIndex}`);
+        box.setAttribute('aria-pressed', isSet ? 'true' : 'false');
+        box.onclick = () => toggleBit(bitIndex, true);
+
+        if (focusedBitIndex === bitIndex) {
+          buttonToFocus = box;
+        }
+
+        cell.appendChild(idxLabel);
+        cell.appendChild(box);
+        byteDiv.appendChild(cell);
+      }
+      bitsContainer.appendChild(byteDiv);
+    }
+
+    if (buttonToFocus) {
+      buttonToFocus.focus();
+    }
+  }
+
+  function updateUI(skipInput = null, focusedBitIndex = null) {
+    regValue = clampValue(regValue);
+    renderBits(focusedBitIndex);
+
+    if (skipInput !== 'hex') {
+      const hexDigits = bitWidth / 4;
+      inputHex.value = '0x' + regValue.toString(16).toUpperCase().padStart(hexDigits, '0');
+    }
+
+    if (skipInput !== 'dec') {
+      inputDec.value = formatDecValue(regValue);
+    }
+
+    let count = 0;
+    let temp = regValue;
+    while (temp > 0n) {
+      if ((temp & 1n) === 1n) count++;
+      temp >>= 1n;
+    }
+    popcountVal.textContent = count;
+    widthStat.textContent = bitWidth;
+  }
+
+  function toggleBit(index, preserveFocus = false) {
+    regValue ^= (1n << BigInt(index));
+    updateUI(null, preserveFocus ? index : null);
+  }
+
+  // Theme Toggle: Default is Light, accessible name matches visible text
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    themeToggle.textContent = isDark ? 'DARK: ON' : 'DARK: OFF';
+    themeToggle.classList.toggle('active', isDark);
+    themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  }
+
+  const storedTheme = localStorage.getItem('reg-analyzer-theme');
+  applyTheme(storedTheme === 'dark' ? 'dark' : 'light');
+
+  themeToggle.onclick = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const nextTheme = isDark ? 'light' : 'dark';
+    localStorage.setItem('reg-analyzer-theme', nextTheme);
+    applyTheme(nextTheme);
+  };
+
+  // Width Selector
+  document.querySelectorAll('#width-selector button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#width-selector button').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      bitWidth = parseInt(btn.dataset.width, 10);
+      updateUI();
+    };
+  });
+
+  // Sign Selector
+  document.querySelectorAll('#sign-selector button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#sign-selector button').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      isSigned = btn.dataset.signed === 'true';
+      decModeLabel.textContent = isSigned ? 'S' : 'U';
+      updateUI();
+    };
+  });
+
+  // Operations
+  document.getElementById('btn-clear').onclick = () => {
+    regValue = 0n;
+    updateUI();
+  };
+
+  document.getElementById('btn-setall').onclick = () => {
+    regValue = getMask(bitWidth);
+    updateUI();
+  };
+
+  document.getElementById('btn-invert').onclick = () => {
+    regValue = (~regValue) & getMask(bitWidth);
+    updateUI();
+  };
+
+  document.getElementById('btn-shl').onclick = () => {
+    regValue = (regValue << 1n) & getMask(bitWidth);
+    updateUI();
+  };
+
+  document.getElementById('btn-lsr').onclick = () => {
+    regValue = regValue >> 1n;
+    updateUI();
+  };
+
+  document.getElementById('btn-asr').onclick = () => {
+    const signBit = 1n << BigInt(bitWidth - 1);
+    const isNegative = (regValue & signBit) !== 0n;
+    regValue = (regValue >> 1n) | (isNegative ? signBit : 0n);
+    updateUI();
+  };
+
+  document.getElementById('btn-rol').onclick = () => {
+    const msb = (regValue >> BigInt(bitWidth - 1)) & 1n;
+    regValue = ((regValue << 1n) & getMask(bitWidth)) | msb;
+    updateUI();
+  };
+
+  document.getElementById('btn-ror').onclick = () => {
+    const lsb = regValue & 1n;
+    regValue = (regValue >> 1n) | (lsb << BigInt(bitWidth - 1));
+    updateUI();
+  };
+
+  document.getElementById('btn-bswap').onclick = () => {
+    const numBytes = bitWidth / 8;
+    let swapped = 0n;
+    for (let i = 0; i < numBytes; i++) {
+      const byteVal = (regValue >> BigInt(i * 8)) & 0xFFn;
+      swapped |= byteVal << BigInt((numBytes - 1 - i) * 8);
+    }
+    regValue = swapped;
+    updateUI();
+  };
+
+  // Live Clamped Hex Input
+  inputHex.addEventListener('input', (e) => {
+    const maxHexDigits = bitWidth / 4;
+    const hasPrefix = /^0x/i.test(e.target.value.trim());
+    let raw = e.target.value.trim().replace(/^0x/i, '').replace(/[^0-9a-fA-F]/g, '');
+
+    if (raw.length > maxHexDigits) {
+      raw = raw.slice(0, maxHexDigits);
+    }
+
+    regValue = raw === '' ? 0n : BigInt('0x' + raw);
+    const formatted = raw === '' ? (hasPrefix ? '0x' : '') : (hasPrefix ? '0x' + raw.toUpperCase() : raw.toUpperCase());
+    if (e.target.value !== formatted) {
+      e.target.value = formatted;
+    }
+    updateUI('hex');
+  });
+
+  // Live Clamped Decimal Input
+  inputDec.addEventListener('input', (e) => {
+    let raw = e.target.value.trim();
+
+    if (raw === '') {
+      regValue = 0n;
+      updateUI('dec');
+      return;
+    }
+
+    if (raw === '-') {
+      if (!isSigned) {
+        e.target.value = '';
+        regValue = 0n;
+      }
+      updateUI('dec');
+      return;
+    }
+
+    const cleaned = (isSigned && raw.startsWith('-') ? '-' : '') + raw.replace(/[^0-9]/g, '');
+    if (cleaned === '' || cleaned === '-') {
+      e.target.value = cleaned;
+      regValue = 0n;
+      updateUI('dec');
+      return;
+    }
+
+    try {
+      let val = BigInt(cleaned);
+      const minVal = isSigned ? -(1n << BigInt(bitWidth - 1)) : 0n;
+      const maxVal = isSigned ? (1n << BigInt(bitWidth - 1)) - 1n : (1n << BigInt(bitWidth)) - 1n;
+
+      if (val < minVal) val = minVal;
+      if (val > maxVal) val = maxVal;
+
+      e.target.value = val.toString(10);
+      regValue = val < 0n ? (1n << BigInt(bitWidth)) + val : val;
+      updateUI('dec');
+    } catch (_) {
+      e.target.value = formatDecValue(regValue);
+    }
+  });
+
+  // Format cleanly on blur
+  inputHex.addEventListener('blur', () => updateUI());
+  inputDec.addEventListener('blur', () => updateUI());
+
+  // Safe Clipboard Copy with Error Handling
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const target = document.getElementById(btn.dataset.target);
+      const orig = btn.textContent;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error('Clipboard API unavailable');
+        }
+        await navigator.clipboard.writeText(target.value);
+        btn.textContent = 'COPIED';
+      } catch (err) {
+        btn.textContent = 'FAILED';
+      }
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1000);
+    };
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
