@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARP, switch ונתב: שתי סימולציות</title>
+<style>
+:root {
+  --bg: #f3f6f9; --surface: #ffffff; --soft: #e6eff5; --ink: #14202c; --ink-2: #455666;
+  --line: #cbd7e1; --accent: #0a6a8a; --accent-ink: #ffffff;
+  --c-idle: #8a99a6; --c-req: #2f7fc4; --c-rep: #1d8a68; --c-data: #b36b0a;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1720; --surface: #17222d; --soft: #1e2d3b; --ink: #e6edf3; --ink-2: #a3b3c2;
+    --line: #2d3d4c; --accent: #5cc0e0; --accent-ink: #06222d;
+    --c-idle: #6b7b89; --c-req: #5aa6e6; --c-rep: #3fc59a; --c-data: #e0a040;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font);
+  padding: 32px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+h1 { font-size: clamp(1.6rem, 4.5vw, 2.1rem); line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 40px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lede, .note { color: var(--ink-2); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+svg text { fill: var(--ink); font: 400 13px var(--font); }
+svg text.en { direction: ltr; unicode-bidi: isolate; }
+svg .sub { fill: var(--ink-2); font-size: 12px; }
+svg .strong { font-weight: 600; font-size: 14px; }
+svg .box { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+svg .sw { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+svg line.lk { stroke: var(--c-idle); stroke-width: 2; }
+.controls { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+button {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.count { margin-inline-start: auto; color: var(--ink-2); font-size: 0.9rem; }
+.step h3 { margin: 0 0 4px; font-size: 1rem; }
+.step p { margin: 0; }
+.hdr { font-family: var(--mono); font-size: 0.82rem; color: var(--ink-2); direction: ltr; text-align: right; margin-top: 8px !important; }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+.tables h4 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+.tables table { width: 100%; border-collapse: collapse; direction: ltr; font-family: var(--mono); font-size: 0.85rem; }
+.tables th { text-align: left; font-weight: 400; color: var(--ink-2); padding: 2px 0; }
+.tables td { padding: 2px 0; }
+.empty { color: var(--ink-2); font-size: 0.9rem; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-2); margin: 8px 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 4px; margin-inline-end: 6px; vertical-align: middle; background: var(--k); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ARP, switch ונתב: שתי סימולציות</h1>
+    <p class="lede">שליחת חבילה בתוך רשת אחת דרך switch, ואחר כך בין שני LANים דרך נתב. בכל שלב רואים מה עובר בקו ומה נכנס לכל טבלה.</p>
+    <p class="note">הכתובות והשמות בדף הם דוגמאות בדויות.</p>
+    <div class="legend" aria-label="מקרא צבעים">
+      <span style="--k:var(--c-req)">בקשה (ARP request)</span>
+      <span style="--k:var(--c-rep)">תשובה (ARP reply)</span>
+      <span style="--k:var(--c-data)">החבילה עצמה</span>
+      <span style="--k:var(--c-idle)">אין תנועה</span>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="h-lan">
+      <h2 id="h-lan">1. רשת אחת עם switch</h2>
+      <p>A רוצה לשלוח ל-B ויודע רק את ה-IP שלו. כל הטבלאות ריקות. שימו לב לבקשה ב-broadcast ולמה שה-switch לומד מכתובת המקור.</p>
+      <svg viewBox="0 0 680 250" role="img" aria-labelledby="t1 d1">
+        <title id="t1">מבנה הרשת</title>
+        <desc id="d1">שלושה מחשבים מחוברים ל-switch אחד: A בפורט 1, B בפורט 2, C בפורט 3.</desc>
+        <line id="a-l0" class="lk" x1="160" y1="125" x2="290" y2="125"/>
+        <line id="a-l1" class="lk" x1="390" y1="108" x2="520" y2="58"/>
+        <line id="a-l2" class="lk" x1="390" y1="142" x2="520" y2="192"/>
+        <text class="sub" x="225" y="112" text-anchor="middle">פורט 1</text>
+        <text class="sub" x="470" y="72" text-anchor="middle">פורט 2</text>
+        <text class="sub" x="470" y="186" text-anchor="middle">פורט 3</text>
+        <rect class="box" x="30" y="97" width="130" height="56" rx="8"/>
+        <text class="en strong" x="95" y="119" text-anchor="middle">Host A</text>
+        <text class="en sub" x="95" y="139" text-anchor="middle">10.0.0.1, MAC-A</text>
+        <rect class="sw" x="290" y="87" width="100" height="76" rx="8"/>
+        <text class="en strong" x="340" y="130" text-anchor="middle">Switch</text>
+        <rect class="box" x="520" y="30" width="130" height="56" rx="8"/>
+        <text class="en strong" x="585" y="52" text-anchor="middle">Host B</text>
+        <text class="en sub" x="585" y="72" text-anchor="middle">10.0.0.2, MAC-B</text>
+        <rect class="box" x="520" y="164" width="130" height="56" rx="8"/>
+        <text class="en strong" x="585" y="186" text-anchor="middle">Host C</text>
+        <text class="en sub" x="585" y="206" text-anchor="middle">10.0.0.3, MAC-C</text>
+      </svg>
+      <div class="controls" data-sim="a">
+        <button data-act="prev">הקודם</button>
+        <button data-act="next" class="primary">הבא</button>
+        <button data-act="reset">איפוס</button>
+        <span class="count" data-role="count"></span>
+      </div>
+      <div class="card step" data-sim-out="a">
+        <h3 data-role="title"></h3>
+        <p data-role="desc" aria-live="polite" aria-atomic="true"></p>
+        <p class="hdr" data-role="h1"></p>
+        <p class="hdr" data-role="h2" style="margin-top:2px!important"></p>
+      </div>
+      <div class="tables" data-sim-tables="a">
+        <div class="card"><h4>טבלת ARP של A</h4><div data-role="arp"></div></div>
+        <div class="card"><h4>טבלת MAC של ה-switch</h4><div data-role="mac"></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-rt">
+      <h2 id="h-rt">2. שני LANים ונתב באמצע</h2>
+      <p>A שולח ל-10.0.2.20, שנמצא ברשת אחרת. הנתב מעביר את החבילה, ובכל קפיצה כתובת ה-MAC מתחלפת וכתובת ה-IP נשארת.</p>
+      <svg viewBox="0 0 680 230" role="img" aria-labelledby="t2 d2">
+        <title id="t2">שני LANים מחוברים בנתב</title>
+        <desc id="d2">Host A ו-switch ב-LAN 1, נתב עם שני ממשקים באמצע, ו-switch עם Host B ב-LAN 2.</desc>
+        <line id="b-l0" class="lk" x1="120" y1="120" x2="170" y2="120"/>
+        <line id="b-l1" class="lk" x1="240" y1="120" x2="290" y2="120"/>
+        <line id="b-l2" class="lk" x1="390" y1="120" x2="440" y2="120"/>
+        <line id="b-l3" class="lk" x1="510" y1="120" x2="560" y2="120"/>
+        <text class="en sub" x="170" y="40" text-anchor="middle">LAN 1: 10.0.1.0/24</text>
+        <text class="en sub" x="510" y="40" text-anchor="middle">LAN 2: 10.0.2.0/24</text>
+        <rect class="box" x="20" y="92" width="100" height="56" rx="8"/>
+        <text class="en strong" x="70" y="114" text-anchor="middle">Host A</text>
+        <text class="en sub" x="70" y="134" text-anchor="middle">10.0.1.10</text>
+        <rect class="sw" x="170" y="100" width="70" height="40" rx="8"/>
+        <text class="en strong" x="205" y="125" text-anchor="middle">Switch</text>
+        <rect class="sw" x="290" y="82" width="100" height="76" rx="8"/>
+        <text class="en strong" x="340" y="104" text-anchor="middle">Router</text>
+        <text class="en sub" x="340" y="124" text-anchor="middle">if1 10.0.1.1</text>
+        <text class="en sub" x="340" y="142" text-anchor="middle">if2 10.0.2.1</text>
+        <rect class="sw" x="440" y="100" width="70" height="40" rx="8"/>
+        <text class="en strong" x="475" y="125" text-anchor="middle">Switch</text>
+        <rect class="box" x="560" y="92" width="100" height="56" rx="8"/>
+        <text class="en strong" x="610" y="114" text-anchor="middle">Host B</text>
+        <text class="en sub" x="610" y="134" text-anchor="middle">10.0.2.20</text>
+        <text class="en sub" x="340" y="200" text-anchor="middle">MAC: A=MAC-A, if1=MAC-R1, if2=MAC-R2, B=MAC-B</text>
+      </svg>
+      <div class="controls" data-sim="b">
+        <button data-act="prev">הקודם</button>
+        <button data-act="next" class="primary">הבא</button>
+        <button data-act="reset">איפוס</button>
+        <span class="count" data-role="count"></span>
+      </div>
+      <div class="card step" data-sim-out="b">
+        <h3 data-role="title"></h3>
+        <p data-role="desc" aria-live="polite" aria-atomic="true"></p>
+        <p class="hdr" data-role="h1"></p>
+        <p class="hdr" data-role="h2" style="margin-top:2px!important"></p>
+      </div>
+      <div class="tables" data-sim-tables="b">
+        <div class="card"><h4>טבלת ARP של A</h4><div data-role="arpA"></div></div>
+        <div class="card"><h4>טבלת ARP של הנתב</h4><div data-role="arpR"></div></div>
+        <div class="card"><h4>טבלת הניתוב של הנתב</h4><div data-role="rt"></div></div>
+      </div>
+      <p class="note" style="margin-top:12px">אם אין נתיב ואין default route, הנתב זורק את החבילה ושולח ICMP destination unreachable. זה לא מוצג כאן.</p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var K = { idle: 'var(--c-idle)', req: 'var(--c-req)', rep: 'var(--c-rep)', data: 'var(--c-data)' };
+  var FF = 'FF:FF:FF:FF:FF:FF';
+
+  function table(rows, c1, c2) {
+    if (!rows.length) return '<span class="empty">ריקה</span>';
+    var h = '<table><tr><th>' + c1 + '</th><th>' + c2 + '</th></tr>';
+    rows.forEach(function (r) { h += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; });
+    return h + '</table>';
+  }
+
+  var simA = [
+    { t: 'מצב התחלתי', d: 'A רוצה לשלוח ל-B ויודע רק את ה-IP שלו, 10.0.0.2. כל הטבלאות ריקות.', h1: '', h2: '', l: ['idle', 'idle', 'idle'], arp: [], mac: [] },
+    { t: 'A בודק את טבלת ה-ARP של עצמו', d: 'אין רשומה ל-10.0.0.2, ולכן A שולח ARP request: "מי הבעלים של 10.0.0.2?". כתובת היעד היא broadcast והמקור הוא MAC-A.', h1: 'dst: ' + FF + ' | src: MAC-A', h2: 'ARP who-has 10.0.0.2', l: ['req', 'idle', 'idle'], arp: [], mac: [] },
+    { t: 'ה-switch מקבל בפורט 1', d: 'הוא לומד שהמקור, MAC-A, נמצא בפורט 1. מכיוון שהיעד הוא broadcast, הוא מפיץ (flooding) לכל הפורטים חוץ מפורט הכניסה.', h1: 'dst: ' + FF + ' | src: MAC-A', h2: '', l: ['req', 'req', 'req'], arp: [], mac: [['MAC-A', '1']] },
+    { t: 'B ו-C מקבלים את הבקשה', d: 'C רואה ש-10.0.0.2 אינו ה-IP שלו ומתעלם. B מזהה שה-IP שלו, לומד את A מתוך הבקשה ומכין תשובה. ה-switch לא מבין ARP, הוא רק הפיץ מסגרת.', h1: '', h2: '', l: ['idle', 'req', 'idle'], arp: [], mac: [['MAC-A', '1']] },
+    { t: 'B עונה ב-ARP reply, ללא broadcast', d: 'התשובה נשלחת ישירות ל-MAC-A. ה-switch לומד ש-MAC-B בפורט 2, ומכיוון שהוא כבר מכיר את MAC-A הוא שולח רק לפורט 1. C לא רואה כלום.', h1: 'dst: MAC-A | src: MAC-B', h2: 'ARP 10.0.0.2 is-at MAC-B', l: ['rep', 'rep', 'idle'], arp: [], mac: [['MAC-A', '1'], ['MAC-B', '2']] },
+    { t: 'A מקבל את התשובה', d: 'A רושם בטבלת ה-ARP שלו שה-IP של B מתאים ל-MAC-B. עכשיו יש לו כתובת לשלוח אליה.', h1: '', h2: '', l: ['rep', 'idle', 'idle'], arp: [['10.0.0.2', 'MAC-B']], mac: [['MAC-A', '1'], ['MAC-B', '2']] },
+    { t: 'A שולח את החבילה האמיתית', d: 'היעד הוא MAC-B. ה-switch מכיר אותו בפורט 2 ולכן שולח רק לשם, בלי flooding. C לא רואה את החבילה. בחבילות הבאות אין עוד ARP ואין flooding.', h1: 'dst: MAC-B | src: MAC-A', h2: 'IP: 10.0.0.1 → 10.0.0.2', l: ['data', 'data', 'idle'], arp: [['10.0.0.2', 'MAC-B']], mac: [['MAC-A', '1'], ['MAC-B', '2']] }
+  ];
+
+  var RT = [['10.0.1.0/24', 'if1'], ['10.0.2.0/24', 'if2']];
+  var A1 = [['10.0.1.1', 'MAC-R1']];
+  var RA = [['10.0.1.10', 'MAC-A']];
+  var RB = [['10.0.1.10', 'MAC-A'], ['10.0.2.20', 'MAC-B']];
+  var simB = [
+    { t: 'מצב התחלתי', d: 'A רוצה לשלוח ל-10.0.2.20. טבלאות ה-ARP ריקות. לנתב יש טבלת ניתוב עם שתי הרשתות שמחוברות אליו.', h1: '', h2: '', l: ['idle', 'idle', 'idle', 'idle'], aa: [], ra: [] },
+    { t: 'A בודק אם היעד באותה רשת', d: 'הכתובת 10.0.2.20 אינה בתוך 10.0.1.0/24, ולכן A לא שואל ב-ARP על B. הוא שולח לנתב, ה-default gateway, 10.0.1.1. בשלב הזה לא נשלחת הודעה.', h1: '', h2: '', l: ['idle', 'idle', 'idle', 'idle'], aa: [], ra: [] },
+    { t: 'A שולח ARP request על הנתב', d: 'A צריך את ה-MAC של 10.0.1.1. ה-switch מפיץ את ה-broadcast והנתב מקבל אותו ולומד מכתובת המקור את MAC-A.', h1: 'Ethernet: dst: ' + FF + ' | src: MAC-A', h2: 'ARP who-has 10.0.1.1', l: ['req', 'req', 'idle', 'idle'], aa: [], ra: RA },
+    { t: 'הנתב עונה ב-ARP reply', d: 'התשובה נשלחת ישירות ל-MAC-A. A רושם בטבלת ה-ARP שלו שה-gateway הוא MAC-R1.', h1: 'Ethernet: dst: MAC-A | src: MAC-R1', h2: 'ARP 10.0.1.1 is-at MAC-R1', l: ['rep', 'rep', 'idle', 'idle'], aa: A1, ra: RA },
+    { t: 'A שולח את החבילה האמיתית', d: 'כתובת ה-IP בחבילה היא של B, אבל כתובת ה-MAC בכותרת היא של הנתב. A מדבר ב-MAC רק עם המכשיר הבא בדרך.', h1: 'Ethernet: dst: MAC-R1 | src: MAC-A', h2: 'IP: 10.0.1.10 → 10.0.2.20 | TTL 64', l: ['data', 'data', 'idle', 'idle'], aa: A1, ra: RA },
+    { t: 'הנתב מחפש נתיב וצריך MAC של B', d: 'הנתב מסיר את כותרת ה-Ethernet ומחפש את 10.0.2.20 בטבלת הניתוב. ההתאמה היא 10.0.2.0/24 דרך if2. אין לו MAC של B, ולכן הוא שולח ARP request ב-LAN 2.', h1: 'Ethernet: dst: ' + FF + ' | src: MAC-R2', h2: 'ARP who-has 10.0.2.20', l: ['idle', 'idle', 'req', 'req'], aa: A1, ra: RA },
+    { t: 'B עונה לנתב', d: 'B שולח ARP reply ישירות ל-MAC-R2. הנתב רושם את MAC-B בטבלת ה-ARP שלו.', h1: 'Ethernet: dst: MAC-R2 | src: MAC-B', h2: 'ARP 10.0.2.20 is-at MAC-B', l: ['idle', 'idle', 'rep', 'rep'], aa: A1, ra: RB },
+    { t: 'הנתב מעביר את החבילה ל-B', d: 'כותרת Ethernet חדשה: המקור MAC-R2 והיעד MAC-B. כתובות ה-IP לא השתנו וה-TTL ירד באחד. בכל קפיצה ה-MAC מתחלף וה-IP נשאר.', h1: 'Ethernet: dst: MAC-B | src: MAC-R2', h2: 'IP: 10.0.1.10 → 10.0.2.20 | TTL 63', l: ['idle', 'idle', 'data', 'data'], aa: A1, ra: RB }
+  ];
+
+  function setup(id, steps, linkPrefix, render) {
+    var step = 0;
+    var ctl = document.querySelector('[data-sim="' + id + '"]');
+    var out = document.querySelector('[data-sim-out="' + id + '"]');
+    var tbl = document.querySelector('[data-sim-tables="' + id + '"]');
+    function q(root, role) { return root.querySelector('[data-role="' + role + '"]'); }
+    function draw() {
+      var s = steps[step];
+      s.l.forEach(function (k, i) {
+        var e = document.getElementById(linkPrefix + i);
+        e.style.stroke = K[k];
+        e.style.strokeWidth = k === 'idle' ? 2 : 4;
+      });
+      q(out, 'title').textContent = s.t;
+      q(out, 'desc').textContent = s.d;
+      q(out, 'h1').textContent = s.h1;
+      q(out, 'h2').textContent = s.h2;
+      q(ctl, 'count').textContent = 'שלב ' + step + ' מתוך ' + (steps.length - 1);
+      render(tbl, s, q);
+    }
+    ctl.addEventListener('click', function (ev) {
+      var a = ev.target.getAttribute('data-act');
+      if (!a) return;
+      if (a === 'prev') step = Math.max(0, step - 1);
+      if (a === 'next') step = Math.min(steps.length - 1, step + 1);
+      if (a === 'reset') step = 0;
+      draw();
+    });
+    draw();
+  }
+
+  setup('a', simA, 'a-l', function (tbl, s, q) {
+    q(tbl, 'arp').innerHTML = table(s.arp, 'IP', 'MAC');
+    q(tbl, 'mac').innerHTML = table(s.mac, 'MAC', 'פורט');
+  });
+  setup('b', simB, 'b-l', function (tbl, s, q) {
+    q(tbl, 'arpA').innerHTML = table(s.aa, 'IP', 'MAC');
+    q(tbl, 'arpR').innerHTML = table(s.ra, 'IP', 'MAC');
+    q(tbl, 'rt').innerHTML = table(RT, 'רשת', 'ממשק');
+  });
+})();
+</script>
+</body>
+</html>
