@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>סימולטור תעבורה ומדריך ויזואלי: OSI, TCP, DPDK ו-RDMA</title>
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('rdma-guide-theme');
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --surface-muted: #162032;
+      --track-bg: #0b1120;
+      --track-line: #334155;
+      --border: #334155;
+      --control-border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --tcp: #ef4444;
+      --tcp-text: #fca5a5;
+      --tcp-bg: rgba(239, 68, 68, 0.16);
+      --tcp-cell: rgba(239, 68, 68, 0.1);
+      --tcp-border: rgba(239, 68, 68, 0.45);
+      --dpdk: #f59e0b;
+      --dpdk-text: #fcd34d;
+      --dpdk-bg: rgba(245, 158, 11, 0.16);
+      --dpdk-cell: rgba(245, 158, 11, 0.1);
+      --dpdk-border: rgba(245, 158, 11, 0.45);
+      --rdma: #10b981;
+      --rdma-text: #6ee7b7;
+      --rdma-bg: rgba(16, 185, 129, 0.16);
+      --rdma-cell: rgba(16, 185, 129, 0.1);
+      --rdma-border: rgba(16, 185, 129, 0.45);
+      --accent: #38bdf8;
+      --accent-text: #7dd3fc;
+      --accent-on: #0f172a;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --node-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      --focus-ring: #38bdf8;
+      --svg-app-fill: #223a56;
+      --svg-kernel-fill: #322b3d;
+      --svg-nic-fill: #1d3841;
+      --svg-dma-pill-fill: #0d2f28;
+      --pfc-stroke: #64748b;
+      --pfc-warn: var(--dpdk);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-light: #e2e8f0;
+      --surface-muted: #f8fafc;
+      --track-bg: #f1f5f9;
+      --track-line: #94a3b8;
+      --border: #cbd5e1;
+      --control-border: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --tcp: #dc2626;
+      --tcp-text: #991b1b;
+      --tcp-bg: #fee2e2;
+      --tcp-cell: #fef2f2;
+      --tcp-border: #fca5a5;
+      --dpdk: #d97706;
+      --dpdk-text: #92400e;
+      --dpdk-bg: #fef3c7;
+      --dpdk-cell: #fffbeb;
+      --dpdk-border: #fcd34d;
+      --rdma: #059669;
+      --rdma-text: #065f46;
+      --rdma-bg: #d1fae5;
+      --rdma-cell: #ecfdf5;
+      --rdma-border: #6ee7b7;
+      --accent: #0369a1;
+      --accent-text: #0369a1;
+      --accent-on: #ffffff;
+      --accent-bg: #e0f2fe;
+      --accent-border: #7dd3fc;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --node-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+      --focus-ring: #0369a1;
+      --svg-app-fill: #e0f2fe;
+      --svg-kernel-fill: #fef2f2;
+      --svg-nic-fill: #ecfdf5;
+      --svg-dma-pill-fill: #d1fae5;
+      --pfc-stroke: #64748b;
+      --pfc-warn: #b45309;
+    }
+
+    ::selection {
+      background: var(--accent-bg);
+      color: var(--text);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: start;
+      margin-bottom: 20px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .theme-toggle {
+      position: static;
+      flex-shrink: 0;
+      margin-top: 2px;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-light);
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    @media (max-width: 600px) {
+      body { padding: 14px; }
+      header {
+        padding: 0 0 16px;
+      }
+      header h1 {
+        font-size: 1.38rem;
+      }
+      header p {
+        font-size: 0.92rem;
+      }
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--control-border);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .tab-btn bdi {
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-light);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .tab-btn {
+        padding: 9px 10px;
+        font-size: 0.84rem;
+        line-height: 1.3;
+        text-align: center;
+      }
+      .tab-btn:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .panel {
+      display: none;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-size: 1.3rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: var(--accent-on);
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.93rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--control-border);
+    }
+
+    .btn.secondary:hover {
+      background: var(--surface-light);
+      opacity: 1;
+    }
+
+    .status-box {
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.96rem;
+    }
+
+    .status-box code {
+      font-family: var(--font-mono);
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .scroll-hint {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 680px) {
+      .scroll-hint {
+        display: block;
+      }
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.tcp { background: var(--tcp); }
+    .dot.dpdk { background: var(--dpdk); }
+    .dot.rdma { background: var(--rdma); }
+    .dot.accent { background: var(--accent); }
+
+    /* TAB 1: LIVE TRAFFIC SIMULATOR */
+    .sim-controls-bar {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .slider-val {
+      min-width: 124px;
+      font-weight: 600;
+      color: var(--accent-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .traffic-lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lane-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .lane-card.lane-tcp { border-color: var(--tcp-border); }
+    .lane-card.lane-dpdk { border-color: var(--dpdk-border); }
+    .lane-card.lane-rdma { border-color: var(--rdma-border); }
+
+    .lane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .lane-title {
+      font-weight: 700;
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .lane-title.tcp { color: var(--tcp-text); }
+    .lane-title.dpdk { color: var(--dpdk-text); }
+    .lane-title.rdma { color: var(--rdma-text); }
+
+    .lane-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .stat-pill {
+      background: var(--surface-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #tcp-deliv,
+    #tcp-drop,
+    #dpdk-deliv,
+    #rdma-deliv {
+      display: inline-block;
+      min-width: 2.2ch;
+      text-align: end;
+    }
+
+    .stat-drop {
+      color: var(--tcp-text);
+    }
+
+    .track-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      direction: ltr;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .track-stage {
+      position: relative;
+      height: 108px;
+      min-width: 620px;
+      background: var(--track-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 14px;
+      direction: ltr;
+    }
+
+    .stage-node {
+      z-index: 3;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      width: 118px;
+      font-size: 0.76rem;
+      color: var(--text);
+      box-shadow: var(--node-shadow);
+    }
+
+    .stage-node strong {
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .stage-node.kernel-node {
+      border-color: var(--tcp);
+      background: var(--tcp-cell);
+    }
+
+    .stage-node.dpdk-node {
+      border-color: var(--dpdk);
+      background: var(--dpdk-cell);
+    }
+
+    .stage-node.rdma-node {
+      border-color: var(--rdma);
+      background: var(--rdma-cell);
+    }
+
+    .stage-node.bypassed {
+      background: var(--surface-muted);
+      border-style: dashed;
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    .track-line {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 50%;
+      height: 2px;
+      background: var(--track-line);
+      z-index: 1;
+    }
+
+    .pkt-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .cpu-meter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cpu-meter-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cpu-meter-fill {
+      height: 100%;
+      transition: width 0.2s;
+    }
+
+    /* TAB 2: OSI STACKS */
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge.cpu-kernel { background: var(--tcp-bg); color: var(--tcp-text); border: 1px solid var(--tcp); }
+    .badge.cpu-user { background: var(--dpdk-bg); color: var(--dpdk-text); border: 1px solid var(--dpdk); }
+    .badge.hw-nic { background: var(--rdma-bg); color: var(--rdma-text); border: 1px solid var(--rdma); }
+    .badge.app-space { background: var(--accent-bg); color: var(--accent-text); border: 1px solid var(--accent); }
+
+    .osi-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .osi-col-header {
+      text-align: center;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .osi-layer-label {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .osi-layer-label:hover {
+      border-color: var(--accent);
+      background: var(--surface-light);
+    }
+
+    .osi-layer-label.active-layer {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .osi-layer-label span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .osi-cell {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .osi-cell:hover {
+      border-color: var(--accent);
+    }
+
+    .osi-cell.active-step {
+      transform: scale(1.015);
+      box-shadow: 0 0 0 2px var(--accent), var(--node-shadow);
+      z-index: 2;
+    }
+
+    .osi-cell.cpu-kernel { border-color: var(--tcp-border); background: var(--tcp-cell); }
+    .osi-cell.cpu-user { border-color: var(--dpdk-border); background: var(--dpdk-cell); }
+    .osi-cell.hw-nic { border-color: var(--rdma-border); background: var(--rdma-cell); }
+    .osi-cell.app-space { border-color: var(--accent-border); background: var(--surface); }
+
+    .osi-cell::before {
+      content: attr(data-arch);
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 850px) {
+      #osi-status {
+        position: sticky;
+        top: 8px;
+        z-index: 10;
+        background: var(--surface);
+        border-color: var(--accent-border);
+        box-shadow: var(--shadow);
+      }
+      .osi-grid {
+        grid-template-columns: 1fr;
+      }
+      .osi-col-header {
+        display: none;
+      }
+      .osi-layer-label {
+        margin-top: 10px;
+        background: var(--surface-light);
+      }
+      .osi-layer-label:first-of-type {
+        margin-top: 0;
+      }
+      .osi-cell::before {
+        display: block;
+      }
+    }
+
+    .cell-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .cell-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-row { grid-template-columns: 1fr; }
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .metric-card.tcp { border-color: var(--tcp-border); }
+    .metric-card.dpdk { border-color: var(--dpdk-border); }
+    .metric-card.rdma { border-color: var(--rdma-border); }
+
+    .metric-card h3 {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metric-line {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.88rem;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .metric-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .metric-line b {
+      color: var(--text);
+      text-align: start;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* TAB 3: TWO-SERVER U-PATH MEMORY VISUALIZER */
+    .upath-arch-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .arch-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--control-border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .arch-btn:hover {
+      background: var(--surface-light);
+    }
+
+    .arch-btn.active.tcp {
+      background: var(--tcp-bg);
+      border-color: var(--tcp);
+      color: var(--tcp-text);
+    }
+
+    .arch-btn.active.dpdk {
+      background: var(--dpdk-bg);
+      border-color: var(--dpdk);
+      color: var(--dpdk-text);
+    }
+
+    .arch-btn.active.rdma {
+      background: var(--rdma-bg);
+      border-color: var(--rdma);
+      color: var(--rdma-text);
+    }
+
+    .upath-stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .upath-canvas-wrap {
+      position: relative;
+      padding: 20px 18px 16px;
+      background: var(--track-bg);
+    }
+
+    .upath-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .upath-svg {
+      display: block;
+      width: 100%;
+      min-width: 580px;
+      max-width: 920px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .upath-svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      unicode-bidi: isolate;
+    }
+
+    .svg-server-frame {
+      fill: var(--surface);
+      stroke: var(--border);
+      stroke-width: 1.5;
+    }
+
+    .svg-server-title {
+      fill: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .svg-box-app {
+      fill: var(--svg-app-fill);
+      stroke: var(--accent);
+      stroke-width: 1.5;
+    }
+
+    .svg-box-kernel {
+      fill: var(--svg-kernel-fill);
+      stroke: var(--tcp);
+      stroke-width: 1.5;
+    }
+
+    .svg-box-kernel.bypassed {
+      fill: var(--surface-muted);
+      stroke: var(--control-border);
+      stroke-dasharray: 6 5;
+    }
+
+    .svg-box-nic {
+      fill: var(--svg-nic-fill);
+      stroke: var(--rdma);
+      stroke-width: 1.5;
+    }
+
+    .svg-box-label {
+      fill: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .svg-box-sub {
+      fill: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .svg-box-label.bypassed-text {
+      fill: var(--muted);
+      font-weight: 600;
+    }
+
+    .svg-wire-label {
+      fill: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .svg-cpu-circle {
+      fill: var(--surface);
+      stroke: var(--tcp);
+      stroke-width: 2;
+    }
+
+    .svg-cpu-circle.dma-badge {
+      stroke: var(--control-border);
+    }
+
+    .svg-cpu-circle.dpdk-cpu {
+      stroke: var(--dpdk);
+    }
+
+    .svg-cpu-text {
+      fill: var(--text);
+      font-size: 10.5px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .svg-cpu-text.dma-badge-text {
+      fill: var(--muted);
+    }
+
+    .svg-dma-pill-bg {
+      fill: var(--svg-dma-pill-fill);
+      stroke: var(--rdma);
+      stroke-width: 1.4;
+    }
+
+    .svg-dma-pill-text {
+      fill: var(--rdma-text);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .svg-path-line {
+      fill: none;
+      stroke-width: 3;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+    }
+
+    .svg-path-line.tcp { stroke: var(--tcp); }
+    .svg-path-line.dpdk { stroke: var(--dpdk); }
+    .svg-path-line.rdma { stroke: var(--rdma); }
+
+    .svg-pkt-halo {
+      fill: var(--tcp);
+      opacity: 0.28;
+    }
+
+    .svg-pkt-core {
+      fill: var(--tcp);
+      stroke: var(--surface);
+      stroke-width: 2;
+    }
+
+    .svg-arrow-fill {
+      fill: var(--tcp);
+    }
+
+    .upath-svg[data-arch="tcp"] .svg-pkt-halo,
+    .upath-svg[data-arch="tcp"] .svg-pkt-core,
+    .upath-svg[data-arch="tcp"] .svg-arrow-fill {
+      fill: var(--tcp);
+    }
+
+    .upath-svg[data-arch="dpdk"] .svg-pkt-halo,
+    .upath-svg[data-arch="dpdk"] .svg-pkt-core,
+    .upath-svg[data-arch="dpdk"] .svg-arrow-fill {
+      fill: var(--dpdk);
+    }
+
+    .upath-svg[data-arch="rdma"] .svg-pkt-halo,
+    .upath-svg[data-arch="rdma"] .svg-pkt-core,
+    .upath-svg[data-arch="rdma"] .svg-arrow-fill {
+      fill: var(--rdma);
+    }
+
+    .upath-metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .upath-metric {
+      padding: 16px 14px;
+      text-align: center;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .upath-metric:first-child {
+      border-inline-start: none;
+    }
+
+    .upath-metric-label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .upath-metric-value {
+      display: block;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upath-metric-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 640px) {
+      .upath-metrics-bar {
+        grid-template-columns: 1fr;
+      }
+      .upath-metric {
+        border-inline-start: none;
+        border-top: 1px solid var(--border);
+        padding: 12px 14px;
+      }
+      .upath-metric:first-child {
+        border-top: none;
+      }
+    }
+
+    .ipc-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+
+    .ipc-note h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .ipc-note h3 bdi {
+      white-space: nowrap;
+    }
+
+    .ipc-note ul {
+      list-style: disc;
+      padding-inline-start: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ipc-note li {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .ipc-note li strong {
+      color: var(--text);
+    }
+
+    /* TAB 4: PACKET LAYOUT */
+    .pkt-section {
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .pkt-section.tcp { border-color: var(--tcp-border); }
+    .pkt-section.dpdk { border-color: var(--dpdk-border); }
+    .pkt-section.rdma { border-color: var(--rdma-border); }
+
+    .pkt-section h3 {
+      margin-bottom: 6px;
+      font-size: 1.06rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pkt-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .wire-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+      direction: ltr;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .wire-bar {
+      display: flex;
+      width: 100%;
+      min-width: 560px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      direction: ltr;
+    }
+
+    .hdr-block {
+      padding: 12px 8px;
+      text-align: center;
+      border: none;
+      border-right: 1px solid rgba(15, 23, 42, 0.45);
+      cursor: pointer;
+      transition: filter 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: inherit;
+      min-width: 72px;
+    }
+
+    .hdr-block:last-child {
+      border-right: none;
+    }
+
+    .hdr-block:hover {
+      filter: brightness(1.12);
+    }
+
+    .hdr-block:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: -3px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .hdr-block.selected {
+      box-shadow: inset 0 0 0 3px #ffffff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hdr-name {
+      font-weight: 700;
+      font-size: 0.84rem;
+      line-height: 1.25;
+    }
+
+    .hdr-bytes {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .c-eth { background: #334155; color: #ffffff; flex: 1.15; }
+    .c-ip { background: #1d4ed8; color: #ffffff; flex: 1.25; }
+    .c-tcp { background: #b91c1c; color: #ffffff; flex: 1.3; }
+    .c-udp { background: #b45309; color: #ffffff; flex: 1.05; }
+    .c-ib { background: #047857; color: #ffffff; flex: 1.25; }
+    .c-custom { background: #6d28d9; color: #ffffff; flex: 1.5; }
+    .c-pay { background: #0f766e; color: #ffffff; flex: 2.2; }
+    .c-crc { background: #475569; color: #ffffff; flex: 0.85; }
+
+    .inspector-box {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-box h4 {
+      color: var(--accent-text);
+      margin: 0;
+      font-size: 1.04rem;
+    }
+
+    .inspector-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* TAB 5: LOSSY VS LOSSLESS (PFC) */
+    .pfc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pfc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .pfc-card.lossy { border-color: var(--tcp-border); }
+    .pfc-card.lossless { border-color: var(--rdma-border); }
+
+    .pfc-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pfc-card-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .pfc-card-title .dot {
+      margin-top: 0.48em;
+      flex-shrink: 0;
+    }
+
+    .pfc-card-title.lossy { color: var(--tcp-text); }
+    .pfc-card-title.lossless { color: var(--rdma-text); }
+
+    .pfc-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      background: var(--track-bg);
+      border: 1px solid var(--border);
+      padding: 12px 10px;
+      direction: ltr;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .pfc-scroll:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .pfc-svg {
+      display: block;
+      width: 100%;
+      min-width: 600px;
+      max-width: 860px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .pfc-svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      unicode-bidi: isolate;
+    }
+
+    .pfc-node-box {
+      fill: var(--surface);
+      stroke: var(--pfc-stroke);
+      stroke-width: 1.8;
+      transition: stroke 0.2s, fill 0.2s;
+    }
+
+    .pfc-node-box.paused {
+      fill: var(--dpdk-cell);
+      stroke: var(--pfc-warn);
+      stroke-width: 2.2;
+    }
+
+    .pfc-node-box.dropping {
+      fill: var(--tcp-cell);
+      stroke: var(--tcp);
+      stroke-width: 2.2;
+    }
+
+    .pfc-node-lbl {
+      fill: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pfc-link {
+      stroke: var(--pfc-stroke);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .pfc-link-sub {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pfc-buf-slot {
+      fill: var(--surface);
+      stroke: var(--pfc-stroke);
+      stroke-width: 1.2;
+    }
+
+    .pfc-buf-slot.filled {
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+
+    .pfc-buf-slot.warn {
+      fill: var(--pfc-warn);
+      stroke: var(--pfc-warn);
+    }
+
+    .pfc-buf-slot.full {
+      fill: var(--tcp);
+      stroke: var(--tcp);
+    }
+
+    .pfc-buf-lbl {
+      fill: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pfc-pause-grp {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pfc-pause-grp.active {
+      opacity: 1;
+    }
+
+    .pfc-pause-arrow {
+      stroke: var(--pfc-warn);
+      stroke-width: 2.4;
+      fill: none;
+    }
+
+    .pfc-pause-txt {
+      fill: var(--dpdk-text);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .pfc-pause-sub {
+      fill: var(--dpdk-text);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .pfc-drop-badge {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pfc-drop-badge.active {
+      opacity: 1;
+    }
+
+    .pfc-drop-txt {
+      fill: var(--tcp-text);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .pfc-stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pfc-stat-item {
+      color: var(--muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .pfc-stat-item b {
+      color: var(--text);
+      display: inline-block;
+      min-width: 2ch;
+      text-align: center;
+    }
+
+    .pfc-stat-item.warn b { color: var(--dpdk-text); }
+    .pfc-stat-item.danger b { color: var(--tcp-text); }
+    .pfc-stat-item.good b { color: var(--rdma-text); }
+
+    .pfc-narration {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pfc-narration-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .pfc-narration-main {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .osi-cell.active-step,
+      .buf-box.copy-flash {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-copy">
+        <h1>סימולטור תעבורה ומדריך ויזואלי: <bdi>OSI</bdi>, <bdi>TCP</bdi>, <bdi>DPDK</bdi> ו-<bdi>RDMA</bdi></h1>
+        <p>הדמיית זרימת חבילות חיה (<bdi>Live Traffic</bdi>), השוואת 7 שכבות <bdi>OSI</bdi>, העתקות זיכרון ומבנה החבילות על הכבל</p>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="החלף בין מצב כהה למצב בהיר" title="החלף ערכת נושא">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="חלקי המדריך">
+      <button type="button" class="tab-btn active" role="tab" id="tab-traffic" aria-selected="true" aria-controls="panel-traffic" data-tab="traffic">1.&rlm; סימולציית טראפיק חיה <bdi dir="ltr">(Live Traffic)</bdi></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-osi" aria-selected="false" aria-controls="panel-osi" tabindex="-1" data-tab="osi">2.&rlm; השוואת 7 שכבות <bdi>OSI</bdi></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-memory" aria-selected="false" aria-controls="panel-memory" tabindex="-1" data-tab="memory">3.&rlm; העתקות זיכרון <bdi dir="ltr">(Buffer Copies)</bdi></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-packet" aria-selected="false" aria-controls="panel-packet" tabindex="-1" data-tab="packet">4.&rlm; מבנה החבילה <bdi dir="ltr">(Packet Layout)</bdi></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-pfc" aria-selected="false" aria-controls="panel-pfc" tabindex="-1" data-tab="pfc">5.&rlm; רשת <bdi>Lossy</bdi> מול <bdi dir="ltr">Lossless (PFC)</bdi></button>
+    </div>
+
+    <main>
+      <!-- PANEL 1: LIVE TRAFFIC SIMULATION -->
+      <section id="panel-traffic" class="panel active" role="tabpanel" aria-labelledby="tab-traffic">
+        <div class="panel-header">
+          <h2>סימולציית זרימת חבילות בזמן אמת (<bdi dir="ltr">Sender → Receiver</bdi>)</h2>
+          <div class="controls">
+            <button type="button" class="btn" id="sim-play-btn" aria-pressed="true"></button>
+            <button type="button" class="btn secondary" id="sim-burst-btn">שלח פרץ חבילות (<bdi>Burst</bdi>)</button>
+            <button type="button" class="btn secondary" id="sim-reset-btn">איפוס מונים</button>
+          </div>
+        </div>
+
+        <div class="status-box">
+          השווה כיצד חבילות נעות מהשולח למקבל בכל ארכיטקטורה. העלה את קצב התעבורה ל-<bdi dir="ltr">8</bdi> ומעלה או לחץ על <b>"שלח פרץ חבילות"</b> כדי לראות עומס ואיבוד חבילות ב-<bdi>TCP</bdi> מול <bdi>DPDK</bdi> ו-<bdi>RDMA</bdi>.
+        </div>
+
+        <div class="sim-controls-bar">
+          <div class="slider-group">
+            <label for="rate-slider"><b>קצב יצירת חבילות (<bdi>Traffic Rate</bdi>)</b></label>
+            <input type="range" id="rate-slider" min="1" max="10" value="5" aria-valuetext="בינוני (5/10)" />
+            <span class="slider-val" id="rate-val">בינוני (<bdi dir="ltr">5/10</bdi>)</span>
+          </div>
+          <div class="slider-group">
+            <label for="size-slider"><b>גודל הודעה (<bdi>Payload Size</bdi>)</b></label>
+            <input type="range" id="size-slider" min="1" max="3" value="2" aria-valuetext="בינוני (64 KB)" />
+            <span class="slider-val" id="size-val">בינוני (<bdi dir="ltr">64 KB</bdi>)</span>
+          </div>
+        </div>
+
+        <div class="traffic-lanes">
+          <!-- Lane 1: TCP -->
+          <div class="lane-card lane-tcp">
+            <div class="lane-top">
+              <h3 class="lane-title tcp"><span class="dot tcp" aria-hidden="true"></span><span>1.&rlm; <bdi>TCP/IP</bdi> מסורתי (עיבוד בליבת מערכת ההפעלה)</span></h3>
+              <div class="lane-stats">
+                <div class="stat-pill">השהיה משוערת: <b id="tcp-lat" dir="ltr">67.0 µs</b></div>
+                <div class="stat-pill">עומס <bdi>CPU</bdi>: <b id="tcp-cpu-txt" dir="ltr">64%</b></div>
+                <div class="stat-pill">נמסרו: <b id="tcp-deliv" dir="ltr">0</b></div>
+                <div class="stat-pill">אבדו בעומס: <b id="tcp-drop" class="stat-drop" dir="ltr">0</b></div>
+              </div>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה במסלול המלא ←</div>
+            <div class="track-scroll">
+              <div class="track-stage" id="track-tcp">
+                <div class="track-line"></div>
+                <div class="stage-node"><strong>Sender App</strong>User Space</div>
+                <div class="stage-node kernel-node"><strong>Kernel TCP/IP</strong>Copy + Syscall</div>
+                <div class="stage-node"><strong>NIC</strong>DMA + IRQ</div>
+                <div class="stage-node kernel-node"><strong>Kernel TCP/IP</strong>Copy + ACK</div>
+                <div class="stage-node"><strong>Receiver App</strong>User Space</div>
+              </div>
+            </div>
+            <div class="cpu-meter-row">
+              <span>עומס <bdi>CPU</bdi></span>
+              <div class="cpu-meter-bar" role="progressbar" aria-label="עומס CPU ב-TCP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" id="tcp-cpu-prog">
+                <div class="cpu-meter-fill" id="tcp-cpu-bar" style="width: 64%; background: var(--tcp);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lane 2: DPDK -->
+          <div class="lane-card lane-dpdk">
+            <div class="lane-top">
+              <h3 class="lane-title dpdk"><span class="dot dpdk" aria-hidden="true"></span><span>2.&rlm; <bdi>DPDK</bdi> (עקיפת <bdi>Kernel</bdi> + דגימת <bdi>CPU</bdi> רציפה)</span></h3>
+              <div class="lane-stats">
+                <div class="stat-pill">השהיה משוערת: <b id="dpdk-lat" dir="ltr">14.0 µs</b></div>
+                <div class="stat-pill">ליבה ייעודית (<bdi>Polling</bdi>): <b id="dpdk-cpu-txt" dir="ltr">100% (1 Core)</b></div>
+                <div class="stat-pill">נמסרו: <b id="dpdk-deliv" dir="ltr">0</b></div>
+              </div>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה במסלול המלא ←</div>
+            <div class="track-scroll">
+              <div class="track-stage" id="track-dpdk">
+                <div class="track-line"></div>
+                <div class="stage-node dpdk-node"><strong>Sender App</strong>mbuf (User Space)</div>
+                <div class="stage-node bypassed"><strong>Kernel</strong>Bypassed</div>
+                <div class="stage-node dpdk-node"><strong>PMD Driver</strong>Zero-Copy Poll</div>
+                <div class="stage-node bypassed"><strong>Kernel</strong>Bypassed</div>
+                <div class="stage-node dpdk-node"><strong>Receiver App</strong>mbuf (User Space)</div>
+              </div>
+            </div>
+            <div class="cpu-meter-row">
+              <span>ליבת <bdi>Polling</bdi></span>
+              <div class="cpu-meter-bar" role="progressbar" aria-label="ניצול ליבת Polling ב-DPDK" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="cpu-meter-fill" id="dpdk-cpu-bar" style="width: 100%; background: var(--dpdk);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lane 3: RDMA -->
+          <div class="lane-card lane-rdma">
+            <div class="lane-top">
+              <h3 class="lane-title rdma"><span class="dot rdma" aria-hidden="true"></span><span>3.&rlm; <bdi dir="ltr">RDMA (RoCEv2 / InfiniBand)</bdi> — גישה ישירה לזיכרון בחומרה</span></h3>
+              <div class="lane-stats">
+                <div class="stat-pill">השהיה משוערת: <b id="rdma-lat" dir="ltr">7.0 µs</b></div>
+                <div class="stat-pill">עומס <bdi>CPU</bdi>: <b id="rdma-cpu-txt" dir="ltr">~1% (Offload)</b></div>
+                <div class="stat-pill">נמסרו: <b id="rdma-deliv" dir="ltr">0</b></div>
+              </div>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה במסלול המלא ←</div>
+            <div class="track-scroll">
+              <div class="track-stage" id="track-rdma">
+                <div class="track-line"></div>
+                <div class="stage-node rdma-node"><strong>Sender RAM</strong>Registered MR</div>
+                <div class="stage-node bypassed"><strong>CPU / Kernel</strong>Bypassed</div>
+                <div class="stage-node rdma-node"><strong>RNIC Hardware</strong>IB + IP/UDP 4791</div>
+                <div class="stage-node bypassed"><strong>CPU / Kernel</strong>Bypassed</div>
+                <div class="stage-node rdma-node"><strong>Receiver RAM</strong>Direct Write</div>
+              </div>
+            </div>
+            <div class="cpu-meter-row">
+              <span>עומס <bdi>CPU</bdi></span>
+              <div class="cpu-meter-bar" role="progressbar" aria-label="עומס CPU ב-RDMA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2">
+                <div class="cpu-meter-fill" id="rdma-cpu-bar" style="width: 2%; background: var(--rdma);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: OSI STACK -->
+      <section id="panel-osi" class="panel" role="tabpanel" aria-labelledby="tab-osi" hidden>
+        <div class="panel-header">
+          <h2>מסלול שליחת הודעה לאורך 7 שכבות מודל <bdi>OSI</bdi></h2>
+          <div class="controls">
+            <button type="button" class="btn" id="osi-step-btn">שלב הבא ◂</button>
+            <button type="button" class="btn secondary" id="osi-auto-btn">הפעלה אוטומטית</button>
+            <button type="button" class="btn secondary" id="osi-reset-btn">איפוס</button>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="מקרא צבעים">
+          <div class="legend-item"><span class="badge app-space">מרחב משתמש (אפליקציה)</span></div>
+          <div class="legend-item"><span class="badge cpu-kernel"><bdi>CPU</bdi> — ליבת מערכת ההפעלה (<bdi>Kernel</bdi>)</span></div>
+          <div class="legend-item"><span class="badge cpu-user"><bdi>CPU</bdi> — מרחב המשתמש (<bdi>User Space Polling</bdi>)</span></div>
+          <div class="legend-item"><span class="badge hw-nic">חומרת כרטיס הרשת ומתגים (<bdi>Hardware Offload</bdi>)</span></div>
+        </div>
+
+        <div class="status-box" id="osi-status" aria-live="polite">
+          לחץ על <b>"שלב הבא"</b> או על כל שכבה בטבלה כדי לעקוב אחרי חבילת מידע שיורדת משכבה 7 (אפליקציה) עד לשכבה 1 (הכבל הפיזי).
+        </div>
+
+        <div class="osi-grid" id="osi-grid">
+          <div class="osi-col-header">שכבת <bdi>OSI</bdi></div>
+          <div class="osi-col-header"><bdi>TCP/IP</bdi> מסורתי</div>
+          <div class="osi-col-header"><bdi>DPDK</bdi></div>
+          <div class="osi-col-header"><bdi dir="ltr">RDMA (RoCEv2 / IB)</bdi></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card tcp">
+            <h3><span class="dot tcp" aria-hidden="true"></span><span><bdi>TCP/IP</bdi> מסורתי</span></h3>
+            <div class="metric-line"><span>שכבות שמעובדות ב-<bdi>CPU</bdi></span> <b>שכבות <bdi dir="ltr">2–7</bdi> (<bdi>Kernel + User</bdi>)</b></div>
+            <div class="metric-line"><span>השהיה טיפוסית (<bdi dir="ltr">2 KB, 100GbE</bdi>)</span> <b><bdi dir="ltr">~20–30 µs</bdi></b></div>
+            <div class="metric-line"><span>עומס <bdi>CPU</bdi> בקצב גבוה</span> <b>גבוה (פסיקות והעתקות)</b></div>
+          </div>
+          <div class="metric-card dpdk">
+            <h3><span class="dot dpdk" aria-hidden="true"></span><span><bdi>DPDK</bdi></span></h3>
+            <div class="metric-line"><span>שכבות שמעובדות ב-<bdi>CPU</bdi></span> <b>שכבות <bdi dir="ltr">2–7</bdi> (<bdi>User Space</bdi> בלבד)</b></div>
+            <div class="metric-line"><span>השהיה טיפוסית (<bdi dir="ltr">2 KB, 100GbE</bdi>)</span> <b><bdi dir="ltr">~5–10 µs</bdi></b></div>
+            <div class="metric-line"><span>עומס <bdi>CPU</bdi> בקצב גבוה</span> <b><bdi dir="ltr">100%</bdi> מליבה ייעודית (<bdi>Polling</bdi>)</b></div>
+          </div>
+          <div class="metric-card rdma">
+            <h3><span class="dot rdma" aria-hidden="true"></span><span><bdi dir="ltr">RDMA (RoCEv2 / InfiniBand)</bdi></span></h3>
+            <div class="metric-line"><span>שכבות שמעובדות ב-<bdi>CPU</bdi></span> <b>שכבות <bdi dir="ltr">5–7</bdi> בלבד (<bdi dir="ltr">0</bdi> ב-<bdi>Kernel</bdi>)</b></div>
+            <div class="metric-line"><span>השהיה טיפוסית (<bdi dir="ltr">2 KB, 100GbE</bdi>)</span> <b><bdi dir="ltr">~1.5–2 µs</bdi></b></div>
+            <div class="metric-line"><span>עומס <bdi>CPU</bdi> בקצב גבוה</span> <b>כמעט <bdi dir="ltr">0%</bdi> (<bdi>Hardware Offload</bdi>)</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: TWO-SERVER U-PATH MEMORY VISUALIZER -->
+      <section id="panel-memory" class="panel" role="tabpanel" aria-labelledby="tab-memory" hidden>
+        <div class="panel-header">
+          <h2>מסלול הזיכרון בין שני שרתים: העתקת <bdi>CPU</bdi> מול <bdi>Zero-Copy</bdi></h2>
+          <div class="controls">
+            <button type="button" class="btn" id="upath-play-btn" aria-pressed="true"></button>
+            <button type="button" class="btn secondary" id="upath-step-btn">צעד הבא ◂</button>
+            <button type="button" class="btn secondary" id="upath-reset-btn">איפוס</button>
+          </div>
+        </div>
+
+        <div class="upath-arch-bar" role="group" aria-label="בחר ארכיטקטורת רשת להשוואה">
+          <button type="button" class="arch-btn tcp active" data-upath="tcp" aria-pressed="true"><span class="dot tcp" aria-hidden="true"></span><span><bdi>TCP/IP</bdi> מסורתי</span></button>
+          <button type="button" class="arch-btn dpdk" data-upath="dpdk" aria-pressed="false"><span class="dot dpdk" aria-hidden="true"></span><span><bdi>DPDK (PMD)</bdi></span></button>
+          <button type="button" class="arch-btn rdma" data-upath="rdma" aria-pressed="false"><span class="dot rdma" aria-hidden="true"></span><span><bdi dir="ltr">RDMA (RoCEv2 / IB)</bdi></span></button>
+        </div>
+
+        <div class="status-box" id="upath-status" aria-live="off">
+          ב-<bdi>TCP/IP</bdi> מסורתי הנתונים עוברים דרך חוצץ הליבה והמעבד גם בשרת השולח וגם בשרת המקבל. החלף ל-<bdi>DPDK</bdi> או <bdi>RDMA</bdi> כדי לראות כיצד המסלול עוקף את הליבה והמעבד.
+        </div>
+
+        <div class="upath-stage-card">
+          <div class="upath-canvas-wrap">
+            <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה בשני השרתים ←</div>
+            <div class="upath-scroll">
+              <svg class="upath-svg" viewBox="0 0 860 364" role="img" aria-labelledby="upath-svg-title" id="upath-svg" data-arch="tcp">
+                <title id="upath-svg-title">תרשים מסלול TCP/IP בין שרת שולח לשרת מקבל — שתי העתקות מעבד דרך חוצץ הליבה</title>
+                <defs>
+                  <marker id="upath-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-arrow-fill" />
+                  </marker>
+                </defs>
+
+                <!-- Server Frames (Receiver Left, Sender Right in RTL) -->
+                <rect x="16" y="14" width="380" height="334" rx="14" class="svg-server-frame" />
+                <text x="252" y="39" text-anchor="middle" direction="rtl" class="svg-server-title">שרת מקבל</text>
+
+                <rect x="464" y="14" width="380" height="334" rx="14" class="svg-server-frame" />
+                <text x="608" y="39" text-anchor="middle" direction="rtl" class="svg-server-title">שרת שולח</text>
+
+                <!-- Animated dashed U-path (placed BEFORE opaque layer boxes so it never slashes through text) -->
+                <path id="upath-line" class="svg-path-line tcp" d="M 608 122 L 608 334 L 252 334 L 252 122" marker-end="url(#upath-arrow)" />
+
+                <!-- Receiver Server Boxes (Left, x=128..376, center=252, outer gutter 16..128) -->
+                <rect x="128" y="54" width="248" height="68" rx="10" class="svg-box-app" />
+                <text x="252" y="84" text-anchor="middle" direction="rtl" class="svg-box-label">זיכרון יישום</text>
+                <text x="252" y="104" text-anchor="middle" direction="ltr" class="svg-box-sub" id="rx-app-sub">User Space Buffer</text>
+
+                <rect x="128" y="154" width="248" height="68" rx="10" class="svg-box-kernel" id="rx-kernel-box" />
+                <text x="252" y="184" text-anchor="middle" direction="rtl" class="svg-box-label" id="rx-kernel-lbl">חוצץ ליבה</text>
+                <text x="252" y="204" text-anchor="middle" direction="ltr" class="svg-box-sub" id="rx-kernel-sub">Kernel Socket Buffer (sk_buff)</text>
+
+                <rect x="128" y="254" width="248" height="68" rx="10" class="svg-box-nic" />
+                <text x="252" y="284" text-anchor="middle" direction="rtl" class="svg-box-label">כרטיס רשת</text>
+                <text x="252" y="304" text-anchor="middle" direction="ltr" class="svg-box-sub" id="rx-nic-sub">NIC RX Ring (DMA + IRQ)</text>
+
+                <!-- Sender Server Boxes (Right, x=484..732, center=608, outer gutter 732..844) -->
+                <rect x="484" y="54" width="248" height="68" rx="10" class="svg-box-app" />
+                <text x="608" y="84" text-anchor="middle" direction="rtl" class="svg-box-label">זיכרון יישום</text>
+                <text x="608" y="104" text-anchor="middle" direction="ltr" class="svg-box-sub" id="tx-app-sub">User Space Buffer</text>
+
+                <rect x="484" y="154" width="248" height="68" rx="10" class="svg-box-kernel" id="tx-kernel-box" />
+                <text x="608" y="184" text-anchor="middle" direction="rtl" class="svg-box-label" id="tx-kernel-lbl">חוצץ ליבה</text>
+                <text x="608" y="204" text-anchor="middle" direction="ltr" class="svg-box-sub" id="tx-kernel-sub">Kernel Socket Buffer (sk_buff)</text>
+
+                <rect x="484" y="254" width="248" height="68" rx="10" class="svg-box-nic" />
+                <text x="608" y="284" text-anchor="middle" direction="rtl" class="svg-box-label">כרטיס רשת</text>
+                <text x="608" y="304" text-anchor="middle" direction="ltr" class="svg-box-sub" id="tx-nic-sub">NIC TX Ring (DMA + IRQ)</text>
+
+                <!-- Network wire caption & directional chevron -->
+                <text x="430" y="320" text-anchor="middle" direction="rtl" class="svg-wire-label">← כבל רשת</text>
+                <polygon points="424,334 435,328 435,340" class="svg-arrow-fill" />
+
+                <!-- TCP badges: 2 CPU memory-copy stops (App↔Kernel) + 2 DMA transfers (Kernel↔NIC) -->
+                <g id="upath-nodes-tcp">
+                  <circle cx="608" cy="138" r="13" class="svg-cpu-circle" />
+                  <text x="608" y="142" text-anchor="middle" direction="ltr" class="svg-cpu-text">CPU</text>
+                  <circle cx="608" cy="238" r="13" class="svg-cpu-circle dma-badge" />
+                  <text x="608" y="242" text-anchor="middle" direction="ltr" class="svg-cpu-text dma-badge-text">DMA</text>
+                  <circle cx="252" cy="238" r="13" class="svg-cpu-circle dma-badge" />
+                  <text x="252" y="242" text-anchor="middle" direction="ltr" class="svg-cpu-text dma-badge-text">DMA</text>
+                  <circle cx="252" cy="138" r="13" class="svg-cpu-circle" />
+                  <text x="252" y="142" text-anchor="middle" direction="ltr" class="svg-cpu-text">CPU</text>
+                </g>
+
+                <!-- DPDK PMD CPU nodes (2 polling bypass stops in outer gutters) -->
+                <g id="upath-nodes-dpdk" style="display: none;">
+                  <circle cx="788" cy="211" r="17" class="svg-cpu-circle dpdk-cpu" />
+                  <text x="788" y="215" text-anchor="middle" direction="ltr" class="svg-cpu-text">CPU</text>
+                  <circle cx="72" cy="211" r="17" class="svg-cpu-circle dpdk-cpu" />
+                  <text x="72" y="215" text-anchor="middle" direction="ltr" class="svg-cpu-text">CPU</text>
+                </g>
+
+                <!-- RDMA direct DMA pills (no CPU data-path stops, in outer gutters) -->
+                <g id="upath-nodes-rdma" style="display: none;">
+                  <rect x="746" y="198" width="84" height="26" rx="13" class="svg-dma-pill-bg" />
+                  <text x="788" y="215" text-anchor="middle" direction="rtl" class="svg-dma-pill-text">DMA ישיר</text>
+                  <rect x="30" y="198" width="84" height="26" rx="13" class="svg-dma-pill-bg" />
+                  <text x="72" y="215" text-anchor="middle" direction="rtl" class="svg-dma-pill-text">DMA ישיר</text>
+                </g>
+
+                <!-- Moving packet dot -->
+                <circle id="upath-pkt-halo" cx="608" cy="122" r="12" class="svg-pkt-halo" />
+                <circle id="upath-pkt-core" cx="608" cy="122" r="6" class="svg-pkt-core" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="upath-metrics-bar">
+            <div class="upath-metric">
+              <span class="upath-metric-label">העתקות זיכרון (<bdi>CPU</bdi>)</span>
+              <span class="upath-metric-value" id="upath-m-copies" dir="ltr">0 / 2</span>
+              <span class="upath-metric-sub" id="upath-m-copies-sub">שולח + מקבל (בנוסף ל-<bdi>DMA</bdi>)</span>
+            </div>
+            <div class="upath-metric">
+              <span class="upath-metric-label">עומס מעבד</span>
+              <span class="upath-metric-value" id="upath-m-cpu" dir="ltr">~55%</span>
+              <span class="upath-metric-sub" id="upath-m-cpu-sub">פסיקות, <bdi>Syscalls</bdi> והעתקות</span>
+            </div>
+            <div class="upath-metric">
+              <span class="upath-metric-label">השהיה מקצה לקצה (<bdi dir="ltr">2 KB</bdi>)</span>
+              <span class="upath-metric-value" id="upath-m-lat"><bdi dir="ltr">0.0 µs</bdi></span>
+              <span class="upath-metric-sub" id="upath-m-lat-sub">יעד אופייני: <bdi dir="ltr">~25.4 µs</bdi></span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="ipc-note" aria-labelledby="ipc-note-title">
+          <h3 id="ipc-note-title">ומה לגבי תקשורת על אותו שרת <bdi dir="ltr">(Local IPC)</bdi>?</h3>
+          <ul>
+            <li><strong>זיכרון משותף (<bdi dir="ltr">shm_open</bdi>, <bdi dir="ltr">mmap</bdi>, <bdi dir="ltr">/dev/shm</bdi>):</strong> נשאר בשכבות <bdi dir="ltr">5–7</bdi> (<bdi dir="ltr">User Space</bdi>) ללא <bdi>NIC</bdi>, ללא כבל וללא העתקות <bdi>CPU</bdi> — שני תהליכים או <bdi>Pods</bdi> על אותו <bdi>Node</bdi> ניגשים ישירות לאותו <bdi>RAM</bdi>.</li>
+            <li><strong>סוקטים מקומיים (<bdi dir="ltr">Unix Domain Sockets</bdi>, <bdi dir="ltr">Pipes</bdi>):</strong> עוברים דרך ה-<bdi>Kernel</bdi> (העתקת זיכרון כמו ב-<bdi>TCP</bdi>), אך מדלגים על שכבות <bdi dir="ltr">1–4</bdi> — ללא כותרות <bdi dir="ltr">TCP/IP</bdi> וללא <bdi>NIC</bdi>.</li>
+            <li><strong>תעבורת חבילות מקומית (<bdi dir="ltr">DPDK memif</bdi>, <bdi dir="ltr">rte_ring</bdi>):</strong> העברת חבילות <bdi dir="ltr">Zero-Copy</bdi> בין <bdi>Pods</bdi> על אותו <bdi>Node</bdi> על גבי <bdi>Hugepages</bdi> משותפים, ללא כרטיס רשת פיזי.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- PANEL 4: PACKET LAYOUT -->
+      <section id="panel-packet" class="panel" role="tabpanel" aria-labelledby="tab-packet" hidden>
+        <div class="panel-header">
+          <h2>השוואת מבנה החבילה על הכבל (<bdi>Packet Layout</bdi>)</h2>
+          <div class="controls">
+            <span style="color: var(--muted); font-size: 0.9rem;">לחץ על כל שדה בחבילה כדי לבדוק מי יצר אותו ומה תפקידו</span>
+          </div>
+        </div>
+
+        <!-- TCP Packet -->
+        <div class="pkt-section tcp">
+          <h3><span class="dot tcp" aria-hidden="true"></span><span>1.&rlm; חבילת <bdi>TCP/IP</bdi> מסורתית</span></h3>
+          <p class="pkt-desc">נבנית שלב-אחר-שלב על ידי המעבד הראשי בתוך ליבת מערכת ההפעלה (<bdi>Kernel</bdi>).</p>
+          <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה בחבילה המלאה ←</div>
+          <div class="wire-scroll">
+            <div class="wire-bar">
+              <button type="button" class="hdr-block c-eth" data-hdr="eth_tcp" aria-pressed="false">
+                <span class="hdr-name">Ethernet</span>
+                <span class="hdr-bytes">14 B</span>
+              </button>
+              <button type="button" class="hdr-block c-ip" data-hdr="ip_tcp" aria-pressed="false">
+                <span class="hdr-name">IPv4 / IPv6</span>
+                <span class="hdr-bytes">20 / 40 B</span>
+              </button>
+              <button type="button" class="hdr-block c-tcp" data-hdr="tcp_hdr" aria-pressed="false">
+                <span class="hdr-name">TCP Header</span>
+                <span class="hdr-bytes">20 B</span>
+              </button>
+              <button type="button" class="hdr-block c-pay" data-hdr="payload" aria-pressed="false">
+                <span class="hdr-name">Application Payload</span>
+                <span class="hdr-bytes">Data</span>
+              </button>
+              <button type="button" class="hdr-block c-crc" data-hdr="fcs" aria-pressed="false">
+                <span class="hdr-name">FCS</span>
+                <span class="hdr-bytes">4 B</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DPDK Packet -->
+        <div class="pkt-section dpdk">
+          <h3><span class="dot dpdk" aria-hidden="true"></span><span>2.&rlm; חבילת <bdi>DPDK</bdi> (גמישות מלאה במרחב המשתמש)</span></h3>
+          <p class="pkt-desc">האפליקציה ב-<bdi>User Space</bdi> מחזיקה שליטה מוחלטת ויכולה לבנות חבילת <bdi>IP/UDP/TCP</bdi> סטנדרטית או פרוטוקול מותאם אישית.</p>
+          <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה בחבילה המלאה ←</div>
+          <div class="wire-scroll">
+            <div class="wire-bar">
+              <button type="button" class="hdr-block c-eth" data-hdr="eth_dpdk" aria-pressed="false">
+                <span class="hdr-name">Ethernet</span>
+                <span class="hdr-bytes">14 B</span>
+              </button>
+              <button type="button" class="hdr-block c-ip" data-hdr="ip_dpdk" aria-pressed="false">
+                <span class="hdr-name">IP / VLAN / MPLS</span>
+                <span class="hdr-bytes">20+ B</span>
+              </button>
+              <button type="button" class="hdr-block c-custom" data-hdr="dpdk_l4" aria-pressed="false">
+                <span class="hdr-name">User-Space TCP / UDP / Custom</span>
+                <span class="hdr-bytes">8–20 B</span>
+              </button>
+              <button type="button" class="hdr-block c-pay" data-hdr="payload_dpdk" aria-pressed="false">
+                <span class="hdr-name">mbuf Payload</span>
+                <span class="hdr-bytes">Data</span>
+              </button>
+              <button type="button" class="hdr-block c-crc" data-hdr="fcs" aria-pressed="false">
+                <span class="hdr-name">FCS</span>
+                <span class="hdr-bytes">4 B</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RoCEv2 Packet -->
+        <div class="pkt-section rdma">
+          <h3><span class="dot rdma" aria-hidden="true"></span><span>3.&rlm; חבילת <bdi>RDMA</bdi> מסוג <bdi>RoCEv2</bdi> (נבנית במלואה בחומרת כרטיס הרשת)</span></h3>
+          <p class="pkt-desc">מעטפת <bdi>IP</bdi> ו-<bdi>UDP</bdi> (פורט <bdi dir="ltr">4791</bdi>) מאפשרת ניתוב וחלוקת עומסים במתגי <bdi>Ethernet</bdi>, בעוד שכותרת <bdi>InfiniBand</bdi> מנהלת את האמינות והזיכרון.</p>
+          <div class="scroll-hint" aria-hidden="true">גלול אופקית לצפייה בחבילה המלאה ←</div>
+          <div class="wire-scroll">
+            <div class="wire-bar">
+              <button type="button" class="hdr-block c-eth" data-hdr="eth_roce" aria-pressed="false">
+                <span class="hdr-name">Ethernet (+ 802.1Q)</span>
+                <span class="hdr-bytes">14 / 18 B</span>
+              </button>
+              <button type="button" class="hdr-block c-ip" data-hdr="ip_roce" aria-pressed="false">
+                <span class="hdr-name">IP (+ ECN / DSCP)</span>
+                <span class="hdr-bytes">20 / 40 B</span>
+              </button>
+              <button type="button" class="hdr-block c-udp" data-hdr="udp_roce" aria-pressed="false">
+                <span class="hdr-name">UDP (Port 4791)</span>
+                <span class="hdr-bytes">8 B</span>
+              </button>
+              <button type="button" class="hdr-block c-ib" data-hdr="ib_bth" aria-pressed="false">
+                <span class="hdr-name">IB BTH (+ RETH)</span>
+                <span class="hdr-bytes">12–28 B</span>
+              </button>
+              <button type="button" class="hdr-block c-pay" data-hdr="rdma_pay" aria-pressed="false">
+                <span class="hdr-name">Direct Memory Payload</span>
+                <span class="hdr-bytes">Data</span>
+              </button>
+              <button type="button" class="hdr-block c-crc" data-hdr="icrc" aria-pressed="false">
+                <span class="hdr-name">ICRC + FCS</span>
+                <span class="hdr-bytes">8 B</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-box" id="hdr-inspector" aria-live="polite">
+          <div class="inspector-header">
+            <h4 id="hdr-title">בדיקת שדה בחבילה</h4>
+            <span class="inspector-meta" id="hdr-meta">מפקח חבילות</span>
+          </div>
+          <p id="hdr-text">לחץ על כל אחד מהמלבנים הצבעוניים למעלה כדי לראות הסבר הנדסי על תפקיד הכותרת ואיזה רכיב במערכת מעבד אותה.</p>
+        </div>
+      </section>
+
+      <!-- PANEL 5: LOSSY VS LOSSLESS (PFC) -->
+      <section id="panel-pfc" class="panel" role="tabpanel" aria-labelledby="tab-pfc" hidden>
+        <div class="panel-header">
+          <h2>השוואת בקרת עומס במתגים: <bdi>Lossy</bdi> מול <bdi dir="ltr">Lossless (PFC)</bdi></h2>
+          <div class="controls">
+            <button type="button" class="btn" id="pfc-play-btn" aria-pressed="true"></button>
+            <button type="button" class="btn secondary" id="pfc-step-btn">צעד הבא ◂</button>
+            <button type="button" class="btn secondary" id="pfc-reset-btn">איפוס</button>
+          </div>
+        </div>
+
+        <div class="status-box">
+          הקישור האחרון (<bdi dir="ltr">Switch 2 → Receiver</bdi>) איטי יותר מהקישורים שלפניו. ראה כיצד ברשת <bdi>Lossy</bdi> החוצץ מתמלא וחבילות נופלות, בעוד שב-<bdi>RDMA</bdi> עם <bdi>PFC</bdi> (<bdi dir="ltr">IEEE 802.1Qbb</bdi>) המתג שולח מסגרות <bdi>PAUSE</bdi> אחורה ומונע איבודים. בפרודקשן <bdi>RoCEv2</bdi> משלבים <bdi>PFC</bdi> עם <bdi dir="ltr">ECN / DCQCN</bdi> כדי להאט את השולחים עוד לפני ש-<bdi>PAUSE</bdi> מפיץ עומס אחורה (<bdi>Head-of-Line Blocking</bdi>).
+        </div>
+
+        <div class="pfc-stack">
+          <!-- CARD 1: LOSSY NETWORK -->
+          <article class="pfc-card lossy">
+            <div class="pfc-card-head">
+              <h3 class="pfc-card-title lossy"><span class="dot tcp" aria-hidden="true"></span><span>רשת <bdi>Lossy</bdi> (חבילות עלולות ליפול בעומס)</span></h3>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">גלול ימינה לצפייה בכל המתגים <bdi dir="ltr">→</bdi></div>
+            <div class="pfc-scroll" tabindex="0" role="region" aria-label="תרשים רשת Lossy עם שני מתגים וחוצצי קליטה">
+              <svg class="pfc-svg" viewBox="0 0 820 176" role="img" aria-labelledby="pfc-lossy-svg-title">
+                <title id="pfc-lossy-svg-title">תרשים רשת Lossy עם שני מתגים וחוצצי קליטה</title>
+                <defs>
+                  <marker id="pfc-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--pfc-stroke)" />
+                  </marker>
+                </defs>
+
+                <!-- Links -->
+                <line x1="146" y1="68" x2="220" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted)" />
+                <line x1="364" y1="68" x2="438" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted)" />
+                <line x1="582" y1="68" x2="666" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted)" />
+                <text x="624" y="88" text-anchor="middle" class="pfc-link-sub">slower link</text>
+
+                <!-- Nodes -->
+                <rect x="18" y="42" width="128" height="52" rx="12" class="pfc-node-box" id="lossy-sender-box" />
+                <text x="82" y="73" text-anchor="middle" class="pfc-node-lbl">Sender</text>
+
+                <rect x="226" y="42" width="138" height="52" rx="12" class="pfc-node-box" id="lossy-sw1-box" />
+                <text x="295" y="73" text-anchor="middle" class="pfc-node-lbl">Switch 1</text>
+
+                <rect x="444" y="42" width="138" height="52" rx="12" class="pfc-node-box" id="lossy-sw2-box" />
+                <text x="513" y="73" text-anchor="middle" class="pfc-node-lbl">Switch 2</text>
+
+                <rect x="672" y="42" width="130" height="52" rx="12" class="pfc-node-box" />
+                <text x="737" y="73" text-anchor="middle" class="pfc-node-lbl">Receiver</text>
+
+                <!-- Switch 1 Buffer (6 slots) -->
+                <g id="lossy-sw1-slots" transform="translate(245.5, 110)"></g>
+                <text x="295" y="156" text-anchor="middle" class="pfc-buf-lbl" id="lossy-sw1-lbl">input buffer 0/6</text>
+
+                <!-- Switch 2 Buffer (6 slots) -->
+                <g id="lossy-sw2-slots" transform="translate(463.5, 110)"></g>
+                <text x="513" y="156" text-anchor="middle" class="pfc-buf-lbl" id="lossy-sw2-lbl">input buffer 0/6</text>
+
+                <!-- Drop indicator -->
+                <g id="lossy-drop-badge" class="pfc-drop-badge">
+                  <text x="513" y="28" text-anchor="middle" direction="rtl" class="pfc-drop-txt">✕ חבילה אבדה (חוצץ מלא)</text>
+                </g>
+
+                <!-- Active packet dots -->
+                <circle id="lossy-dot-1" cx="183" cy="68" r="6" fill="var(--accent)" opacity="0" />
+                <circle id="lossy-dot-2" cx="401" cy="68" r="6" fill="var(--accent)" opacity="0" />
+                <circle id="lossy-dot-3" cx="624" cy="68" r="6" fill="var(--accent)" opacity="0" />
+              </svg>
+            </div>
+            <div class="pfc-stats-row">
+              <span class="pfc-stat-item">נשלחו: <b id="lossy-sent" dir="ltr">0</b></span>
+              <span class="pfc-stat-item good">נמסרו: <b id="lossy-deliv" dir="ltr">0</b></span>
+              <span class="pfc-stat-item danger">אבדו: <b id="lossy-drop" dir="ltr">0</b></span>
+              <span class="pfc-stat-item warn">נשלחו מחדש: <b id="lossy-resent" dir="ltr">0</b></span>
+            </div>
+            <div class="pfc-narration" id="lossy-narr-wrap" aria-live="off">
+              <div class="pfc-narration-sub" id="lossy-sub">המקבל ממתין לחבילה <bdi dir="ltr">1</bdi> · השולח מוכן לשידור</div>
+              <div class="pfc-narration-main" id="lossy-main">השידור מתחיל בקצב קבוע לעבר הקישור האיטי.</div>
+            </div>
+          </article>
+
+          <!-- CARD 2: LOSSLESS NETWORK (RDMA WITH PFC) -->
+          <article class="pfc-card lossless">
+            <div class="pfc-card-head">
+              <h3 class="pfc-card-title lossless"><span class="dot rdma" aria-hidden="true"></span><span>רשת <bdi>Lossless</bdi> (<bdi>RDMA</bdi> עם <bdi>PFC</bdi>)</span></h3>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">גלול ימינה לצפייה בכל המתגים <bdi dir="ltr">→</bdi></div>
+            <div class="pfc-scroll" tabindex="0" role="region" aria-label="תרשים רשת Lossless עם בקרת זרימה PFC והודעות PAUSE">
+              <svg class="pfc-svg" viewBox="0 0 820 176" role="img" aria-labelledby="pfc-lossless-svg-title">
+                <title id="pfc-lossless-svg-title">תרשים רשת Lossless עם בקרת זרימה PFC והודעות PAUSE</title>
+                <defs>
+                  <marker id="pfc-arrow-muted-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--pfc-stroke)" />
+                  </marker>
+                  <marker id="pfc-arrow-pause" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--pfc-warn)" />
+                  </marker>
+                </defs>
+
+                <!-- Links -->
+                <line x1="146" y1="68" x2="220" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted-2)" />
+                <line x1="364" y1="68" x2="438" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted-2)" />
+                <line x1="582" y1="68" x2="666" y2="68" class="pfc-link" marker-end="url(#pfc-arrow-muted-2)" />
+                <text x="624" y="88" text-anchor="middle" class="pfc-link-sub">slower link</text>
+
+                <!-- PAUSE backpressure arrows -->
+                <g id="pfc-pause-1" class="pfc-pause-grp">
+                  <text x="183" y="18" text-anchor="middle" class="pfc-pause-txt">PAUSE</text>
+                  <line x1="216" y1="26" x2="154" y2="26" class="pfc-pause-arrow" marker-end="url(#pfc-arrow-pause)" />
+                  <text x="183" y="40" text-anchor="middle" direction="rtl" class="pfc-pause-sub">עצור שידור</text>
+                </g>
+                <g id="pfc-pause-2" class="pfc-pause-grp">
+                  <text x="401" y="18" text-anchor="middle" class="pfc-pause-txt">PAUSE</text>
+                  <line x1="434" y1="26" x2="372" y2="26" class="pfc-pause-arrow" marker-end="url(#pfc-arrow-pause)" />
+                  <text x="401" y="40" text-anchor="middle" direction="rtl" class="pfc-pause-sub">עצור שידור</text>
+                </g>
+
+                <!-- Nodes -->
+                <rect x="18" y="42" width="128" height="52" rx="12" class="pfc-node-box" id="pfc-sender-box" />
+                <text x="82" y="73" text-anchor="middle" class="pfc-node-lbl">Sender</text>
+
+                <rect x="226" y="42" width="138" height="52" rx="12" class="pfc-node-box" id="pfc-sw1-box" />
+                <text x="295" y="73" text-anchor="middle" class="pfc-node-lbl">Switch 1</text>
+
+                <rect x="444" y="42" width="138" height="52" rx="12" class="pfc-node-box" id="pfc-sw2-box" />
+                <text x="513" y="73" text-anchor="middle" class="pfc-node-lbl">Switch 2</text>
+
+                <rect x="672" y="42" width="130" height="52" rx="12" class="pfc-node-box" />
+                <text x="737" y="73" text-anchor="middle" class="pfc-node-lbl">Receiver</text>
+
+                <!-- Switch 1 Buffer (6 slots) -->
+                <g id="pfc-sw1-slots" transform="translate(245.5, 110)"></g>
+                <text x="295" y="156" text-anchor="middle" class="pfc-buf-lbl" id="pfc-sw1-lbl">input buffer 0/6</text>
+
+                <!-- Switch 2 Buffer (6 slots) -->
+                <g id="pfc-sw2-slots" transform="translate(463.5, 110)"></g>
+                <text x="513" y="156" text-anchor="middle" class="pfc-buf-lbl" id="pfc-sw2-lbl">input buffer 0/6</text>
+
+                <!-- Active packet dots -->
+                <circle id="pfc-dot-1" cx="183" cy="68" r="6" fill="var(--rdma)" opacity="0" />
+                <circle id="pfc-dot-2" cx="401" cy="68" r="6" fill="var(--rdma)" opacity="0" />
+                <circle id="pfc-dot-3" cx="624" cy="68" r="6" fill="var(--rdma)" opacity="0" />
+              </svg>
+            </div>
+            <div class="pfc-stats-row">
+              <span class="pfc-stat-item">נשלחו: <b id="pfc-sent" dir="ltr">0</b></span>
+              <span class="pfc-stat-item good">נמסרו: <b id="pfc-deliv" dir="ltr">0</b></span>
+              <span class="pfc-stat-item good">אבדו: <b dir="ltr">0</b></span>
+              <span class="pfc-stat-item warn">הודעות <bdi>PAUSE</bdi>: <b id="pfc-pauses" dir="ltr">0</b></span>
+            </div>
+            <div class="pfc-narration" id="pfc-narr-wrap" aria-live="off">
+              <div class="pfc-narration-sub" id="pfc-sub">סף <bdi>PFC</bdi>: עצירה ב-<bdi dir="ltr">4/6</bdi>, המשך ב-<bdi dir="ltr">2/6</bdi></div>
+              <div class="pfc-narration-main" id="pfc-main">המתגים עוקבים אחרי החוצצים ומונעים גלישה עוד לפני נפילת חבילה.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ================= THEME TOGGLE ================= */
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    function syncThemeButton() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeToggleBtn.setAttribute('aria-label', isDark ? 'עבור למצב בהיר' : 'עבור למצב כהה');
+      themeToggleBtn.setAttribute('title', isDark ? 'עבור למצב בהיר' : 'עבור למצב כהה');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('rdma-guide-theme', next); } catch (e) {}
+      syncThemeButton();
+    });
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem('rdma-guide-theme'); } catch (err) {}
+        if (!saved) {
+          document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+          syncThemeButton();
+        }
+      });
+    }
+    syncThemeButton();
+
+    /* ================= TAB SWITCHING (ARIA + KEYBOARD) ================= */
+    const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+    const panels = Array.from(document.querySelectorAll('.panel'));
+    let activeTabId = 'traffic';
+
+    function switchTab(id, focusTab = false) {
+      activeTabId = id;
+      if (id !== 'osi' && osiTimer) {
+        stopOsiAuto();
+      }
+      if (id !== 'traffic') {
+        clearBurstTimers();
+        stopSimLoop();
+      }
+      if (id !== 'memory') {
+        stopUpathLoop();
+      }
+      if (id !== 'pfc') {
+        stopPfcTimer();
+      }
+      tabButtons.forEach((btn) => {
+        const isActive = btn.dataset.tab === id;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.tabIndex = isActive ? 0 : -1;
+        if (isActive && focusTab) btn.focus();
+      });
+      panels.forEach((panel) => {
+        const isActive = panel.id === 'panel-' + id;
+        panel.classList.toggle('active', isActive);
+        panel.hidden = !isActive;
+      });
+      if (id === 'traffic') {
+        startSimLoop();
+      }
+      if (id === 'memory') {
+        renderUpathFrame();
+        startUpathLoop();
+      }
+      if (id === 'pfc') {
+        renderPfcView();
+        startPfcTimer();
+      }
+    }
+
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowLeft') nextIdx = (idx + 1) % tabButtons.length;
+        else if (e.key === 'ArrowRight') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          switchTab(tabButtons[nextIdx].dataset.tab, true);
+        }
+      });
+    });
+
+    /* ================= TAB 1: LIVE TRAFFIC SIMULATION ================= */
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let simRunning = !prefersReducedMotion;
+    let simRafId = null;
+    let burstTimers = [];
+    let packets = [];
+    let spawnAcc = 0;
+    let stats = {
+      tcp: { deliv: 0, drop: 0 },
+      dpdk: { deliv: 0 },
+      rdma: { deliv: 0 }
+    };
+
+    const simPlayBtn = document.getElementById('sim-play-btn');
+    const rateSlider = document.getElementById('rate-slider');
+    const sizeSlider = document.getElementById('size-slider');
+
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
+    const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"></polygon></svg>';
+
+    function syncSimPlayBtn() {
+      simPlayBtn.innerHTML = simRunning
+        ? ICON_PAUSE + '<span>השהה סימולציה</span>'
+        : ICON_PLAY + '<span>המשך סימולציה</span>';
+      simPlayBtn.setAttribute('aria-pressed', String(simRunning));
+    }
+
+    function clearBurstTimers() {
+      burstTimers.forEach((id) => clearTimeout(id));
+      burstTimers = [];
+    }
+
+    function updateSimParams() {
+      const rate = Number(rateSlider.value);
+      const size = Number(sizeSlider.value);
+      const rateNames = {
+        1: 'נמוך', 2: 'נמוך', 3: 'נמוך-בינוני', 4: 'בינוני', 5: 'בינוני',
+        6: 'גבוה', 7: 'גבוה', 8: 'עומס כבד', 9: 'קיצוני', 10: 'מקסימלי'
+      };
+      const sizeEntries = {
+        1: { name: 'קטן', unit: '2 KB' },
+        2: { name: 'בינוני', unit: '64 KB' },
+        3: { name: 'גדול', unit: '4 MB' }
+      };
+      const rateText = `${rateNames[rate]} (${rate}/10)`;
+      const sizeText = `${sizeEntries[size].name} (${sizeEntries[size].unit})`;
+      document.getElementById('rate-val').innerHTML = `${rateNames[rate]} (<bdi dir="ltr">${rate}/10</bdi>)`;
+      document.getElementById('size-val').innerHTML = `${sizeEntries[size].name} (<bdi dir="ltr">${sizeEntries[size].unit}</bdi>)`;
+      rateSlider.setAttribute('aria-valuetext', rateText);
+      sizeSlider.setAttribute('aria-valuetext', sizeText);
+
+      // Realistic 100GbE latency model (~0.082 us/KB serialization + stack overhead)
+      let tcpLat, dpdkLat, rdmaLat;
+      if (size === 1) {
+        rdmaLat = 1.8;
+        dpdkLat = 7.5;
+        tcpLat = 22 + rate * 3.2;
+      } else if (size === 2) {
+        rdmaLat = 7.0;
+        dpdkLat = 14.0;
+        tcpLat = 48 + rate * 3.8;
+      } else {
+        rdmaLat = 342.0;
+        dpdkLat = 360.0;
+        tcpLat = 460 + rate * 12.0;
+      }
+      document.getElementById('tcp-lat').textContent = tcpLat.toFixed(1) + ' µs';
+      document.getElementById('dpdk-lat').textContent = dpdkLat.toFixed(1) + ' µs';
+      document.getElementById('rdma-lat').textContent = rdmaLat.toFixed(1) + ' µs';
+
+      const tcpCpu = Math.min(100, Math.round(18 + rate * 7.5 + size * 4));
+      document.getElementById('tcp-cpu-txt').textContent = tcpCpu + '%';
+      document.getElementById('tcp-cpu-bar').style.width = tcpCpu + '%';
+      document.getElementById('tcp-cpu-prog').setAttribute('aria-valuenow', String(tcpCpu));
+    }
+
+    function spawnPacket(lane) {
+      const track = document.getElementById('track-' + lane);
+      if (!track) return;
+      const dot = document.createElement('div');
+      dot.className = 'pkt-dot';
+      const colors = { tcp: 'var(--tcp)', dpdk: 'var(--dpdk)', rdma: 'var(--rdma)' };
+      dot.style.backgroundColor = colors[lane];
+      dot.style.color = colors[lane];
+      dot.style.left = '8%';
+      track.appendChild(dot);
+
+      const rate = Number(rateSlider.value);
+      const speeds = {
+        tcp: Math.max(14, 34 - rate * 1.6),
+        dpdk: 58,
+        rdma: 92
+      };
+
+      packets.push({
+        lane: lane,
+        x: 8,
+        speed: speeds[lane],
+        el: dot,
+        checkedKernel: false
+      });
+    }
+
+    function sendBurst() {
+      if (!simRunning) {
+        simRunning = true;
+        syncSimPlayBtn();
+        startSimLoop();
+      }
+      for (let i = 0; i < 6; i++) {
+        const timerId = setTimeout(() => {
+          burstTimers = burstTimers.filter((id) => id !== timerId);
+          if (simRunning && activeTabId === 'traffic') {
+            ['tcp', 'dpdk', 'rdma'].forEach((l) => spawnPacket(l));
+          }
+        }, i * 110);
+        burstTimers.push(timerId);
+      }
+    }
+
+    function toggleTrafficSim() {
+      simRunning = !simRunning;
+      syncSimPlayBtn();
+      if (simRunning) {
+        startSimLoop();
+      } else {
+        clearBurstTimers();
+        stopSimLoop();
+      }
+    }
+
+    function resetTrafficSim() {
+      clearBurstTimers();
+      packets.forEach((p) => { if (p.el.parentNode) p.el.parentNode.removeChild(p.el); });
+      packets = [];
+      spawnAcc = 0;
+      stats = { tcp: { deliv: 0, drop: 0 }, dpdk: { deliv: 0 }, rdma: { deliv: 0 } };
+      document.getElementById('tcp-deliv').textContent = '0';
+      document.getElementById('tcp-drop').textContent = '0';
+      document.getElementById('dpdk-deliv').textContent = '0';
+      document.getElementById('rdma-deliv').textContent = '0';
+    }
+
+    simPlayBtn.addEventListener('click', toggleTrafficSim);
+    document.getElementById('sim-burst-btn').addEventListener('click', sendBurst);
+    document.getElementById('sim-reset-btn').addEventListener('click', resetTrafficSim);
+    rateSlider.addEventListener('input', updateSimParams);
+    sizeSlider.addEventListener('input', updateSimParams);
+
+    let lastTime = performance.now();
+    function simLoop(now) {
+      simRafId = null;
+      if (!simRunning || activeTabId !== 'traffic' || document.hidden) return;
+
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const rate = Number(rateSlider.value);
+      spawnAcc += dt * (rate * 0.55);
+      if (spawnAcc >= 1) {
+        spawnAcc -= 1;
+        ['tcp', 'dpdk', 'rdma'].forEach((l) => spawnPacket(l));
+      }
+
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        if (p.lane === 'tcp' && !p.checkedKernel && p.x >= 28 && p.x <= 32) {
+          p.checkedKernel = true;
+          if (rate >= 8 && Math.random() < 0.25) {
+            if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+            packets.splice(i, 1);
+            stats.tcp.drop++;
+            document.getElementById('tcp-drop').textContent = stats.tcp.drop;
+            continue;
+          }
+        }
+
+        p.x += p.speed * dt;
+        p.el.style.left = p.x + '%';
+
+        if (p.x >= 92) {
+          if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+          packets.splice(i, 1);
+          stats[p.lane].deliv++;
+          document.getElementById(p.lane + '-deliv').textContent = stats[p.lane].deliv;
+        }
+      }
+
+      simRafId = requestAnimationFrame(simLoop);
+    }
+
+    function startSimLoop() {
+      if (simRafId !== null) return;
+      if (!simRunning || activeTabId !== 'traffic' || document.hidden) return;
+      lastTime = performance.now();
+      simRafId = requestAnimationFrame(simLoop);
+    }
+
+    function stopSimLoop() {
+      if (simRafId !== null) {
+        cancelAnimationFrame(simRafId);
+        simRafId = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopSimLoop();
+        stopUpathLoop();
+        stopPfcTimer();
+      } else {
+        startSimLoop();
+        startUpathLoop();
+        startPfcTimer();
+      }
+    });
+
+    /* ================= TAB 2: OSI STACK ================= */
+    const ARCH_LABELS = {
+      tcp: 'TCP/IP מסורתי',
+      dpdk: 'DPDK',
+      rdma: 'RDMA (RoCEv2 / IB)'
+    };
+
+    const OSI_DATA = [
+      {
+        layer: '7. אפליקציה (Application)',
+        sub: 'תוכנת הקצה',
+        tcp: { title: 'HTTP / SQL / גישה לקבצים', sub: 'רץ ב-User Space', cls: 'app-space' },
+        dpdk: { title: 'נתב וירטואלי / שרת מהיר / 5G', sub: 'רץ ב-User Space', cls: 'app-space' },
+        rdma: { title: 'אימון AI (PyTorch) / אחסון NVMe-oF', sub: 'רץ ב-User Space', cls: 'app-space' },
+        desc: 'שכבה 7 (אפליקציה): בכל שלוש השיטות האפליקציה רצה במרחב המשתמש ויוזמת בקשה לשליחת נתונים.'
+      },
+      {
+        layer: '6. הצגה (Presentation)',
+        sub: 'פורמט והצפנה',
+        tcp: { title: 'TLS / SSL / סריאליזציה', sub: 'עיבוד ב-CPU', cls: 'app-space' },
+        dpdk: { title: 'קידוד והצפנה (Cryptodev)', sub: 'CPU / האצת חומרה', cls: 'cpu-user' },
+        rdma: { title: 'מבנה טנסורים / בלוקי זיכרון', sub: 'ישירות מתוך ה-RAM', cls: 'app-space' },
+        desc: 'שכבה 6 (הצגה): הכנת מבנה הנתונים. ב-RDMA הנתונים יושבים בזיכרון רשום מראש ללא צורך באריזה מחדש.'
+      },
+      {
+        layer: '5. שיחה (Session)',
+        sub: 'ממשק התקשורת (API)',
+        tcp: { title: 'Sockets API (System Call)', sub: 'מעבר ל-Kernel + העתקת זיכרון', cls: 'cpu-kernel' },
+        dpdk: { title: 'DPDK Ring / API במרחב המשתמש', sub: 'עקיפת Kernel (User Space)', cls: 'cpu-user' },
+        rdma: { title: 'Verbs API / NCCL / MPI', sub: 'כתיבת פקודה לתור (Doorbell) ב-User Space', cls: 'app-space' },
+        desc: 'שכבה 5 (שיחה): כאן מתרחש הפיצול הגדול! TCP מבצע System Call יקר לתוך ליבת מערכת ההפעלה, בעוד ש-DPDK ו-RDMA פונים ישירות ממרחב המשתמש ועוקפים את ה-Kernel.'
+      },
+      {
+        layer: '4. תעבורה (Transport)',
+        sub: 'אמינות ובקרת קצב',
+        tcp: { title: 'TCP / UDP (בתוך ה-Kernel)', sub: 'המעבד הראשי מנהל חלונות ו-ACKs', cls: 'cpu-kernel' },
+        dpdk: { title: 'User-Space TCP (F-Stack) / UDP', sub: 'ליבת CPU ייעודית מריצה קוד רשת', cls: 'cpu-user' },
+        rdma: { title: 'מנוע InfiniBand Transport (BTH)', sub: 'חומרת כרטיס הרשת מנהלת ACKs ואמינות', cls: 'hw-nic' },
+        desc: 'שכבה 4 (תעבורה): ב-TCP ליבת מערכת ההפעלה מעבדת את הפרוטוקול; ב-DPDK המעבד מריץ אותו בתוכנת User Space; ב-RDMA חומרת כרטיס הרשת מבצעת זאת לבד.'
+      },
+      {
+        layer: '3. רשת (Network)',
+        sub: 'כתובות וניתוב',
+        tcp: { title: 'IPv4 / IPv6 (בתוך ה-Kernel)', sub: 'טבלאות ניתוב ב-CPU', cls: 'cpu-kernel' },
+        dpdk: { title: 'IPv4 / IPv6 / ניתוב מותאם', sub: 'עיבוד מהיר בליבת DPDK', cls: 'cpu-user' },
+        rdma: { title: 'IPv4/IPv6 + UDP (RoCEv2) או IB L3', sub: 'נבנה בחומרה (כולל תמיכה ב-ECMP)', cls: 'hw-nic' },
+        desc: 'שכבה 3 (רשת): ב-RoCEv2 כרטיס הרשת עוטף את החבילה ב-IP ו-UDP (פורט 4791) בחומרה כדי לאפשר ניתוב ופיזור עומסים במתגים.'
+      },
+      {
+        layer: '2. קו (Data Link)',
+        sub: 'מסגרות ובקרת זרימה',
+        tcp: { title: 'דרייבר Ethernet ותורים ב-Kernel', sub: 'מסגור בחומרת ה-NIC, ניהול תורים ב-Kernel (Lossy)', cls: 'cpu-kernel' },
+        dpdk: { title: 'Poll Mode Driver (PMD)', sub: 'ליבת CPU דוגמת את הכרטיס ברציפות', cls: 'cpu-user' },
+        rdma: { title: 'Ethernet + PFC או IB Link Credits', sub: 'רשת ללא איבודים (Lossless) בחומרה', cls: 'hw-nic' },
+        desc: 'שכבה 2 (קו): ב-TCP ה-Kernel מנהל את תורי הדרייבר (וה-NIC ממסגר); DPDK משתמש בדרייבר PMD שדוגם ללא פסיקות; RDMA מסתמך על בקרת זרימה בחומרה למניעת איבוד חבילות.'
+      },
+      {
+        layer: '1. פיזית (Physical)',
+        sub: 'אותות על הכבל',
+        tcp: { title: 'כבלי נחושת / סיבים אופטיים', sub: 'Ethernet PHY', cls: 'hw-nic' },
+        dpdk: { title: 'כבלי נחושת / סיבים אופטיים', sub: 'Ethernet PHY', cls: 'hw-nic' },
+        rdma: { title: 'סיבים אופטיים / כבלי DAC מהירים', sub: '100G / 400G / 800G', cls: 'hw-nic' },
+        desc: 'שכבה 1 (פיזית): האותות החשמליים או האופטיים יוצאים לדרך על גבי התשתית הפיזית של מרכז הנתונים.'
+      }
+    ];
+
+    let osiStep = -1;
+    let osiTimer = null;
+
+    function renderOsiGrid() {
+      const grid = document.getElementById('osi-grid');
+      OSI_DATA.forEach((row, idx) => {
+        const lbl = document.createElement('button');
+        lbl.type = 'button';
+        lbl.className = 'osi-layer-label';
+        lbl.id = `osi-layer-${idx}`;
+        lbl.setAttribute('aria-pressed', 'false');
+        lbl.innerHTML = `${row.layer}<span>${row.sub}</span>`;
+        lbl.addEventListener('click', () => selectOsiLayer(idx));
+        grid.appendChild(lbl);
+
+        ['tcp', 'dpdk', 'rdma'].forEach((arch) => {
+          const item = row[arch];
+          const cell = document.createElement('div');
+          cell.className = `osi-cell ${item.cls}`;
+          cell.id = `osi-cell-${idx}-${arch}`;
+          cell.dataset.arch = ARCH_LABELS[arch];
+          cell.innerHTML = `<div class="cell-title">${item.title}</div><div class="cell-sub">${item.sub}</div>`;
+          cell.addEventListener('click', () => selectOsiLayer(idx));
+          grid.appendChild(cell);
+        });
+      });
+    }
+
+    function selectOsiLayer(idx) {
+      if (osiTimer) stopOsiAuto();
+      osiStep = idx;
+      updateOsiHighlight();
+    }
+
+    function updateOsiHighlight() {
+      document.querySelectorAll('.osi-cell').forEach((c) => c.classList.remove('active-step'));
+      document.querySelectorAll('.osi-layer-label').forEach((l) => {
+        l.classList.remove('active-layer');
+        l.setAttribute('aria-pressed', 'false');
+      });
+      const status = document.getElementById('osi-status');
+      if (osiStep < 0) {
+        status.innerHTML = 'לחץ על <b>"שלב הבא"</b> או על כל שכבה בטבלה כדי לעקוב אחרי חבילת מידע שיורדת משכבה 7 (אפליקציה) עד לשכבה 1 (הכבל הפיזי).';
+        return;
+      }
+      const lbl = document.getElementById(`osi-layer-${osiStep}`);
+      if (lbl) {
+        lbl.classList.add('active-layer');
+        lbl.setAttribute('aria-pressed', 'true');
+      }
+      ['tcp', 'dpdk', 'rdma'].forEach((arch) => {
+        const el = document.getElementById(`osi-cell-${osiStep}-${arch}`);
+        if (el) el.classList.add('active-step');
+      });
+      status.innerHTML = `<b>שלב ${osiStep + 1} מתוך 7:</b> ${OSI_DATA[osiStep].desc}`;
+    }
+
+    function stepOsi(fromAuto = false) {
+      if (!fromAuto && osiTimer) {
+        stopOsiAuto();
+      }
+      osiStep = (osiStep + 1) % OSI_DATA.length;
+      updateOsiHighlight();
+    }
+
+    function stopOsiAuto() {
+      if (osiTimer) {
+        clearInterval(osiTimer);
+        osiTimer = null;
+      }
+      document.getElementById('osi-auto-btn').textContent = 'הפעלה אוטומטית';
+    }
+
+    function resetOsi() {
+      stopOsiAuto();
+      osiStep = -1;
+      updateOsiHighlight();
+    }
+
+    function toggleOsiAuto() {
+      const btn = document.getElementById('osi-auto-btn');
+      if (osiTimer) {
+        stopOsiAuto();
+      } else {
+        if (osiStep >= OSI_DATA.length - 1) osiStep = -1;
+        stepOsi(true);
+        osiTimer = setInterval(() => {
+          if (osiStep >= OSI_DATA.length - 1) {
+            stopOsiAuto();
+          } else {
+            stepOsi(true);
+          }
+        }, 2000);
+        btn.textContent = 'עצור';
+      }
+    }
+
+    document.getElementById('osi-step-btn').addEventListener('click', () => stepOsi(false));
+    document.getElementById('osi-auto-btn').addEventListener('click', toggleOsiAuto);
+    document.getElementById('osi-reset-btn').addEventListener('click', resetOsi);
+
+    /* ================= TAB 3: TWO-SERVER U-PATH VISUALIZER ================= */
+    const UPATH_CONFIG = {
+      tcp: {
+        svgTitle: 'תרשים מסלול TCP/IP בין שרת שולח לשרת מקבל — שתי העתקות מעבד דרך חוצץ הליבה',
+        pathD: 'M 608 122 L 608 334 L 252 334 L 252 122',
+        durationSec: 4.8,
+        targetLat: 25.4,
+        cpuText: '~55%',
+        cpuSub: 'פסיקות, <bdi>Syscalls</bdi> והעתקות',
+        copiesTotal: 2,
+        copiesSub: 'שולח + מקבל (בנוסף ל-<bdi>DMA</bdi>)',
+        latSub: 'יעד אופייני: <bdi dir="ltr">~25.4 µs</bdi>',
+        txApp: 'User Space Buffer',
+        rxApp: 'User Space Buffer',
+        txKernel: 'Kernel Socket Buffer (sk_buff)',
+        rxKernel: 'Kernel Socket Buffer (sk_buff)',
+        txNic: 'NIC TX Ring (DMA + IRQ)',
+        rxNic: 'NIC RX Ring (DMA + IRQ)',
+        bypassed: false,
+        stages: [
+          { t: 0.0, stopT: 0.021, text: '<b>שלב 1 מתוך 5 (שרת שולח — זיכרון יישום):</b> האפליקציה יוזמת <bdi>System Call</bdi> וה-<bdi>CPU</bdi> מעתיק את הנתונים לחוצץ הליבה (<bdi>sk_buff</bdi>).' },
+          { t: 0.12, stopT: 0.149, text: '<b>שלב 2 מתוך 5 (שרת שולח — חוצץ ליבה):</b> מערכת ההפעלה אורזת כותרות <bdi>TCP/IP</bdi> ומעבירה את הנתונים ב-<bdi>DMA</bdi> לכרטיס הרשת.' },
+          { t: 0.30, stopT: 0.500, text: '<b>שלב 3 מתוך 5 (כבל הרשת):</b> המסגרת משודרת מכרטיס הרשת של השולח לכרטיס הרשת של השרת המקבל.' },
+          { t: 0.72, stopT: 0.851, text: '<b>שלב 4 מתוך 5 (שרת מקבל — חוצץ ליבה):</b> פסיקת חומרה מעירה את ה-<bdi>CPU</bdi>, שמעבד את <bdi>TCP/IP</bdi> ומחזיר <bdi>ACK</bdi>.' },
+          { t: 0.92, stopT: 0.979, text: '<b>שלב 5 מתוך 5 (שרת מקבל — זיכרון יישום):</b> ה-<bdi>CPU</bdi> מבצע העתקת זיכרון שנייה מתוך חוצץ הליבה אל זיכרון האפליקציה.' }
+        ]
+      },
+      dpdk: {
+        svgTitle: 'תרשים מסלול DPDK בין שרת שולח לשרת מקבל — עקיפת ליבה עם דגימת PMD במעבד ללא העתקות',
+        pathD: 'M 732 88 C 806 88, 806 334, 732 334 L 128 334 C 54 334, 54 88, 128 88',
+        durationSec: 3.0,
+        targetLat: 7.5,
+        cpuText: '100% (1 Core)',
+        cpuSub: 'ליבה ייעודית בדגימת <bdi>PMD Polling</bdi>',
+        copiesTotal: 0,
+        copiesSub: '<bdi>Zero-Copy</bdi> (<bdi>DMA</bdi> ישיר מ-<bdi>mbuf</bdi>)',
+        latSub: 'יעד אופייני: <bdi dir="ltr">~7.5 µs</bdi>',
+        txApp: 'mbuf Pool (Hugepages)',
+        rxApp: 'mbuf Pool (Hugepages)',
+        txKernel: 'נעקף לחלוטין (Kernel Bypass)',
+        rxKernel: 'נעקף לחלוטין (Kernel Bypass)',
+        txNic: 'NIC TX Descriptor (PMD)',
+        rxNic: 'NIC RX Descriptor (PMD)',
+        bypassed: true,
+        stages: [
+          { t: 0.0, stopT: 0.16, text: '<b>שלב 1 מתוך 3 (שרת שולח — <bdi>mbuf</bdi>):</b> ליבת <bdi>CPU</bdi> במרחב המשתמש אורזת כותרות ישירות ב-<bdi>mbuf</bdi> ועוקפת את חוצץ הליבה.' },
+          { t: 0.35, stopT: 0.50, text: '<b>שלב 2 מתוך 3 (כבל הרשת):</b> כרטיס הרשת קורא את ה-<bdi>mbuf</bdi> ב-<bdi>DMA</bdi> ישיר (<bdi>Zero-Copy</bdi>) ומשדר לשרת המקבל.' },
+          { t: 0.72, stopT: 0.84, text: '<b>שלב 3 מתוך 3 (שרת מקבל — <bdi>PMD Polling</bdi>):</b> דרייבר ה-<bdi>PMD</bdi> דוגם את הכרטיס ללא פסיקות ומעביר מצביע לזיכרון היישום ללא העתקה.' }
+        ]
+      },
+      rdma: {
+        svgTitle: 'תרשים מסלול RDMA בין שרת שולח לשרת מקבל — DMA ישיר לזיכרון המרוחק בעקיפת ליבה ומעבד',
+        pathD: 'M 732 88 C 806 88, 806 334, 732 334 L 128 334 C 54 334, 54 88, 128 88',
+        durationSec: 2.0,
+        targetLat: 1.8,
+        cpuText: '~1%',
+        cpuSub: '<bdi>Doorbell</bdi> בשולח, <bdi dir="ltr">0%</bdi> במקבל',
+        copiesTotal: 0,
+        copiesSub: '<bdi>Zero-Copy</bdi> (<bdi>DMA</bdi> ישיר ל-<bdi>MR</bdi>)',
+        latSub: 'יעד אופייני: <bdi dir="ltr">~1.8 µs</bdi>',
+        txApp: 'Registered Memory Region (MR)',
+        rxApp: 'Registered Memory Region (MR)',
+        txKernel: 'נעקף (Kernel & CPU Bypass)',
+        rxKernel: 'נעקף (Kernel & CPU Bypass)',
+        txNic: 'RNIC / HCA Hardware Offload',
+        rxNic: 'RNIC / HCA Direct Memory Write',
+        bypassed: true,
+        stages: [
+          { t: 0.0, stopT: 0.16, text: '<b>שלב 1 מתוך 3 (שרת שולח — <bdi>Registered MR</bdi>):</b> האפליקציה רושמת <bdi>Doorbell</bdi>, וה-<bdi>RNIC</bdi> שואב את הנתונים ב-<bdi>DMA</bdi> ישיר ללא מעורבות ליבה.' },
+          { t: 0.35, stopT: 0.50, text: '<b>שלב 2 מתוך 3 (כבל הרשת):</b> חומרת כרטיס הרשת אורזת חבילת <bdi>RoCEv2 / IB</bdi> ומשדרת ישירות ל-<bdi>RNIC</bdi> של השרת המקבל.' },
+          { t: 0.72, stopT: 0.84, text: '<b>שלב 3 מתוך 3 (שרת מקבל — כתיבה ישירה ל-<bdi>RAM</bdi>):</b> כרטיס הרשת כותב ישירות לתוך זיכרון היישום המרוחק מבלי להעיר את ה-<bdi>CPU</bdi> כלל.' }
+        ]
+      }
+    };
+
+    let upathArch = 'tcp';
+    let upathProgress = prefersReducedMotion ? 0.50 : 0;
+    let upathRunning = !prefersReducedMotion;
+    let upathRafId = null;
+    let upathLastTime = performance.now();
+    let upathLastStageIdx = -1;
+
+    const upathPanel = document.getElementById('panel-memory');
+    const upathSvg = document.getElementById('upath-svg');
+    const upathSvgTitle = document.getElementById('upath-svg-title');
+    const upathStatus = document.getElementById('upath-status');
+    const upathPlayBtn = document.getElementById('upath-play-btn');
+    const upathLine = document.getElementById('upath-line');
+    const upathHalo = document.getElementById('upath-pkt-halo');
+    const upathCore = document.getElementById('upath-pkt-core');
+    const upathArchBtns = Array.from(document.querySelectorAll('.arch-btn[data-upath]'));
+
+    function syncUpathPlayBtn() {
+      upathPlayBtn.innerHTML = upathRunning
+        ? ICON_PAUSE + '<span>השהה</span>'
+        : ICON_PLAY + '<span>הפעל</span>';
+      upathPlayBtn.setAttribute('aria-pressed', String(upathRunning));
+      upathStatus.setAttribute('aria-live', upathRunning ? 'off' : 'polite');
+    }
+
+    function applyUpathArch(arch) {
+      upathArch = arch;
+      upathProgress = (!upathRunning && prefersReducedMotion) ? 0.50 : 0;
+      upathLastStageIdx = -1;
+      const cfg = UPATH_CONFIG[arch];
+
+      upathArchBtns.forEach((b) => {
+        const active = b.dataset.upath === arch;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+
+      upathSvg.setAttribute('data-arch', arch);
+      upathSvgTitle.textContent = cfg.svgTitle;
+      upathLine.setAttribute('d', cfg.pathD);
+      upathLine.setAttribute('class', 'svg-path-line ' + arch);
+
+      document.getElementById('tx-app-sub').textContent = cfg.txApp;
+      document.getElementById('rx-app-sub').textContent = cfg.rxApp;
+      const txKernelSub = document.getElementById('tx-kernel-sub');
+      const rxKernelSub = document.getElementById('rx-kernel-sub');
+      txKernelSub.textContent = cfg.txKernel;
+      rxKernelSub.textContent = cfg.rxKernel;
+      txKernelSub.setAttribute('direction', cfg.bypassed ? 'rtl' : 'ltr');
+      rxKernelSub.setAttribute('direction', cfg.bypassed ? 'rtl' : 'ltr');
+      document.getElementById('tx-nic-sub').textContent = cfg.txNic;
+      document.getElementById('rx-nic-sub').textContent = cfg.rxNic;
+
+      ['tx-kernel-box', 'rx-kernel-box'].forEach((id) => {
+        document.getElementById(id).classList.toggle('bypassed', cfg.bypassed);
+      });
+      ['tx-kernel-lbl', 'rx-kernel-lbl'].forEach((id) => {
+        document.getElementById(id).classList.toggle('bypassed-text', cfg.bypassed);
+      });
+
+      document.getElementById('upath-nodes-tcp').style.display = arch === 'tcp' ? '' : 'none';
+      document.getElementById('upath-nodes-dpdk').style.display = arch === 'dpdk' ? '' : 'none';
+      document.getElementById('upath-nodes-rdma').style.display = arch === 'rdma' ? '' : 'none';
+
+      document.getElementById('upath-m-cpu').textContent = cfg.cpuText;
+      document.getElementById('upath-m-cpu-sub').innerHTML = cfg.cpuSub;
+      document.getElementById('upath-m-copies-sub').innerHTML = cfg.copiesSub;
+      document.getElementById('upath-m-lat-sub').innerHTML = cfg.latSub;
+
+      renderUpathFrame();
+    }
+
+    function renderUpathFrame() {
+      if (upathPanel.hidden) return;
+      const cfg = UPATH_CONFIG[upathArch];
+      try {
+        const totalLen = upathLine.getTotalLength();
+        if (!totalLen || totalLen <= 0) return;
+        const pt = upathLine.getPointAtLength(Math.max(0, Math.min(1, upathProgress)) * totalLen);
+        upathHalo.setAttribute('cx', pt.x.toFixed(1));
+        upathHalo.setAttribute('cy', pt.y.toFixed(1));
+        upathCore.setAttribute('cx', pt.x.toFixed(1));
+        upathCore.setAttribute('cy', pt.y.toFixed(1));
+      } catch (e) {
+        return;
+      }
+
+      let copiesDone = 0;
+      if (cfg.copiesTotal === 2) {
+        if (upathProgress >= 0.02) copiesDone = 1;
+        if (upathProgress >= 0.96) copiesDone = 2;
+        document.getElementById('upath-m-copies').textContent = `${copiesDone} / 2`;
+      } else {
+        document.getElementById('upath-m-copies').textContent = '0';
+      }
+
+      const curLat = (cfg.targetLat * upathProgress).toFixed(1);
+      document.getElementById('upath-m-lat').innerHTML = `<bdi dir="ltr">${curLat} µs</bdi>`;
+
+      let stageIdx = 0;
+      for (let i = 0; i < cfg.stages.length; i++) {
+        if (upathProgress >= cfg.stages[i].t) stageIdx = i;
+      }
+      if (stageIdx !== upathLastStageIdx) {
+        upathLastStageIdx = stageIdx;
+        upathStatus.innerHTML = cfg.stages[stageIdx].text;
+      }
+    }
+
+    function upathLoop(now) {
+      upathRafId = null;
+      if (!upathRunning || activeTabId !== 'memory' || document.hidden) return;
+      const dt = Math.min(0.05, (now - upathLastTime) / 1000);
+      upathLastTime = now;
+      const cfg = UPATH_CONFIG[upathArch];
+      upathProgress += dt / cfg.durationSec;
+      if (upathProgress > 1) {
+        upathProgress = 0;
+        upathLastStageIdx = -1;
+      }
+      renderUpathFrame();
+      upathRafId = requestAnimationFrame(upathLoop);
+    }
+
+    function startUpathLoop() {
+      if (upathRafId !== null) return;
+      if (!upathRunning || activeTabId !== 'memory' || document.hidden) return;
+      upathLastTime = performance.now();
+      upathRafId = requestAnimationFrame(upathLoop);
+    }
+
+    function stopUpathLoop() {
+      if (upathRafId !== null) {
+        cancelAnimationFrame(upathRafId);
+        upathRafId = null;
+      }
+    }
+
+    upathPlayBtn.addEventListener('click', () => {
+      upathRunning = !upathRunning;
+      syncUpathPlayBtn();
+      if (upathRunning) startUpathLoop();
+      else stopUpathLoop();
+    });
+
+    document.getElementById('upath-step-btn').addEventListener('click', () => {
+      upathRunning = false;
+      syncUpathPlayBtn();
+      stopUpathLoop();
+      const stages = UPATH_CONFIG[upathArch].stages;
+      let nextStage = 0;
+      for (let i = 0; i < stages.length; i++) {
+        if (stages[i].stopT > upathProgress + 0.01) {
+          nextStage = i;
+          break;
+        }
+      }
+      upathProgress = stages[nextStage].stopT;
+      upathLastStageIdx = -1;
+      renderUpathFrame();
+    });
+
+    document.getElementById('upath-reset-btn').addEventListener('click', () => {
+      upathProgress = 0;
+      upathLastStageIdx = -1;
+      renderUpathFrame();
+    });
+
+    upathArchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyUpathArch(btn.dataset.upath));
+    });
+
+    syncUpathPlayBtn();
+    applyUpathArch('tcp');
+
+    /* ================= TAB 4: PACKET INSPECTOR ================= */
+    const HDR_INFO = {
+      eth_tcp: {
+        proto: 'TCP/IP מסורתי',
+        title: 'כותרת Ethernet (שכבה 2 — 14 בתים)',
+        text: 'כוללת כתובות MAC של המקור והיעד ושדה EtherType. ליבת מערכת ההפעלה ממלאת את השדות ומעבירה לכרטיס הרשת לשידור.'
+      },
+      ip_tcp: {
+        proto: 'TCP/IP מסורתי',
+        title: 'כותרת IPv4 / IPv6 (שכבה 3 — 20 בתים ל-IPv4, 40 בתים ל-IPv6)',
+        text: 'משמשת לניתוב החבילה בין רשתות. מנוהלת ומחושבת על ידי המעבד הראשי בתוך מחסנית הרשת של מערכת ההפעלה.'
+      },
+      tcp_hdr: {
+        proto: 'TCP/IP מסורתי',
+        title: 'כותרת TCP (שכבה 4 — 20 בתים ללא אופציות)',
+        text: 'מנהלת מספרי סידור (Sequence Numbers), אישורי קבלה (ACKs), בקרת גודש וחלונות שידור. כל חבילה דורשת עיבוד תוכנה ב-CPU (למעט האצות חלקיות כמו TSO/Checksum Offload).'
+      },
+      eth_dpdk: {
+        proto: 'DPDK',
+        title: 'כותרת Ethernet ב-DPDK (שכבה 2 — 14 בתים)',
+        text: 'נבנית ישירות במרחב המשתמש (User Space) על גבי מבנה ה-mbuf, ונשלחת לכרטיס הרשת דרך דרייבר PMD ללא התערבות מערכת ההפעלה.'
+      },
+      ip_dpdk: {
+        proto: 'DPDK',
+        title: 'שכבת רשת ב-DPDK (IP / VLAN / MPLS)',
+        text: 'DPDK מאפשר גמישות מוחלטת: מתכנת הרשת יכול לעבד כותרות IPv4/IPv6 רגילות, תגיות VLAN או פרוטוקולי ניתוב מותאמים במהירות של עשרות מיליוני חבילות בשנייה.'
+      },
+      dpdk_l4: {
+        proto: 'DPDK',
+        title: 'שכבת תעבורה במרחב המשתמש (User-Space TCP / UDP / Custom)',
+        text: 'מכיוון שמחסנית ה-TCP של מערכת ההפעלה נעקפה, אפליקציית DPDK יכולה להריץ מימוש TCP במרחב המשתמש (כמו F-Stack) או להמציא כותרת תעבורה ייעודית משלה.'
+      },
+      eth_roce: {
+        proto: 'RDMA — RoCEv2',
+        title: 'כותרת Ethernet + תגית 802.1Q (שכבה 2 — 14 או 18 בתים)',
+        text: 'נבנית בחומרת כרטיס הרשת (RNIC). בקרת הזרימה PFC (IEEE 802.1Qbb) פועלת כמסגרת PAUSE נפרדת במתג, בעוד שהחבילה עצמה מסווגת לעדיפות Lossless באמצעות תגית VLAN 802.1Q (מוסיפה 4 בתים = 18 B) או באמצעות שדה DSCP בכותרת ה-IP (שומר על 14 B).'
+      },
+      ip_roce: {
+        proto: 'RDMA — RoCEv2',
+        title: 'כותרת IP + דגלי ECN / DSCP (שכבה 3 — 20 בתים ל-IPv4, 40 בתים ל-IPv6)',
+        text: 'נבנית בחומרת כרטיס הרשת! מאפשרת לחבילת ה-RDMA לעבור דרך נתבים (Layer 3), ונושאת את סימוני העומס (ECN) של אלגוריתם DCQCN ואת סיווג העדיפות (DSCP).'
+      },
+      udp_roce: {
+        proto: 'RDMA — RoCEv2',
+        title: 'כותרת UDP — פורט יעד 4791 (8 בתים)',
+        text: 'פורט 4791 מזהה את החבילה כ-RoCEv2. שדה פורט המקור משמש ליצירת אנטרופיה כך שמתגי הרשת יוכלו לפזר עומסים (ECMP) על פני נתיבים מקבילים, למרות שה-UDP עצמו אינו מנהל אמינות.'
+      },
+      ib_bth: {
+        proto: 'RDMA — RoCEv2',
+        title: 'כותרת InfiniBand BTH (12 בתים) + כותרת מורחבת RETH (16 בתים)',
+        text: 'Base Transport Header (12 B) נבנית ומפוענחת בחומרת כרטיס הרשת וכוללת מספר תור (Queue Pair), מספר סידור וקוד פעולה (READ/WRITE/SEND). בפעולות RDMA READ/WRITE מצורפת מיד אחריה כותרת RETH נפרדת (16 B) עם כתובת הזיכרון המרוחקת והמפתח (R_Key).'
+      },
+      payload: {
+        proto: 'TCP/IP מסורתי',
+        title: 'נתוני האפליקציה (Payload)',
+        text: 'המידע עצמו. ב-TCP מסורתי המידע הועתק על ידי המעבד ממרחב המשתמש ל-Kernel לפני שנקרא ב-DMA לכרטיס הרשת.'
+      },
+      payload_dpdk: {
+        proto: 'DPDK',
+        title: 'נתוני האפליקציה בתוך mbuf (Zero-Copy)',
+        text: 'המידע יושב במאגר mbuf במרחב המשתמש ונקרא ישירות ב-DMA על ידי כרטיס הרשת, ללא העתקת CPU דרך מערכת ההפעלה.'
+      },
+      rdma_pay: {
+        proto: 'RDMA — RoCEv2',
+        title: 'נתוני האפליקציה — העברה ישירה לזיכרון (Zero-Copy)',
+        text: 'כרטיס הרשת המקבל כותב את הנתונים האלו ישירות לתוך כתובת ה-RAM של האפליקציה המרוחקת (Registered MR), מבלי להעיר את המעבד של השרת המקבל כלל.'
+      },
+      fcs: {
+        proto: 'Ethernet (שכבה 2)',
+        title: 'FCS — Frame Check Sequence (4 בתים)',
+        text: 'קוד בדיקת תקינות (CRC-32) שמחושב בחומרת כרטיס הרשת ברמת מסגרת ה-Ethernet כדי לוודא שלא התרחשו שגיאות פיזיות בשידור.'
+      },
+      icrc: {
+        proto: 'RDMA — RoCEv2',
+        title: 'ICRC + FCS (8 בתים: 4 B + 4 B)',
+        text: 'בנוסף ל-FCS של Ethernet (4 B), חבילת RoCEv2 כוללת Invariant CRC (4 B) — חתימת תקינות מקצה-לקצה של פרוטוקול InfiniBand שנבדקת בחומרת כרטיס הרשת.'
+      }
+    };
+
+    const hdrButtons = Array.from(document.querySelectorAll('.hdr-block'));
+
+    function inspectHdr(key, el) {
+      hdrButtons.forEach((b) => {
+        const isSelected = b === el;
+        b.classList.toggle('selected', isSelected);
+        b.setAttribute('aria-pressed', String(isSelected));
+      });
+      const info = HDR_INFO[key];
+      document.getElementById('hdr-meta').textContent = info.proto;
+      document.getElementById('hdr-title').textContent = info.title;
+      document.getElementById('hdr-text').textContent = info.text;
+    }
+
+    hdrButtons.forEach((btn) => {
+      btn.addEventListener('click', () => inspectHdr(btn.dataset.hdr, btn));
+    });
+
+    renderOsiGrid();
+    syncSimPlayBtn();
+    updateSimParams();
+    startSimLoop();
+    const defaultHdrBtn = document.querySelector('.hdr-block[data-hdr="ib_bth"]');
+    if (defaultHdrBtn) inspectHdr('ib_bth', defaultHdrBtn);
+
+    /* ================= TAB 5: LOSSY VS LOSSLESS (PFC) SIMULATOR ================= */
+    const PFC_BUF_CAP = 6;
+    const PFC_HIGH_WATER = 4;
+    const PFC_LOW_WATER = 2;
+
+    let pfcRunning = !prefersReducedMotion;
+    let pfcTimerId = null;
+    let pfcTickCount = 0;
+
+    let lossyState, pfcState;
+
+    function createInitialPfcStates() {
+      pfcTickCount = 0;
+      lossyState = {
+        sw1: [],
+        sw2: [],
+        nextSeq: 1,
+        expectedSeq: 1,
+        receivedSet: new Set(),
+        lostQueue: [],
+        sent: 0,
+        delivered: 0,
+        dropped: 0,
+        resent: 0,
+        lastDot1: null,
+        lastDot2: null,
+        lastDot3: null,
+        droppedThisTick: false,
+        mainMsg: 'השידור מתחיל בקצב קבוע לעבר הקישור האיטי.'
+      };
+      pfcState = {
+        sw1: [],
+        sw2: [],
+        nextSeq: 1,
+        sent: 0,
+        delivered: 0,
+        pauses: 0,
+        pauseSw1: false,
+        pauseSender: false,
+        lastDot1: false,
+        lastDot2: false,
+        lastDot3: false,
+        mainMsg: 'המתגים עוקבים אחרי החוצצים ומונעים גלישה עוד לפני נפילת חבילה.'
+      };
+    }
+
+    function initPfcSlots() {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      ['lossy-sw1-slots', 'lossy-sw2-slots', 'pfc-sw1-slots', 'pfc-sw2-slots'].forEach((id) => {
+        const g = document.getElementById(id);
+        g.innerHTML = '';
+        for (let i = 0; i < PFC_BUF_CAP; i++) {
+          const rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('x', String(i * 17));
+          rect.setAttribute('y', '0');
+          rect.setAttribute('width', '14');
+          rect.setAttribute('height', '26');
+          rect.setAttribute('rx', '3');
+          rect.setAttribute('class', 'pfc-buf-slot');
+          g.appendChild(rect);
+        }
+      });
+    }
+
+    function paintBufferSlots(groupId, count, mode) {
+      const rects = document.getElementById(groupId).children;
+      for (let i = 0; i < rects.length; i++) {
+        let cls = 'pfc-buf-slot';
+        if (i < count) {
+          if (mode === 'lossy' && count >= PFC_BUF_CAP) cls += ' full';
+          else if (mode === 'pfc' && count >= PFC_HIGH_WATER) cls += ' warn';
+          else cls += ' filled';
+        }
+        rects[i].setAttribute('class', cls);
+      }
+    }
+
+    function stepPfcSimulation() {
+      pfcTickCount++;
+      const slowLinkReady = pfcTickCount % 2 === 0;
+
+      /* --- 1. LOSSY NETWORK STEP --- */
+      lossyState.droppedThisTick = false;
+      lossyState.lastDot1 = null;
+      lossyState.lastDot2 = null;
+      lossyState.lastDot3 = null;
+
+      // Switch 2 -> Receiver (slower link: 1 pkt every 2 ticks)
+      if (slowLinkReady && lossyState.sw2.length > 0) {
+        const pkt = lossyState.sw2.shift();
+        lossyState.lastDot3 = pkt;
+        lossyState.receivedSet.add(pkt.seq);
+        while (lossyState.receivedSet.has(lossyState.expectedSeq)) {
+          lossyState.receivedSet.delete(lossyState.expectedSeq);
+          lossyState.expectedSeq++;
+          lossyState.delivered++;
+        }
+      }
+
+      // Switch 1 -> Switch 2 (fast link: 1 pkt per tick)
+      if (lossyState.sw1.length > 0) {
+        const pkt = lossyState.sw1.shift();
+        lossyState.lastDot2 = pkt;
+        if (lossyState.sw2.length < PFC_BUF_CAP) {
+          lossyState.sw2.push(pkt);
+        } else {
+          lossyState.dropped++;
+          lossyState.droppedThisTick = true;
+          lossyState.lostQueue.push({ seq: pkt.seq, readyTick: pfcTickCount + 4 });
+        }
+      }
+
+      // Sender -> Switch 1 (retransmit expired lost packet or send new)
+      let outPkt = null;
+      if (lossyState.lostQueue.length > 0 && lossyState.lostQueue[0].readyTick <= pfcTickCount) {
+        const lost = lossyState.lostQueue.shift();
+        outPkt = { seq: lost.seq, retry: true };
+        lossyState.resent++;
+        lossyState.sent++;
+        lossyState.mainMsg = `השולח משדר מחדש את חבילה <bdi dir="ltr">${lost.seq}</bdi> לאחר פקיעת טיימר האובדן.`;
+      } else {
+        outPkt = { seq: lossyState.nextSeq++, retry: false };
+        lossyState.sent++;
+        if (lossyState.droppedThisTick) {
+          lossyState.mainMsg = `חוצץ <bdi>Switch 2</bdi> מלא (<bdi dir="ltr">6/6</bdi>) — חבילה אבדה בעומס!`;
+        } else {
+          lossyState.mainMsg = `השולח משדר את חבילה <bdi dir="ltr">${outPkt.seq}</bdi> דרך <bdi>Switch 1</bdi>.`;
+        }
+      }
+      lossyState.lastDot1 = outPkt;
+      if (lossyState.sw1.length < PFC_BUF_CAP) {
+        lossyState.sw1.push(outPkt);
+      } else {
+        lossyState.dropped++;
+        lossyState.droppedThisTick = true;
+        lossyState.lostQueue.push({ seq: outPkt.seq, readyTick: pfcTickCount + 4 });
+      }
+
+      /* --- 2. LOSSLESS NETWORK (RDMA WITH PFC) STEP --- */
+      pfcState.lastDot1 = false;
+      pfcState.lastDot2 = false;
+      pfcState.lastDot3 = false;
+
+      // Switch 2 -> Receiver (slower link: 1 pkt every 2 ticks)
+      if (slowLinkReady && pfcState.sw2.length > 0) {
+        pfcState.sw2.shift();
+        pfcState.delivered++;
+        pfcState.lastDot3 = true;
+      }
+
+      // Switch 1 -> Switch 2 (only if Switch 1 is NOT paused by Switch 2)
+      if (!pfcState.pauseSw1 && pfcState.sw1.length > 0) {
+        const pkt = pfcState.sw1.shift();
+        pfcState.sw2.push(pkt);
+        pfcState.lastDot2 = true;
+      }
+
+      // Sender -> Switch 1 (only if Sender is NOT paused by Switch 1)
+      if (!pfcState.pauseSender) {
+        pfcState.sw1.push({ seq: pfcState.nextSeq++ });
+        pfcState.sent++;
+        pfcState.lastDot1 = true;
+      }
+
+      // Evaluate PFC High-Water / Low-Water hysteresis
+      if (!pfcState.pauseSw1 && pfcState.sw2.length >= PFC_HIGH_WATER) {
+        pfcState.pauseSw1 = true;
+        pfcState.pauses++;
+      } else if (pfcState.pauseSw1 && pfcState.sw2.length <= PFC_LOW_WATER) {
+        pfcState.pauseSw1 = false;
+      }
+
+      if (!pfcState.pauseSender && pfcState.sw1.length >= PFC_HIGH_WATER) {
+        pfcState.pauseSender = true;
+        pfcState.pauses++;
+      } else if (pfcState.pauseSender && pfcState.sw1.length <= PFC_LOW_WATER) {
+        pfcState.pauseSender = false;
+      }
+
+      if (pfcState.pauseSender) {
+        pfcState.mainMsg = `<bdi>Switch 1</bdi> שלח <bdi>PAUSE</bdi> לשולח (<bdi>Backpressure</bdi>) — השידור מושהה זמנית ללא איבוד חבילות.`;
+      } else if (pfcState.pauseSw1) {
+        pfcState.mainMsg = `<bdi>Switch 2</bdi> הגיע לסף (<bdi dir="ltr">${pfcState.sw2.length}/6</bdi>) ושלח <bdi>PAUSE</bdi> ל-<bdi>Switch 1</bdi> כדי למנוע גלישה.`;
+      } else {
+        pfcState.mainMsg = `החוצצים מתחת לסף — השידור זורם ברציפות עם <bdi dir="ltr">0</bdi> חבילות אבודות.`;
+      }
+
+      renderPfcView();
+    }
+
+    function renderPfcView() {
+      // Lossy buffers & labels
+      paintBufferSlots('lossy-sw1-slots', lossyState.sw1.length, 'lossy');
+      paintBufferSlots('lossy-sw2-slots', lossyState.sw2.length, 'lossy');
+      document.getElementById('lossy-sw1-lbl').textContent = `input buffer ${lossyState.sw1.length}/${PFC_BUF_CAP}`;
+      document.getElementById('lossy-sw2-lbl').textContent = `input buffer ${lossyState.sw2.length}/${PFC_BUF_CAP}`;
+      document.getElementById('lossy-sw2-box').classList.toggle('dropping', lossyState.droppedThisTick || lossyState.sw2.length >= PFC_BUF_CAP);
+      document.getElementById('lossy-drop-badge').classList.toggle('active', lossyState.droppedThisTick);
+
+      const d1 = document.getElementById('lossy-dot-1');
+      d1.setAttribute('opacity', lossyState.lastDot1 ? '1' : '0');
+      d1.setAttribute('fill', lossyState.lastDot1 && lossyState.lastDot1.retry ? 'var(--dpdk)' : 'var(--accent)');
+      const d2 = document.getElementById('lossy-dot-2');
+      d2.setAttribute('opacity', lossyState.lastDot2 ? '1' : '0');
+      d2.setAttribute('fill', lossyState.lastDot2 && lossyState.lastDot2.retry ? 'var(--dpdk)' : 'var(--accent)');
+      const d3 = document.getElementById('lossy-dot-3');
+      d3.setAttribute('opacity', lossyState.lastDot3 ? '1' : '0');
+      d3.setAttribute('fill', lossyState.lastDot3 && lossyState.lastDot3.retry ? 'var(--dpdk)' : 'var(--accent)');
+
+      document.getElementById('lossy-sent').textContent = lossyState.sent;
+      document.getElementById('lossy-deliv').textContent = lossyState.delivered;
+      document.getElementById('lossy-drop').textContent = lossyState.dropped;
+      document.getElementById('lossy-resent').textContent = lossyState.resent;
+      const timerActive = lossyState.lostQueue.length > 0 ? ' · טיימר אובדן פועל' : '';
+      document.getElementById('lossy-sub').innerHTML = `המקבל ממתין לחבילה <bdi dir="ltr">${lossyState.expectedSeq}</bdi> · השולח בחבילה <bdi dir="ltr">${Math.max(1, lossyState.nextSeq - 1)}</bdi>${timerActive}`;
+      document.getElementById('lossy-main').innerHTML = lossyState.mainMsg;
+
+      // Lossless (PFC) buffers, PAUSE arrows & labels
+      paintBufferSlots('pfc-sw1-slots', pfcState.sw1.length, 'pfc');
+      paintBufferSlots('pfc-sw2-slots', pfcState.sw2.length, 'pfc');
+      document.getElementById('pfc-sw1-lbl').textContent = `input buffer ${pfcState.sw1.length}/${PFC_BUF_CAP}`;
+      document.getElementById('pfc-sw2-lbl').textContent = `input buffer ${pfcState.sw2.length}/${PFC_BUF_CAP}`;
+      document.getElementById('pfc-sender-box').classList.toggle('paused', pfcState.pauseSender);
+      document.getElementById('pfc-sw1-box').classList.toggle('paused', pfcState.pauseSw1);
+      document.getElementById('pfc-pause-1').classList.toggle('active', pfcState.pauseSender);
+      document.getElementById('pfc-pause-2').classList.toggle('active', pfcState.pauseSw1);
+
+      document.getElementById('pfc-dot-1').setAttribute('opacity', pfcState.lastDot1 ? '1' : '0');
+      document.getElementById('pfc-dot-2').setAttribute('opacity', pfcState.lastDot2 ? '1' : '0');
+      document.getElementById('pfc-dot-3').setAttribute('opacity', pfcState.lastDot3 ? '1' : '0');
+
+      document.getElementById('pfc-sent').textContent = pfcState.sent;
+      document.getElementById('pfc-deliv').textContent = pfcState.delivered;
+      document.getElementById('pfc-pauses').textContent = pfcState.pauses;
+      document.getElementById('pfc-main').innerHTML = pfcState.mainMsg;
+    }
+
+    const pfcPlayBtn = document.getElementById('pfc-play-btn');
+
+    function syncPfcPlayBtn() {
+      pfcPlayBtn.innerHTML = pfcRunning
+        ? ICON_PAUSE + '<span>השהה</span>'
+        : ICON_PLAY + '<span>הפעל</span>';
+      pfcPlayBtn.setAttribute('aria-pressed', String(pfcRunning));
+      const liveMode = pfcRunning ? 'off' : 'polite';
+      document.getElementById('lossy-narr-wrap').setAttribute('aria-live', liveMode);
+      document.getElementById('pfc-narr-wrap').setAttribute('aria-live', liveMode);
+    }
+
+    function startPfcTimer() {
+      if (pfcTimerId !== null) return;
+      if (!pfcRunning || activeTabId !== 'pfc' || document.hidden) return;
+      pfcTimerId = setInterval(stepPfcSimulation, 550);
+    }
+
+    function stopPfcTimer() {
+      if (pfcTimerId !== null) {
+        clearInterval(pfcTimerId);
+        pfcTimerId = null;
+      }
+    }
+
+    pfcPlayBtn.addEventListener('click', () => {
+      pfcRunning = !pfcRunning;
+      syncPfcPlayBtn();
+      if (pfcRunning) startPfcTimer();
+      else stopPfcTimer();
+    });
+
+    document.getElementById('pfc-step-btn').addEventListener('click', () => {
+      pfcRunning = false;
+      syncPfcPlayBtn();
+      stopPfcTimer();
+      stepPfcSimulation();
+    });
+
+    document.getElementById('pfc-reset-btn').addEventListener('click', () => {
+      createInitialPfcStates();
+      renderPfcView();
+    });
+
+    initPfcSlots();
+    createInitialPfcStates();
+    // Pre-advance 13 ticks so the user immediately sees Lossy drop & PFC PAUSE backpressure on opening Tab 5
+    for (let i = 0; i < 13; i++) stepPfcSimulation();
+    syncPfcPlayBtn();
+  </script>
+</body>
+</html>
