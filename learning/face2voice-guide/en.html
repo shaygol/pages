@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>face2voice: study guide</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-solid: #2563eb;
+    --primary-soft: #eff6ff;
+    --primary-border: #93c5fd;
+    --primary-text: #1e40af;
+    --frozen-bg: #f0f9ff;
+    --frozen-border: #0284c7;
+    --frozen-text: #075985;
+    --train-bg: #f0fdf4;
+    --train-border: #16a34a;
+    --train-text: #166534;
+    --ft-bg: #fffbeb;
+    --ft-border: #d97706;
+    --ft-text: #92400e;
+    --pending-bg: #f8fafc;
+    --pending-border: #cbd5e1;
+    --pending-text: #475569;
+    --chart-1: #2563eb;
+    --chart-2: #ea580c;
+    --warning: #d97706;
+    --canvas-bg: #ffffff;
+    --shadow-elevated: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+    --radius: 12px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-solid: #2563eb;
+      --primary-soft: #172554;
+      --primary-border: #3b82f6;
+      --primary-text: #dbeafe;
+      --frozen-bg: #0c263b;
+      --frozen-border: #38bdf8;
+      --frozen-text: #bae6fd;
+      --train-bg: #0d281b;
+      --train-border: #4ade80;
+      --train-text: #bbf7d0;
+      --ft-bg: #2e1f07;
+      --ft-border: #fbbf24;
+      --ft-text: #fde68a;
+      --pending-bg: #111827;
+      --pending-border: #334155;
+      --pending-text: #94a3b8;
+      --chart-1: #60a5fa;
+      --chart-2: #fb923c;
+      --warning: #f59e0b;
+      --canvas-bg: #0f172a;
+      --shadow-elevated: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --border-soft: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-solid: #2563eb;
+    --primary-soft: #172554;
+    --primary-border: #3b82f6;
+    --primary-text: #dbeafe;
+    --frozen-bg: #0c263b;
+    --frozen-border: #38bdf8;
+    --frozen-text: #bae6fd;
+    --train-bg: #0d281b;
+    --train-border: #4ade80;
+    --train-text: #bbf7d0;
+    --ft-bg: #2e1f07;
+    --ft-border: #fbbf24;
+    --ft-text: #fde68a;
+    --pending-bg: #111827;
+    --pending-border: #334155;
+    --pending-text: #94a3b8;
+    --chart-1: #60a5fa;
+    --chart-2: #fb923c;
+    --warning: #f59e0b;
+    --canvas-bg: #0f172a;
+    --shadow-elevated: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scrollbar-color: var(--border) var(--bg);
+    scrollbar-width: thin;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .nowrap { white-space: nowrap; }
+
+  .mono {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .theme-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 1.38rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1.04rem;
+    line-height: 1.35;
+  }
+
+  p {
+    margin: 0 0 10px;
+    max-width: 72ch;
+  }
+  p:last-child { margin-bottom: 0; }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Main Tab Bar */
+  .tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 12px;
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--primary-solid);
+    border-color: var(--primary-solid);
+    color: #ffffff;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .tab-panel[hidden] {
+    display: none;
+  }
+
+  .section-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .badge-frozen { background: var(--frozen-bg); border-color: var(--frozen-border); color: var(--frozen-text); }
+  .badge-train { background: var(--train-bg); border-color: var(--train-border); color: var(--train-text); }
+  .badge-ft { background: var(--ft-bg); border-color: var(--ft-border); color: var(--ft-text); }
+  .badge-io { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+  .badge-pending { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
+
+  /* Pipeline Explorer */
+  .pipeline-track {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .pipeline-track .pipe-node { flex: 1 1 0; min-width: 0; }
+
+  .pipe-node {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pipe-node:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+
+  .pipe-node[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .pipe-title { font-weight: 700; font-size: 0.94rem; line-height: 1.3; margin-bottom: 3px; }
+  .pipe-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+  }
+
+  .detail-head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 12px;
+  }
+
+  .detail-foot {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 12px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .detail-item { display: flex; flex-direction: column; gap: 4px; }
+  .detail-item strong { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .detail-item span { font-size: 0.93rem; }
+
+  /* Generic clean grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .panel-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-box ul {
+    margin: 4px 0 0;
+    padding: 0 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.9rem;
+  }
+
+  .panel-box.is-upcoming {
+    border-style: dashed;
+    border-color: var(--border);
+    background: var(--bg);
+  }
+
+  .box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .link-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .link-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Stage 1 Visual Lab */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.95fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .canvas-frame {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+
+  .lab-controls { display: flex; flex-direction: column; gap: 14px; }
+
+  .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .seg-btn {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .seg-btn:hover { border-color: var(--primary); }
+  .seg-btn[aria-pressed="true"] { background: var(--primary-solid); border-color: var(--primary-solid); color: #ffffff; }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .action-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .action-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-2); }
+  .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .control-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+  }
+
+  .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-item { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; }
+  .stat-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+  .stat-val { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Embedded Flow Matching Sim */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .sim-canvas-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sim-canvas-box canvas {
+    background: var(--canvas-bg);
+    border: 1px solid var(--border);
+    margin: 0 auto;
+  }
+
+  .sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .sim-time-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 200px;
+  }
+
+  .sim-time-label > span:first-child { white-space: nowrap; }
+
+  .sim-controls {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+
+  .sim-controls fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sim-controls legend {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+    padding: 0;
+  }
+
+  .sim-radio {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+
+  .sim-range-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sim-range-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .sim-stats-dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .sim-stats-dl dt { color: var(--muted); }
+  .sim-stats-dl dd { margin: 0; text-align: right; font-weight: 600; }
+
+  .sim-exp-list {
+    margin: 4px 0 0;
+    padding: 0 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.88rem;
+  }
+
+  .btn-primary {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-solid);
+    background: var(--primary-solid);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Bilingual YourTTS */
+  .callout {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-text);
+    font-size: 0.92rem;
+    max-width: none;
+  }
+
+  .tts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+
+  .tts-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tts-block.state-frozen { border-color: var(--frozen-border); background: var(--frozen-bg); color: var(--frozen-text); }
+  .tts-block.state-ft { border-color: var(--ft-border); background: var(--ft-bg); color: var(--ft-text); }
+  .tts-block-title { font-weight: 700; font-size: 0.94rem; color: var(--text); }
+  .tts-block-desc { font-size: 0.86rem; line-height: 1.5; }
+
+  .schema-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .schema-field {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  details p {
+    margin-top: 8px;
+    font-size: 0.92rem;
+  }
+
+  a { color: var(--primary); font-weight: 600; text-underline-offset: 4px; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  a.link-btn { display: inline-block; text-decoration: none; }
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+  }
+  table.ref { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.ref th, table.ref td {
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  table.ref th { background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+  table.ref tr:last-child td { border-bottom: 0; }
+  table.ref td:first-child { white-space: nowrap; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.84rem; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: 0 0 auto; box-sizing: border-box; }
+  .dot-a { background: var(--chart-1); }
+  .dot-b { background: var(--chart-2); }
+  .dot-off { background: transparent; border: 2px solid var(--warning); }
+
+  .callout-note {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    font-size: 0.86rem;
+    color: var(--muted);
+    max-width: none;
+  }
+
+
+  /* Header */
+  .header-text { display: flex; flex-direction: column; gap: 6px; }
+  .header-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .lang-link:hover { border-color: var(--primary); background: var(--surface-2); }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--primary); letter-spacing: 0.02em; }
+  .ltr-title { direction: ltr; }
+  .lede { color: var(--muted); font-size: 1.02rem; max-width: 62ch; margin: 0; }
+
+  .tab-num {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-btn[aria-selected="true"] .tab-num { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+  /* Math */
+  .m {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+    font-size: 1.06em;
+    white-space: nowrap;
+  }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; }
+  .rad { border-top: 1px solid currentColor; padding-top: 1px; margin-inline-start: 1px; }
+  .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Times New Roman", serif; font-size: 1.12em; direction: ltr; unicode-bidi: isolate; }
+
+  .eq {
+    direction: ltr;
+    text-align: center;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 1.05rem;
+  }
+  .eq .m { white-space: nowrap; }
+  .eq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .eq-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .eq-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+  /* Concept cards */
+  .concept {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .concept-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .concept-head h3 { margin: 0; font-size: 1.12rem; }
+  .concept-lead { font-size: 0.98rem; margin: 0; max-width: 78ch; }
+  .concept details { background: var(--bg); }
+  .concept p.small { margin: 0; max-width: 80ch; }
+
+  ul.plain { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; max-width: 82ch; }
+
+  .callout-warn {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ft-bg);
+    border: 1px solid var(--ft-border);
+    color: var(--ft-text);
+    font-size: 0.9rem;
+  }
+  .callout-warn strong { color: var(--text); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+  }
+  .fact-k { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .fact-v { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  pre.code {
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  /* Numbered steps with arrows (RTL: right to left) */
+  ol.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    counter-reset: step;
+  }
+  ol.steps li {
+    position: relative;
+    counter-increment: step;
+    padding: 10px 12px 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  ol.steps li strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+  ol.steps li strong::before { content: counter(step) ". "; color: var(--primary); }
+  ol.steps li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Small inline chains inside cards */
+  ol.chain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 4px;
+    font-size: 0.8rem;
+  }
+  ol.chain li {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  ol.chain li:not(:last-child)::after { content: "→"; margin-inline-start: 8px; color: var(--muted); }
+  ol.chain li { display: inline-flex; align-items: center; }
+
+  /* Reading route on the overview */
+  ol.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .route-step {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .route-step:hover { border-color: var(--primary); background: var(--surface-2); }
+  .route-step strong { display: block; font-size: 0.94rem; }
+  .route-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .route-num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* Pipeline arrows */
+  .pipe-arrow {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+  .pipe-arrow::before { content: "→"; }
+
+  /* Stage 2-3 chain */
+  .tts-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .group-title { font-size: 0.86rem; color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+  ol.tts-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  .tts-step {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--surface);
+  }
+  ol.tts-chain .tts-step:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    bottom: -20px;
+    left: 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .tts-step.state-frozen { border-color: var(--frozen-border); background: var(--frozen-bg); }
+  .tts-step.state-ft { border-color: var(--ft-border); background: var(--ft-bg); }
+  .tts-step .tts-block-desc { color: var(--text); margin: 0; }
+  .tts-note { font-size: 0.82rem; color: var(--muted); margin: 0; }
+  .tts-out { font-size: 0.8rem; margin: 0; color: var(--muted); }
+  .tts-out span { font-weight: 700; }
+  .tts-side { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Canvas legend */
+  .legend-canvas { margin-top: 10px; justify-content: center; }
+  .dot-noise { background: #64748b; width: 8px; height: 8px; }
+  .dot-sample { background: #16a34a; }
+  .dot-mode { background: rgba(37, 99, 235, 0.12); border: 1.5px dashed rgba(37, 99, 235, 0.6); }
+  .dot-mean { background: #ef4444; }
+
+  details.notation { background: var(--surface); }
+  details.notation .table-wrap { margin-top: 10px; background: var(--bg); }
+
+  @media (max-width: 600px) {
+    table.ref thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table.ref tr { display: block; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); }
+    table.ref tr:last-child { border-bottom: 0; }
+    table.ref td { display: block; padding: 3px 0; border: 0; white-space: normal; }
+    table.ref td::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  }
+  @media (pointer: coarse) {
+    .action-btn, .seg-btn, a.link-btn, .btn-primary { min-height: 44px; }
+    .sim-radio { padding-block: 6px; }
+  }
+
+  .answers { display: flex; flex-direction: column; gap: 10px; }
+  .answers p { margin: 0; }
+
+  @media (max-width: 960px) {
+    .grid-3, .grid-4, ol.route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.steps li:nth-child(2)::after { content: none; }
+    .tts-layout { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 780px) {
+    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4, .eq-grid { grid-template-columns: 1fr; }
+    .pipeline-track { flex-direction: column; gap: 4px; }
+    .pipeline-track .pipe-node { flex: 0 0 auto; flex-direction: row; align-items: center; }
+    .pipe-arrow { align-self: flex-start; margin-inline-start: 22px; }
+    .pipe-arrow::before { content: "↓"; }
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 14px 48px; gap: 24px; }
+    .header-top { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+    .header-actions { align-self: flex-end; }
+    .tabs-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; }
+    ol.route, ol.steps { grid-template-columns: 1fr; }
+    ol.steps li::after { content: none !important; }
+    .concept { padding: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pipe-node, .theme-toggle, .lang-link, .seg-btn, .action-btn, .tab-btn, .route-step { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="header-top">
+      <div class="header-text">
+        <span class="kicker">Study guide</span>
+        <h1 class="ltr-title">face2voice</h1>
+        <p class="lede">A face image and a sentence go in; speech comes out, in English or Hebrew, in a voice that fits the face. This page explains how each part is built and why, with a simulation you can play with.</p>
+      </div>
+      <div class="header-actions">
+        <a class="lang-link" href="index.html" lang="he" hreflang="he">עברית</a>
+        <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          <span id="themeLabel">Light mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-nav" role="tablist" aria-label="Guide sections, by pipeline stage">
+    <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
+      <span class="tab-num">0</span><span>Overview</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-preprocessing" aria-controls="panel-preprocessing" aria-selected="false" data-tab="preprocessing">
+      <span class="tab-num">1</span><span>Data and encoding</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-stage1" aria-controls="panel-stage1" aria-selected="false" data-tab="stage1">
+      <span class="tab-num">2</span><span>Stage 1: face to voice</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-stage23" aria-controls="panel-stage23" aria-selected="false" data-tab="stage23">
+      <span class="tab-num">3</span><span>Stages 2–3: speech</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
+      <span class="tab-num">4</span><span>Evaluation and questions</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 0: OVERVIEW ==================== -->
+  <section id="panel-overview" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-overview">
+    <div class="section-block">
+      <div class="section-header">
+        <h2>The pipeline, end to end</h2>
+        <p class="muted small">Click a stage to see what goes in, what comes out and what is trained, then jump to the tab that explains it in depth.</p>
+      </div>
+
+      <div class="pipeline-track" role="group" aria-label="Pipeline stages">
+        <button type="button" class="pipe-node" data-node="input" aria-pressed="false">
+          <div>
+            <div class="pipe-title">User input</div>
+            <div class="pipe-sub">Face image + text</div>
+          </div>
+          <span class="badge badge-io">Input</span>
+        </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
+        <button type="button" class="pipe-node" data-node="arcface" aria-pressed="false">
+          <div>
+            <div class="pipe-title">Face encoder</div>
+            <div class="pipe-sub">ArcFace → <span class="m">c</span></div>
+          </div>
+          <span class="badge badge-frozen">Frozen</span>
+        </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
+        <button type="button" class="pipe-node" data-node="stage1" aria-pressed="true">
+          <div>
+            <div class="pipe-title">Stage 1: face to voice</div>
+            <div class="pipe-sub">OT-CFM, DDPM, regression</div>
+          </div>
+          <span class="badge badge-train">Trained from scratch</span>
+        </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
+        <button type="button" class="pipe-node" data-node="emb" aria-pressed="false">
+          <div>
+            <div class="pipe-title">Sampled voice vector</div>
+            <div class="pipe-sub"><span class="m">ê</span>, 512-D, unit norm</div>
+          </div>
+          <span class="badge badge-io">Interface</span>
+        </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
+        <button type="button" class="pipe-node" data-node="stage2" aria-pressed="false">
+          <div>
+            <div class="pipe-title">Stages 2–3: speech</div>
+            <div class="pipe-sub">YourTTS + Phonikud</div>
+          </div>
+          <span class="badge badge-ft">Partly trained</span>
+        </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
+        <button type="button" class="pipe-node" data-node="watermark" aria-pressed="false">
+          <div>
+            <div class="pipe-title">Watermark</div>
+            <div class="pipe-sub">AudioSeal → WAV</div>
+          </div>
+          <span class="badge badge-frozen">Frozen</span>
+        </button>
+      </div>
+
+      <div id="nodeDetail" class="detail-panel" aria-live="polite"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Four kinds of model, without equations</h2>
+        <p class="muted small">The four model families that appear in the project, and the job each one does.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Regression (MLP)</h3>
+            <span class="badge badge-io">1 step</span>
+          </div>
+          <p class="small">Predicts one voice vector straight from the face. When several voices fit the same face, it returns their average: a generic voice that belongs to nobody.</p>
+          <p class="small muted"><strong>In the project:</strong> the Stage 1 baseline that shows why a generative model is needed.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>VAE</h3>
+            <span class="badge badge-io">1 step</span>
+          </div>
+          <p class="small">Compresses a voice into an orderly latent space and reconstructs it in one jump. Very fast, at some cost in sharpness.</p>
+          <p class="small muted"><strong>In the project:</strong> the heart of YourTTS in Stages 2–3.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Diffusion (DDPM)</h3>
+            <span class="badge badge-ft">20–50 steps</span>
+          </div>
+          <p class="small">Adds noise to a voice step by step and learns to remove it. Produces sharp voices, but sampling takes more steps.</p>
+          <p class="small muted"><strong>In the project:</strong> the comparison model in Stage 1.</p>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Flow Matching</h3>
+            <span class="badge badge-train">5–10 steps</span>
+          </div>
+          <p class="small">Learns a velocity field that carries noise to a voice along a nearly straight path. Samples in fewer steps than diffusion, with a simple loss.</p>
+          <p class="small muted"><strong>In the project:</strong> the main Stage 1 model, with CFG.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Suggested reading order</h2>
+        <p class="muted small">Each tab builds on the one before. If you already know generative models, jump straight to tab 2.</p>
+      </div>
+      <ol class="route">
+        <li><button type="button" class="route-step" data-jump="preprocessing"><span class="route-num">1</span><span><strong>Data and encoding</strong><span class="route-sub">How a face and a voice become two 512-D vectors</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage1"><span class="route-num">2</span><span><strong>Stage 1: face to voice</strong><span class="route-sub">Why regression is not enough, how Flow Matching learns, and a simulation</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage23"><span class="route-num">3</span><span><strong>Stages 2–3: speech</strong><span class="route-sub">How YourTTS speaks in the sampled voice, and how it learns Hebrew</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="evaluation"><span class="route-num">4</span><span><strong>Evaluation and questions</strong><span class="route-sub">What is measured, against what, and questions worth being able to answer</span></span></button></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1: DATA ==================== -->
+  <section id="panel-preprocessing" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-preprocessing" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Preparing the data: from a video to two vectors</h2>
+        <p class="muted small">Every face and voice vector is computed once and saved to disk. Stage 1 then trains on 512-D vectors, not on video and audio, and a full run takes minutes.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Face channel: <span class="m">c</span></h3>
+            <span class="badge badge-frozen">ArcFace, frozen</span>
+          </div>
+          <ol class="chain" aria-label="Face channel steps">
+            <li>Video frames</li>
+            <li>Frontality filter</li>
+            <li>Align to 112×112</li>
+            <li>ArcFace</li>
+            <li>Mean over <span class="m">K</span> = 8, normalize</li>
+          </ol>
+          <ul>
+            <li>Frames are filtered on frontality only: <span class="mono">yaw_ratio</span> (nose offset relative to eye distance) up to <span class="mono">0.49</span>, with no blur and no roll threshold. The thresholds were calibrated on 266,441 VoxCeleb2 frames with a 224×224 detector, and hold only for it.</li>
+            <li>Alignment uses 5 landmarks: two eyes, the nose and two mouth corners.</li>
+            <li>The result is one vector per video track, 512-D, unit norm.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Voice channel: <span class="m">e</span></h3>
+            <span class="badge badge-frozen">H/ASP, frozen</span>
+          </div>
+          <ol class="chain" aria-label="Voice channel steps">
+            <li>16 kHz mono audio</li>
+            <li>Silence trimming</li>
+            <li>YourTTS speaker encoder</li>
+            <li>Mean over recordings, normalize</li>
+          </ol>
+          <ul>
+            <li>The encoder is the speaker encoder inside YourTTS, so the vector Stage 1 produces lives exactly in the space the synthesizer expects.</li>
+            <li>There is one vector per speaker, averaged over their recordings. So the number of distinct voices the model learns equals the number of speakers.</li>
+            <li>The encoder itself was trained on VoxCeleb2 dev: it has "heard" the Stage 1 training speakers, but not the test speakers.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <div class="box-head">
+            <h3>Text channel: English and Hebrew</h3>
+            <span class="badge badge-ft">Phonikud for Hebrew</span>
+          </div>
+          <ol class="chain" aria-label="Hebrew text channel steps">
+            <li>Hebrew without niqqud</li>
+            <li>Phonikud: diacritics and stress</li>
+            <li>Stressed IPA phonemes</li>
+          </ol>
+          <ul>
+            <li>English needs no conversion: the YourTTS checkpoint reads raw characters.</li>
+            <li>SASPEECH transcripts come with automatic niqqud (Nakdimon). It is stripped and Phonikud re-diacritizes, because the demo receives Hebrew without niqqud, and training and inference must see the same kind of input.</li>
+            <li>IPA symbols that YourTTS lacks get a new embedding row, initialized from the closest trained symbol. Details in tab 3.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Datasets</h2>
+        <p class="muted small">Each dataset has one job in the pipeline. Every record in all of them uses the same schema, so each stage connects to the next without manual glue.</p>
+      </div>
+
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Datasets (scrollable)">
+        <table class="ref">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">What is used</th><th scope="col">Role</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Dataset">VoxCeleb2</td><td data-label="What is used">5,994 dev speakers, up to 10 clips each (one per video). The official 118 test speakers are kept for testing.</td><td data-label="Role">Face–voice pairs for training Stage 1 and for evaluating on unseen people. The official source no longer distributes it.</td></tr>
+            <tr><td data-label="Dataset">LibriTTS-R</td><td data-label="What is used"><span class="nowrap">train-clean-100</span> only: 247 speakers. (The whole dataset's speaker file lists 2,484.)</td><td data-label="Role">A multi-speaker English anchor in the Stage 3 mixed batches, and English test sentences.</td></tr>
+            <tr><td data-label="Dataset">SASPEECH</td><td data-label="What is used">One speaker, 44.1 kHz converted to 16 kHz. About 4 hours with hand-checked transcripts, and about 26 more with automatic Whisper transcripts.</td><td data-label="Role">Teaching Hebrew and measuring CER. Training starts from the hand-checked part, because automatic transcription errors mix with G2P errors.</td></tr>
+            <tr><td data-label="Dataset">LRS3-TED</td><td data-label="What is used">May not be included: its official distribution is gone too.</td><td data-label="Role">Planned for a cross-dataset check. Without it, any comparison with Face-TTS's numbers is across datasets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-box">
+        <h3>Shared schema fields</h3>
+        <div class="schema-bar">
+          <span class="schema-field mono">utterance_id</span>
+          <span class="schema-field mono">speaker_id</span>
+          <span class="schema-field mono">audio_path</span>
+          <span class="schema-field mono">text</span>
+          <span class="schema-field mono">language (en/he)</span>
+          <span class="schema-field mono">face_emb_path</span>
+          <span class="schema-field mono">voice_emb_path</span>
+        </div>
+        <p class="small muted">Train, validation and test are split by speaker, not by sentence, and the code refuses to load a speaker that appears in two splits. Such a leak would inflate every metric that compares voices.</p>
+      </div>
+    </div>
+  </section>
+  <!-- ==================== TAB 2: STAGE 1 ==================== -->
+  <section id="panel-stage1" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage1" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Why a generative model and not regression?</h2>
+        <p class="muted small">
+          Several different voices fit the same face. Regression returns their average, which is nobody's voice. A generative model samples one of them each time.
+          Switch between the three models and see where the samples land. This is a 2-D picture of a 512-D space.
+        </p>
+        <p class="callout-note">
+          This picture was drawn by hand to explain the idea; it is not model output. The simulation below it is computed exactly.
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <div class="canvas-frame">
+          <canvas id="stage1Canvas" width="600" height="390" role="img" aria-label="2-D illustration of sampling voice vectors from the space of plausible voices for one face"></canvas>
+          <div class="legend legend-canvas" role="group" aria-label="Illustration legend">
+            <span class="legend-item"><span class="dot dot-noise" aria-hidden="true"></span>Starting point in noise</span>
+            <span class="legend-item"><span class="dot dot-sample" aria-hidden="true"></span>Sampled voice</span>
+            <span class="legend-item"><span class="dot dot-mode" aria-hidden="true"></span>Region of a real voice</span>
+            <span class="legend-item"><span class="dot dot-mean" aria-hidden="true"></span>The average</span>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <div class="seg-group" role="group" aria-label="Stage 1 model">
+            <button type="button" class="seg-btn" data-model="regression" aria-pressed="false">Regression (MLP)</button>
+            <button type="button" class="seg-btn" data-model="ddim" aria-pressed="false">Diffusion (DDIM)</button>
+            <button type="button" class="seg-btn" data-model="cfm" aria-pressed="true">OT-CFM + CFG</button>
+          </div>
+
+          <div id="cfgControl" class="control-box">
+            <div class="control-top">
+              <span id="cfgLabel">Guidance strength (CFG, <span class="m">γ</span>)</span>
+              <span id="cfgOut" class="mono">1.0</span>
+            </div>
+            <div class="seg-group" role="group" aria-labelledby="cfgLabel">
+              <button type="button" class="seg-btn mono" data-cfg="0" aria-pressed="false">0</button>
+              <button type="button" class="seg-btn mono" data-cfg="1" aria-pressed="true">1</button>
+              <button type="button" class="seg-btn mono" data-cfg="2" aria-pressed="false">2</button>
+              <button type="button" class="seg-btn mono" data-cfg="4" aria-pressed="false">4</button>
+            </div>
+            <div class="small muted">Low values give more variety between voices. High values pull the samples toward the voice that fits the face best. These are the values of the project's CFG sweep: 0, 1, 2, 4.</div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="resampleBtn" class="action-btn">Sample 8 new voices</button>
+            <button type="button" id="togglePathsBtn" class="action-btn" aria-pressed="true">Hide paths</button>
+          </div>
+
+          <div id="modelExplain" class="panel-box" aria-live="polite"></div>
+
+          <div class="stat-row" aria-live="polite">
+            <div class="stat-item">
+              <span class="stat-label">Sampling steps in the project</span>
+              <span id="statSteps" class="stat-val">5–10 Euler steps</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Variety among the 8 samples</span>
+              <span id="statDiv" class="stat-val">Balanced</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="flow-sim-section">
+      <div class="section-header">
+        <h2>Simulation: Flow Matching on two moons</h2>
+        <p class="muted small">
+          The data is a mixture of 20 Gaussians shaped as two moons, A and B. The velocity field is computed exactly from the formula, with no network and no training error, so what you see is the method itself: the number of steps, a deterministic versus a noisy sampler, and CFG.
+        </p>
+        <div class="legend" role="group" aria-label="Simulation legend">
+          <span class="legend-item"><span class="dot dot-a" aria-hidden="true"></span>Moon A (top), blue</span>
+          <span class="legend-item"><span class="dot dot-b" aria-hidden="true"></span>Moon B (bottom), orange</span>
+          <span class="legend-item"><span class="dot dot-off" aria-hidden="true"></span>Hollow ring: landed off the data</span>
+        </div>
+        <div class="link-row">
+          <a class="link-btn" href="flow-matching-sim.html">Standalone version (Hebrew)</a>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-canvas-box">
+          <canvas id="fmCv" role="img" aria-describedby="fmStats"></canvas>
+          <div class="sim-bar">
+            <label class="sim-time-label">
+              <span>Time <span class="m">t</span></span>
+              <input id="fmTview" type="range" min="0" max="1" step="0.01" value="1">
+              <span id="fmTviewOut" class="mono" style="min-width:38px;">1.00</span>
+            </label>
+            <button id="fmPlay" type="button" class="btn-primary">Play animation</button>
+            <button id="fmReseed" type="button" class="action-btn">New noise</button>
+          </div>
+          <p class="small muted">
+            At <span class="m">t = 0</span> Gaussian noise, at <span class="m">t = 1</span> data. Filled dot: the sample landed on a moon. Hollow ring: it landed off the data (more than 3 standard deviations away).
+          </p>
+        </div>
+
+        <div class="sim-controls" aria-label="Flow Matching simulation settings">
+          <fieldset>
+            <legend>Sampler</legend>
+            <label class="sim-radio"><input type="radio" name="fmSampler" value="ode" checked> ODE (deterministic, like Flow Matching and DDIM)</label>
+            <label class="sim-radio"><input type="radio" name="fmSampler" value="sde"> SDE (adds noise at every step, much like DDPM)</label>
+          </fieldset>
+
+          <label class="sim-range-label" id="fmEtaWrap">
+            <span class="sim-range-top"><span>SDE noise strength <span class="m">η</span></span><span id="fmEtaOut" class="mono">1.0</span></span>
+            <input id="fmEta" type="range" min="0" max="3" step="0.1" value="1">
+          </label>
+
+          <label class="sim-range-label">
+            <span class="sim-range-top"><span>Steps</span><span id="fmStepsOut" class="mono">32</span></span>
+            <input id="fmSteps" type="range" min="0" max="7" step="1" value="5" aria-describedby="fmStepsHint">
+            <span id="fmStepsHint" class="small muted mono">1, 2, 4, 8, 16, 32, 64, 128</span>
+          </label>
+
+          <fieldset>
+            <legend>Conditioning (what to ask the model for)</legend>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="none" checked> No conditioning</label>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="0"> Moon A only (top)</label>
+            <label class="sim-radio"><input type="radio" name="fmCls" value="1"> Moon B only (bottom)</label>
+          </fieldset>
+
+          <label class="sim-range-label" id="fmGammaWrap">
+            <span class="sim-range-top"><span>CFG scale <span class="m">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
+            <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0">
+            <span class="small muted"><span class="m">w̃ = (1 + γ)·w(x, t | c) − γ·w(x, t | ∅)</span></span>
+            <span class="small muted">Convention here: <span class="m">γ = 0</span> is a plain conditional model.</span>
+          </label>
+
+          <fieldset>
+            <legend>Show</legend>
+            <label class="sim-radio"><input id="fmShowTraj" type="checkbox" checked> Paths</label>
+            <label class="sim-radio"><input id="fmShowField" type="checkbox"> Velocity field at time <span class="m">t</span></label>
+            <label class="sim-radio"><input id="fmShowData" type="checkbox" checked> Real samples</label>
+          </fieldset>
+
+          <label class="sim-range-label">
+            <span class="sim-range-top"><span>Samples</span><span id="fmNOut" class="mono">400</span></span>
+            <input id="fmN" type="range" min="50" max="1500" step="50" value="400">
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel-box">
+          <h3>Metrics on the current samples</h3>
+          <dl id="fmStats" class="sim-stats-dl" aria-live="polite"></dl>
+          <p class="small muted">"Coverage" is how many of the requested moon's 10 components (or all 20 without conditioning) got at least one sample. It is a simple measure of variety. Even perfect sampling from a 2-D Gaussian lands beyond 3 standard deviations about 1% of the time (<span class="m">e<sup>−4.5</sup> ≈ 1.1%</span>), so "off the data" never reaches zero.</p>
+        </div>
+
+        <div class="panel-box">
+          <h3>Experiments to try here</h3>
+          <ol class="sim-exp-list">
+            <li><strong>One step:</strong> set the number of steps to 1. Where do all the samples land, and why?</li>
+            <li><strong>4 versus 32:</strong> how many steps does it take for "off the data" to drop to almost zero?</li>
+            <li><strong>Curved paths:</strong> move <span class="m">t</span> and show the velocity field. Why are the paths curved even though training used straight lines?</li>
+            <li><strong>CFG sweep:</strong> pick moon A and go through <span class="m">γ = 0, 1, 2, 4</span>, then <span class="mono">8</span>. What happens to coverage and accuracy?</li>
+            <li><strong>ODE versus SDE:</strong> compare them at 128 steps and at 8 steps.</li>
+          </ol>
+        </div>
+      </div>
+
+      <details>
+        <summary>What the experiments should show (values from the simulation with about 1,500 samples; with 400 your numbers will move a little)</summary>
+        <div class="answers">
+          <p><strong>1. One step:</strong> without conditioning every sample lands on one point, the data mean <span class="mono">(0, 0)</span>: 100% off the data and coverage <span class="mono">0/20</span>. At <span class="m">t = 0</span> the point is pure noise that does not depend on the data, so the average velocity is <span class="m">E[x<sub>1</sub>] − x</span>, and an Euler step of length 1 lands exactly on <span class="m">E[x<sub>1</sub>]</span>. Conditioned on moon A, everything lands on the moon's mean, about <span class="mono">(−0.8, 0.5)</span>, which is close to the tip of moon B: "off the data" is 0% but "on target" is also 0%. It is the same problem as regression: an average of possible voices is not a possible voice.</p>
+          <p><strong>2. 4 versus 32:</strong> "off the data" falls roughly like this: 4 steps 11%, 8 steps 3.4%, 16 steps 0.8%, 32 steps 0.7%. After about 16 steps it reaches the floor of about 1%, not zero.</p>
+          <p><strong>3. Curved paths:</strong> training uses straight lines between (noise, data) pairs, but the field at a point <span class="m">x</span> is the average of all the lines that pass through it. Where many lines cross, the average points somewhere in between, not straight at one moon. The path would be straight only if the data were a single point.</p>
+          <p><strong>4. CFG sweep on moon A (32 steps, ODE):</strong> coverage falls <span class="mono">10, 10, 9, 7, 5</span> out of 10 for <span class="m">γ = 0, 1, 2, 4, 8</span>. "On target" barely moves (98.5–99.7% up to <span class="m">γ = 4</span>), because accuracy is already saturated, and at the end it drops to 92% with 8% off the data at <span class="m">γ = 8</span>. The samples drift to the far end of moon A (mean <span class="m">x</span> moves from −0.8 to −2.2), away from moon B. This is the same tension between fit and variety that the project tests at <span class="m">γ ∈ {0, 1, 2, 4}</span>, with diversity as the main measure.</p>
+          <p><strong>5. ODE versus SDE:</strong> with <span class="m">η = 1</span> at 8 steps, SDE gives about 1.9% off the data against about 3.4% for ODE; at 128 steps about 0.5% against about 0.9%. The SDE's noise corrects part of the discretization error when there are few steps, and in exchange there is no longer a one-to-one match between starting noise and voice.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>How the simulation is computed (the exact math)</summary>
+        <p>The probability path: <span class="m">x<sub>t</sub> = t·x<sub>1</sub> + (1 − t)·ε</span> with <span class="m">ε ~ 𝒩(0, I)</span> (the <span class="m">z</span> of the rest of the page) and <span class="m">σ<sub>min</sub> = 0</span>. For each component <span class="m">k</span> with center <span class="m">μ<sub>k</sub></span> and standard deviation <span class="m">s</span>, <span class="m">x<sub>t</sub> | k ~ 𝒩(t·μ<sub>k</sub>, v<sub>t</sub>·I)</span>, where <span class="m">v<sub>t</sub> = t<sup>2</sup>s<sup>2</sup> + (1 − t)<sup>2</sup></span>.</p>
+        <div class="eq"><span class="m">u<sub>k</sub>(x) = μ<sub>k</sub> + ((t·s<sup>2</sup> − (1 − t)) / v<sub>t</sub>)·(x − t·μ<sub>k</sub>)</span></div>
+        <p>That is the velocity of a single component. The full field is their average, weighted by each component's posterior probability at the point <span class="m">x</span>. The SDE is <span class="m">dx = [u + ½σ<sub>t</sub><sup>2</sup>·∇log p<sub>t</sub>] dt + σ<sub>t</sub> dW</span> with <span class="m">σ<sub>t</sub> = η(1 − t)</span>.</p>
+        <p>Velocity and score are linked on this path: <span class="m">∇log p<sub>t</sub>(x) = (t·u<sub>t</sub>(x) − x) / (1 − t)</span>, and conversely <span class="m">u<sub>t</sub>(x) = (x + (1 − t)·∇log p<sub>t</sub>(x)) / t</span>. Each can be turned into the other, which is what makes an SDE possible from a velocity field. The identity was checked numerically on the simulation's field, with an error of about <span class="m">10<sup>−14</sup></span>.</p>
+        <p>Limits: here the field comes from the formula, with no network. A trained network has approximation error, and the space has 512 dimensions, not 2, but the structure of sampling and the tension between steps, noise and CFG are the same.</p>
+      </details>
+    </div>
+
+    <div class="section-block" id="stage1-inside">
+      <div class="section-header">
+        <h2>How Stage 1 works inside</h2>
+        <p class="muted small">Three models take the same face vector <span class="m">c</span> and return a voice vector <span class="m">ê</span>. They share one network of the same size, so the only difference between them is how they learn.</p>
+      </div>
+
+      <details class="notation">
+        <summary>Notation</summary>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Notation (scrollable)">
+          <table class="ref">
+            <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Note</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Symbol"><span class="m">c</span></td><td data-label="Meaning">Face vector: ArcFace, mean over 8 frames, unit norm</td><td data-label="Note">Stage 1's condition</td></tr>
+              <tr><td data-label="Symbol"><span class="m">e</span></td><td data-label="Meaning">True voice vector: H/ASP, mean over the speaker's recordings, unit norm</td><td data-label="Note">The training target</td></tr>
+              <tr><td data-label="Symbol"><span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span></td><td data-label="Meaning">Sampled voice vector, after normalization</td><td data-label="Note">The input to YourTTS</td></tr>
+              <tr><td data-label="Symbol"><span class="m">z ~ 𝒩(0, I)</span></td><td data-label="Meaning">Gaussian noise in <span class="m">ℝ<sup>512</sup></span></td><td data-label="Note">Where sampling starts</td></tr>
+              <tr><td data-label="Symbol"><span class="m">τ</span>, <span class="m">t</span></td><td data-label="Meaning">Time. In Flow Matching <span class="m">τ = 0</span> is noise, <span class="m">τ = 1</span> is a voice</td><td data-label="Note">In DDPM the other way round: <span class="m">t = 0</span> voice, <span class="m">t = T</span> noise</td></tr>
+              <tr><td data-label="Symbol"><span class="m">w<sub>ψ</sub>(e<sub>τ</sub>, τ | c)</span></td><td data-label="Meaning">The CFM velocity network</td><td data-label="Note">512-D output</td></tr>
+              <tr><td data-label="Symbol"><span class="m">v̂<sub>φ</sub>(e<sub>t</sub>, t | c)</span></td><td data-label="Meaning">The DDPM network, which predicts <span class="m">v</span></td><td data-label="Note">Defined in the DDPM card</td></tr>
+              <tr><td data-label="Symbol"><span class="m">g<sub>ω</sub>(c)</span></td><td data-label="Meaning">The baseline: regression</td><td data-label="Note">No noise and no time</td></tr>
+              <tr><td data-label="Symbol"><span class="m">γ ≥ 0</span>, <span class="m">∅</span></td><td data-label="Meaning">CFG strength, and "no face"</td><td data-label="Note"><span class="m">γ = 0</span> is a plain conditional model</td></tr>
+              <tr><td data-label="Symbol"><span class="m">ᾱ<sub>t</sub></span></td><td data-label="Meaning">How much of the voice is left at time <span class="m">t</span> on the cosine schedule</td><td data-label="Note"><span class="m">ᾱ<sub>0</sub> ≈ 1</span>, <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The main model: OT-CFM</h3>
+          <span class="badge badge-train">5–10 steps</span>
+        </div>
+        <p class="concept-lead">Learn a velocity field that moves a point of noise to a voice vector, given a face. Training only ever sees straight lines between noise and voice. Sampling follows the field in a few steps.</p>
+
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">The path from noise to voice</span>
+            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">The loss</span>
+            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
+          </div>
+        </div>
+        <p class="small">The target <span class="m">e − (1 − σ<sub>min</sub>)z</span> is simply the path's derivative with respect to <span class="m">τ</span>: the direction and speed of the straight line from <span class="m">z</span> to <span class="m">e</span>. It is constant along the whole line.</p>
+
+        <ol class="steps" aria-label="One training step">
+          <li><strong>Draw</strong>a pair <span class="m">(c, e)</span>, noise <span class="m">z</span> and a time <span class="m">τ ~ U[0, 1]</span></li>
+          <li><strong>Compute</strong>the point <span class="m">e<sub>τ</sub></span> on the line</li>
+          <li><strong>The network predicts</strong>a velocity at <span class="m">e<sub>τ</sub></span>, given <span class="m">c</span></li>
+          <li><strong>Compare</strong>with the line's velocity and update the weights</li>
+        </ol>
+
+        <p class="small"><strong>Sampling:</strong> start from <span class="m">z</span>, take 5–10 Euler steps from <span class="m">τ = 0</span> to <span class="m">τ = 1</span>, and normalize: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
+
+        <div class="facts">
+          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
+          <div><span class="fact-k">Scaling of <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> before training</span></div>
+          <div><span class="fact-k">Minimum network width</span><span class="fact-v">512</span></div>
+        </div>
+
+        <details>
+          <summary>Why multiply <span class="m">e</span> by <span class="m">√512</span>?</summary>
+          <p>A unit vector in 512 dimensions has coordinates of about 0.044, while the noise's coordinates are about 1. Without scaling, the voice is almost drowned in noise for most of the path. Scaling gives voice and noise the same size, and the normalization at the end of sampling undoes it. This is the project's choice, not the paper's. The DDPM uses it too.</p>
+        </details>
+        <details>
+          <summary>Why must the network be at least 512 wide?</summary>
+          <p>The velocity contains <span class="m">−z</span>, a full 512-D copy of the input. A narrower network cannot pass it through, and training longer does not fix that. So the code refuses widths below 512, which limits the trade-off between depth and width within the 14M-parameter budget.</p>
+        </details>
+        <details>
+          <summary>Training used straight lines, so why are the sampling paths curved, and why is one step the same as regression?</summary>
+          <p>The field the network learns at a point <span class="m">x</span> is the average of the velocities of all the lines that pass through it at time <span class="m">τ</span>. Where many lines cross, the average points somewhere in between, so the path bends. The path would be straight only if each face had a single voice.</p>
+          <p>At <span class="m">τ = 0</span> the point is noise that does not depend on the voice, so the velocity is <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, and one Euler step lands on <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: the conditional mean. That is exactly what regression learns. So the number of steps is a trade-off between run time and the ability to move away from the mean. You can see both in the simulation above, with one step and with the velocity field shown.</p>
+        </details>
+        <details>
+          <summary>What does OT mean here, and what does it not mean?</summary>
+          <p>It means the conditional Optimal Transport path of Lipman et al.: for each pair <span class="m">(z, e)</span> the path is a straight line, and the mean and standard deviation change linearly in time. It is not the minibatch OT coupling of Tong et al., where noise is matched to voices inside a batch by solving a transport plan. Here pairs are drawn independently; the smarter coupling could be future work.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The comparison model: DDPM with DDIM sampling</h3>
+          <span class="badge badge-ft">20 or 50 steps</span>
+        </div>
+        <p class="concept-lead">Add noise to the voice gradually on a fixed schedule, and train a network to undo it. To sample, start from pure noise and walk backwards.</p>
+
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">Adding noise at time <span class="m">t</span></span>
+            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">What the network predicts</span>
+            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
+          </div>
+        </div>
+        <p class="small">The voice is recovered from the prediction: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. The schedule is the cosine schedule of Nichol and Dhariwal (2021) with <span class="m">T = 1000</span>. Sampling is DDIM with no added noise, so it is deterministic: the same starting noise always gives the same voice.</p>
+
+        <div class="callout-warn">
+          <strong>A change from the preliminary report:</strong> the report describes a network that predicts the noise <span class="m">ε</span>. The project moved to predicting <span class="m">v</span> (Salimans and Ho, 2022). Recovering the voice from <span class="m">ε̂</span> divides by <span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, and at the end of the cosine schedule <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. There, any prediction error is magnified about 20,000 times, exactly at the stage where the face has to decide which voice comes out. With <span class="m">v</span> there is no such division.
+        </div>
+
+        <details>
+          <summary>How does denoising relate to the score?</summary>
+          <p>The score is <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: the direction in which the density of noisy voices rises fastest. By Tweedie's formula, the best prediction of the noise is <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. So a network that learns to denoise is learning the score, up to scale, and <span class="m">v</span> is a linear combination of the same quantities. The Flow Matching velocity field is also tied to the score by a closed formula; the identity is in "How the simulation is computed" above.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The shared network: a residual MLP with FiLM</h3>
+          <span class="badge badge-io">About 14M parameters</span>
+        </div>
+        <p class="concept-lead">All three models use the same network, at almost the same size, so the comparison between them is fair. The face and the time do not enter as plain inputs; they modulate every block from the inside.</p>
+<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
+cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
+6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
+      scale, shift = Linear(cond)
+out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
+        <div class="facts">
+          <div><span class="fact-k">Depth</span><span class="fact-v">6 blocks</span></div>
+          <div><span class="fact-k">Width</span><span class="fact-v">603 (CFM, DDPM), 614 (regression)</span></div>
+          <div><span class="fact-k">Parameters</span><span class="fact-v">13,989,395 vs 13,995,142</span></div>
+          <div><span class="fact-k">Time embedding</span><span class="fact-v">256: 128 frequencies × sin/cos</span></div>
+        </div>
+        <ul class="plain">
+          <li><strong>FiLM:</strong> the face and time produce a <span class="mono">scale</span> and a <span class="mono">shift</span> for every block. That projection and each block's last layer start at zero, so at the start of training every block is the identity.</li>
+          <li><strong>Matched size:</strong> regression has no time network and no "no face" vector, so its width is solved again to reach the same parameter count. The difference is 0.04%.</li>
+          <li><strong>Regression:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, with <span class="m">c</span> as both the input and the condition. The loss is squared Euclidean distance plus cosine distance. For two unit vectors <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, so the whole loss is <span class="m">3(1 − cos)</span>: one objective, not two.</li>
+        </ul>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>Conditioning and Classifier-Free Guidance</h3>
+          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
+        </div>
+        <p class="concept-lead">The same network learns both with a face and without one. At sampling time the difference between the two is exaggerated, so the face has more influence on the voice.</p>
+        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
+        <ul class="plain">
+          <li><strong>In training:</strong> with probability 0.1, <span class="m">c</span> is replaced by a learned "no face" vector. So one network learns both a conditional and an unconditional field. The DDPM uses the same mechanism, applied to the network's output.</li>
+          <li><strong>The cost:</strong> two network evaluations per step, and less variety as <span class="m">γ</span> grows. The sweep over <span class="m">γ</span> measures the trade-off between fitting the face and variety.</li>
+          <li><strong>Convention:</strong> here <span class="m">γ = 0</span> is a plain conditional model. Some papers write <span class="m">w = 1 + γ</span>, where the matching value is 1.</li>
+        </ul>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>How the weights are chosen</h3>
+          <span class="badge badge-io">By the samples, not by the loss</span>
+        </div>
+        <p class="concept-lead">In a generative model, a low loss does not mean good voices. Early in training the loss falls because the network learns the average flow from noise to voice, while its voices still ignore the face.</p>
+        <ul class="plain">
+          <li>At every evaluation one voice is sampled per validation clip, and the <span class="mono">margin</span> is computed: the cosine to the true voice minus the mean cosine to the other validation speakers' voices.</li>
+          <li>Any answer that ignores the face, the average voice included, scores a margin of zero. So it measures how much the face actually steers the voice.</li>
+          <li>The step with the highest margin on the validation speakers is kept, and results are reported on the test speakers. Averaged over speakers, it is exactly the "SECS gain over a random face" metric in tab 4.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+  <!-- ==================== TAB 3: STAGES 2-3 ==================== -->
+  <section id="panel-stage23" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage23" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Stages 2–3: how YourTTS speaks in the sampled voice, Hebrew included</h2>
+        <p class="muted small">
+          YourTTS takes text and a speaker vector and returns speech in that vector's voice. In English it is used as is. In Hebrew, SASPEECH has a single speaker, so only the language-related parts are trained, and everything tied to speaker identity stays frozen.
+          Switch language to see what gets updated.
+        </p>
+      </div>
+
+      <div class="seg-group" style="max-width:360px;" role="group" aria-label="Synthesis language">
+        <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">English (Stage 2)</button>
+        <button type="button" class="seg-btn" data-lang="he" aria-pressed="false">Hebrew (Stage 3)</button>
+      </div>
+
+      <div id="langSummary" class="callout" aria-live="polite"></div>
+
+      <div class="tts-layout">
+        <div>
+          <h3 class="group-title">At inference, in order</h3>
+          <ol id="ttsChain" class="tts-chain" aria-live="polite"></ol>
+        </div>
+        <div>
+          <h3 class="group-title">Training only</h3>
+          <div id="ttsTrainOnly" class="tts-side" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Inside YourTTS</h2>
+        <p class="muted small">YourTTS is built on VITS: a conditional VAE with a normalizing flow, a stochastic duration predictor and a HiFi-GAN decoder.</p>
+      </div>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>VITS as a conditional VAE</h3>
+        </div>
+        <p class="concept-lead">In training, two encoders have to meet in the same latent space: one sees the recording, the other sees only the text. The decoder learns to turn that space into a waveform.</p>
+        <div class="eq"><span class="m">log p(x | text) ≥ 𝔼<sub>q(z|x)</sub>[log p(x | z)] − KL( q(z | x) ‖ p(z | text) )</span></div>
+        <ul class="plain">
+          <li><strong><span class="m">q(z | x)</span>:</strong> the posterior encoder encodes the spectrogram of a real recording.</li>
+          <li><strong><span class="m">p(x | z)</span>:</strong> the decoder, HiFi-GAN, turns <span class="m">z</span> into a waveform. It was originally trained with a reconstruction loss and an adversarial loss.</li>
+          <li><strong><span class="m">p(z | text)</span>:</strong> the prior. The text encoder gives a Gaussian per symbol, the flow makes it more flexible, and the duration predictor decides how many frames each symbol takes.</li>
+        </ul>
+        <p class="small"><strong>What this means for Hebrew:</strong> the decoder and the posterior encoder are frozen, so the reconstruction and adversarial losses have nothing to train and are switched off. What is left is the KL loss and the duration loss, which train only the text side. In other words: the decoder already knows how to turn <span class="m">z</span> into any speaker's voice, and only the text side is taught to reach the right <span class="m">z</span> when the text is Hebrew.</p>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>Normalizing flows, and how they relate to Flow Matching</h3>
+        </div>
+        <p class="concept-lead">A flow is an invertible function. If you know the density on one side, you can compute it exactly on the other.</p>
+        <div class="eq"><span class="m">z<sub>p</sub> = f(z), &nbsp; log q(z) = log p(z<sub>p</sub>) + log |det ∂f/∂z|</span></div>
+        <ul class="plain">
+          <li>In VITS, <span class="m">f</span> is built from invertible layers, and lets the simple text prior (a Gaussian per symbol) describe a more complicated distribution. At inference it runs in reverse: from a sample of the prior to the space the decoder understands.</li>
+          <li>Stage 1's Flow Matching also builds an invertible map from noise to data, but in continuous time: a velocity is learned by plain regression, with no determinant to compute and no restriction to invertible layers. Invertibility comes from solving the differential equation.</li>
+        </ul>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>Hebrew IPA symbols</h3>
+          <span class="badge badge-ft">7 new rows</span>
+        </div>
+        <p class="concept-lead">Hebrew text uses 31 IPA symbols. 23 already exist in YourTTS, and seven get a new embedding row, initialized from the closest trained symbol so that training does not start from scratch.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="New IPA symbols (scrollable)">
+          <table class="ref">
+            <thead><tr><th scope="col">Symbol</th><th scope="col">Initialized from</th><th scope="col">Why</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Symbol"><span class="ipa">ˈ</span> stress</td><td data-label="Initialized from"><span class="mono">&lt;BLNK&gt;</span></td><td data-label="Why">It has no sound of its own. The blank sits between every two symbols and is learned as silence.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">ʔ</span> glottal stop</td><td data-label="Initialized from">apostrophe <span class="mono">'</span></td><td data-label="Why">No letter spells it, and it is often dropped in speech, so it starts close to silent.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">ʁ</span></td><td data-label="Initialized from"><span class="mono">r</span></td><td data-label="Why">The French r, which YourTTS already learned.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">ʃ</span> (sh)</td><td data-label="Initialized from"><span class="mono">s</span></td><td data-label="Why">The closest single trained letter; English and French spell it with two.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">χ</span> (ch as in Bach)</td><td data-label="Initialized from"><span class="mono">h</span></td><td data-label="Why">The closest trained voiceless back fricative.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">ɡ</span></td><td data-label="Initialized from"><span class="mono">g</span></td><td data-label="Why">The same sound; only the character code differs.</td></tr>
+              <tr><td data-label="Symbol"><span class="ipa">ʒ</span> (zh)</td><td data-label="Initialized from"><span class="mono">j</span></td><td data-label="Why">Exactly the sound of j in French and Portuguese.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">One more trap: in IPA, <span class="ipa">j</span> is the y of "yes", but YourTTS learned the letter j as in "jam". So Hebrew writes it as <span class="mono">y</span>. Hebrew also gets a new language ID, <span class="mono">he</span>, with a 4-D embedding like the other languages.</p>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>Watermark: AudioSeal</h3>
+          <span class="badge badge-frozen">On every output</span>
+        </div>
+        <p class="concept-lead">Every file the system writes carries an inaudible watermark, so that it can later be identified as synthetic.</p>
+        <ul class="plain">
+          <li>The watermark carries a 16-bit message. Right after marking, AudioSeal's detector checks the file, and a voice whose watermark is not found is never written to disk.</li>
+          <li>It is part of the answer to the risk of voice impersonation, together with framing the task as sampling a plausible voice rather than recovering the real one.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: EVALUATION ==================== -->
+  <section id="panel-evaluation" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-evaluation" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Quantitative targets per stage</h2>
+        <p class="muted small">The targets set in the preliminary report for each stage.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel-box">
+          <h3>Stage 1: face to voice</h3>
+          <ul>
+            <li>Gender agreement between face and voice: at least <span class="mono">90%</span>.</li>
+            <li>Speaker similarity (SECS) at least <span class="mono">0.12</span> higher than with a random face.</li>
+            <li>5-way face–voice matching: at least <span class="mono">35%</span> (chance is <span class="mono">20%</span>).</li>
+            <li>The main model is more diverse than regression, and at least on par with DDIM, at 10 ODE steps or fewer.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <h3>Stage 2: English speech</h3>
+          <ul>
+            <li>YourTTS runs fully frozen on the sampled voice vectors.</li>
+            <li>Naturalness (UTMOS) of at least <span class="mono">3.5</span>.</li>
+            <li>Word error rate (Whisper WER) of at most <span class="mono">6%</span> on LibriTTS-R test sentences.</li>
+          </ul>
+        </article>
+
+        <article class="panel-box">
+          <h3>Stage 3: Hebrew and identity</h3>
+          <ul>
+            <li>Hebrew character error rate (SASPEECH CER) of at most <span class="mono">12%</span>.</li>
+            <li>English naturalness (UTMOS) drops by at most <span class="mono">0.15</span> after the joint training.</li>
+            <li>Speaker identity kept between English and Hebrew for the same voice vector (EN–HE SECS): at least <span class="mono">0.72</span>.</li>
+            <li>Gender agreement in Hebrew within <span class="mono">5%</span> of English.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>How each metric is computed</h2>
+        <p class="muted small">Stage 1 metrics are computed directly on the vector <span class="m">ê</span>, before any speech is synthesized, so they are cheap and can run on every model and every sampler setting. Every score is computed per speaker first and then averaged over speakers, so a speaker with many clips does not weigh more.</p>
+      </div>
+
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Metric definitions (scrollable)">
+        <table class="ref">
+          <thead><tr><th scope="col">Metric</th><th scope="col">How it is computed</th><th scope="col">Chance / reference</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Metric">SECS</td><td data-label="How it is computed">Cosine between <span class="m">ê</span> and the speaker's true voice vector.</td><td data-label="Chance / reference">An average voice alone already scores high, so this number is never reported on its own.</td></tr>
+            <tr><td data-label="Metric">Gain over a random face</td><td data-label="How it is computed">SECS minus the SECS of the voices the model produces for other people's faces, against the same true voice. Averaged over all other speakers, with no random draw.</td><td data-label="Chance / reference">0 for any answer that ignores the face. Target: at least 0.12.</td></tr>
+            <tr><td data-label="Metric">Same, within gender</td><td data-label="How it is computed">As above, but only against speakers of the same gender. The project's addition: does the model know more about the voice than its gender?</td><td data-label="Chance / reference">0</td></tr>
+            <tr><td data-label="Metric">Top-1 / Top-5</td><td data-label="How it is computed">Rank all true voices in the split by closeness to <span class="m">ê</span>. A hit: the right voice is among the <span class="m">k</span> closest.</td><td data-label="Chance / reference"><span class="m">k / S</span>, with <span class="m">S</span> the number of speakers in the split</td></tr>
+            <tr><td data-label="Metric">5-way matching</td><td data-label="How it is computed">The right voice plus 4 random voices of other speakers: the probability that <span class="m">ê</span> is closest to the right one. Computed exactly from the rank, without drawing.</td><td data-label="Chance / reference">20%. Target: at least 35%.</td></tr>
+            <tr><td data-label="Metric">Diversity</td><td data-label="How it is computed">Sample 8 voices per face: 1 minus the mean cosine between two different samples. Swept over <span class="m">γ ∈ {0, 1, 2, 4}</span> and plotted together with fit.</td><td data-label="Chance / reference">0 for regression. Scale: the diversity between real voices of different speakers.</td></tr>
+            <tr><td data-label="Metric">Gender agreement</td><td data-label="How it is computed">On audio: a gender classifier on the synthesized speech, against the gender of the face's owner. Reported separately by gender and age.</td><td data-label="Chance / reference">Target: at least 90%. In Hebrew: no more than 5% below English.</td></tr>
+            <tr><td data-label="Metric">WER / CER</td><td data-label="How it is computed">Whisper transcribes the synthesized speech, compared with the text. In Hebrew, errors caused by G2P are separated from acoustic errors.</td><td data-label="Chance / reference">WER at most 6% in English, CER at most 12% in Hebrew</td></tr>
+            <tr><td data-label="Metric">UTMOS</td><td data-label="How it is computed">A model that predicts a naturalness score (MOS). Not a human listening test.</td><td data-label="Chance / reference">At least 3.5 in English, and a drop of at most 0.15 after Hebrew fine-tuning</td></tr>
+            <tr><td data-label="Metric">EN–HE SECS</td><td data-label="How it is computed">Cosine between an English and a Hebrew sentence generated from the same <span class="m">ê</span>.</td><td data-label="Chance / reference">At least 0.72. This shows whether Hebrew kept the speaker or collapsed to the single speaker.</td></tr>
+            <tr><td data-label="Metric">Listening test</td><td data-label="How it is computed">At least 8 listeners rate fit to age and gender, collapse to one voice, Hebrew stress and vowel errors, and accent leakage. It compares OT-CFM, regression, and YourTTS given the speaker's real voice.</td><td data-label="Chance / reference">The real voice is the reference ceiling</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details>
+        <summary>Why 5-way matching cannot be compared with Face-TTS</summary>
+        <p>Face-TTS (Lee et al., ICASSP 2023) reports in its Table 2 38.0% in the row "Face-TTS, Face" and 48.6% in the row "Mel.+HiFi-GAN (Upper bound)", against 20% chance. Its test differs from ours in four ways, so the numbers do not belong side by side:</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Matching tests compared (scrollable)">
+          <table class="ref">
+            <thead><tr><th scope="col"></th><th scope="col">Face-TTS</th><th scope="col">This project</th></tr></thead>
+            <tbody>
+              <tr><td data-label="">Direction</td><td data-label="Face-TTS">One voice, five faces</td><td data-label="This project">One face, five voices</td></tr>
+              <tr><td data-label="">Input</td><td data-label="Face-TTS">Synthesized speech</td><td data-label="This project">The vector <span class="m">ê</span></td></tr>
+              <tr><td data-label="">Who chooses</td><td data-label="Face-TTS">A separate biometric model (Nagrani et al., 2018)</td><td data-label="This project">Cosine</td></tr>
+              <tr><td data-label="">Dataset</td><td data-label="Face-TTS">LRS3</td><td data-label="This project">VoxCeleb2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <div class="section-block">
+      <div class="section-header">
+        <h2>Questions worth being able to answer</h2>
+        <p class="muted small">Design decisions and weak spots. Questions about OT, the curved paths and CFG are in tab 2, next to the explanation itself.</p>
+      </div>
+
+      <details>
+        <summary>Why train Stage 1 in <span class="m">ℝ<sup>512</sup></span> and normalize to the sphere only at the end?</summary>
+        <p>Euclidean training in <span class="m">ℝ<sup>512</sup></span> with a final normalization (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) is simple and stable. The more exact alternative is Riemannian Flow Matching directly on the sphere. It is worth presenting the normalization as a deliberate engineering choice, and the Riemannian version as future work. The normalization also changes nothing downstream: YourTTS normalizes every speaker vector to length 1 itself.</p>
+      </details>
+
+      <details>
+        <summary>How do you stop every voice collapsing to the single SASPEECH speaker?</summary>
+        <p>Two safeguards together. First, everything tied to speaker identity is frozen: the speaker encoder, the layers that project the speaker vector, the posterior encoder and HiFi-GAN. Only the text encoder, the flow and the duration predictor are trained. Second, mixed batches of 60% multi-speaker English (LibriTTS-R) and 40% Hebrew (SASPEECH), so the model keeps hearing other speakers. English SECS is tracked during fine-tuning, and EN–HE SECS is measured at the end. Details in tab 3.</p>
+      </details>
+
+      <details>
+        <summary>Why split into two stages instead of training one model from face to speech?</summary>
+        <p>In face–voice videos like VoxCeleb2 the audio is recorded in interviews, with background noise and varying channels. Going through a 512-D speaker vector keeps that noise out of the final audio, because the speech itself is produced by YourTTS, which was trained on clean speech. The split also lets the same voice speak English and Hebrew, and lets each stage be tested and replaced on its own.</p>
+      </details>
+
+      <details>
+        <summary>How do you handle bias in celebrity datasets and the risk of voice impersonation?</summary>
+        <p>The task is framed as sampling a plausible voice, not "recovering the real voice"; metrics are broken down by gender and age against a random baseline; weights are not released; images are deleted after running; and every output carries an AudioSeal watermark.</p>
+      </details>
+
+      <details>
+        <summary>What if CFM does not beat DDIM or regression?</summary>
+        <p>The plan is to compare the three models and analyze the errors, even when the result is not the expected one. If the transfer to Hebrew shows accent leakage or speaker drift, each safeguard (freezing, mixed batches) is ablated on its own. It is worth stating in advance what would count as failure and which plot would show it.</p>
+      </details>
+
+      <details>
+        <summary>What is the gap between noisy interview audio and what YourTTS expects?</summary>
+        <p>Stage 1's targets come from H/ASP vectors of voices recorded with noise and on different channels, while YourTTS was trained on clean speech. The planned mitigations: silence trimming, averaging over recordings, normalization and, if needed, adding noise in training. Before the stages are chained, the produced vector is checked against the official code to be exactly what synthesis expects (norm, dimension, how it is extracted). The norm is already checked: YourTTS normalizes every speaker vector to length 1 itself, so a unit vector is a valid input and its scale does not matter (verified by synthesis).</p>
+      </details>
+
+      <details>
+        <summary>The course rule in the project guidelines says no GANs. How does HiFi-GAN fit?</summary>
+        <p>The trained core is a generative model from the course (CFM, DDPM), and HiFi-GAN is a pretrained, frozen decoder at the end of the pipeline. Hebrew fine-tuning trains no discriminator and computes no adversarial loss, only KL and duration. The rule applies to the model being trained, not to a frozen pretrained decoder.</p>
+      </details>
+
+      <details>
+        <summary>How do you make sure nothing leaks between training and test?</summary>
+        <p>The split is by speaker, not by sentence: test speakers never appear in training, and evaluation is on unseen speakers. The <span class="mono">speaker_id</span> field makes this possible, and the project's code checks that no speaker is in both training and test. Testing uses VoxCeleb2's official 118 test speakers. A subtle point: YourTTS's H/ASP voice encoder was itself trained on VoxCeleb2 dev, so it has "heard" the Stage 1 training speakers, but not the test speakers. If there is a cross-dataset test on LRS3, speaker overlap between it and VoxCeleb2 must be checked too.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------- 0. Theme Toggle ----------------
+  function isDark() {
+    const explicit = document.documentElement.getAttribute("data-theme");
+    if (explicit === "dark") return true;
+    if (explicit === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  const SUN_SVG = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+  const MOON_SVG = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+
+  function applyTheme(mode, persist) {
+    document.documentElement.setAttribute("data-theme", mode);
+    if (persist) {
+      try { localStorage.setItem("face2voice-theme", mode); } catch (_) { /* ignore */ }
+    }
+    const dark = mode === "dark";
+    themeIcon.innerHTML = dark ? SUN_SVG : MOON_SVG;
+    themeLabel.textContent = dark ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("face2voice-theme"); } catch (_) { /* ignore */ }
+  const initialTheme = (savedTheme === "dark" || savedTheme === "light")
+    ? savedTheme
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(initialTheme, false);
+
+  // ---------------- 1. 5-Tab Controller ----------------
+  const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+  const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+  function activateTab(tabId, updateHash = true) {
+    const valid = tabBtns.some(b => b.dataset.tab === tabId);
+    const target = valid ? tabId : "overview";
+    tabBtns.forEach(b => {
+      const active = b.dataset.tab === target;
+      b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active ? 0 : -1;
+    });
+    tabPanels.forEach(p => {
+      p.hidden = p.id !== `panel-${target}`;
+    });
+    if (updateHash) {
+      try { history.replaceState(null, "", `#${target}`); } catch (_) { /* ignore */ }
+    }
+    if (target === "stage1") {
+      drawStage1();
+      drawFlowSim();
+    }
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    btn.addEventListener("keydown", e => {
+      let next = null;
+      if (e.key === "ArrowRight") next = (idx + 1) % tabBtns.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabBtns.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        tabBtns[next].focus();
+        activateTab(tabBtns[next].dataset.tab);
+      }
+    });
+  });
+
+  document.addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      activateTab(jump.dataset.jump);
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  });
+
+  // ---------------- 2. Pipeline Explorer ----------------
+  const NODES = {
+    input: {
+      title: "User input",
+      badge: "Input",
+      badgeClass: "badge-io",
+      io: "A face image (JPG or PNG), text in English or in Hebrew without niqqud, and a language tag.",
+      status: "Input at run time. Nothing is trained here.",
+      why: "The same image can give several candidate voices, or one voice can be kept and spoken in both languages.",
+      data: "Testing uses only official test splits, synthetic portraits or volunteers who agreed.",
+      jumpTab: "preprocessing",
+      jumpLabel: "Go to the data and encoding tab"
+    },
+    arcface: {
+      title: "Face encoder: ArcFace",
+      badge: "Frozen",
+      badgeClass: "badge-frozen",
+      io: "Input: an aligned 112×112 face, after the frontality filter. Output: a 512-D face vector <span class='m'>c</span>, unit norm.",
+      status: "Pretrained and frozen. For training it is computed once and saved to disk for every video track.",
+      why: "ArcFace already knows how to describe faces, so Stage 1 only has to learn the step from face to voice.",
+      data: "In training: the mean over 8 frontal frames of each VoxCeleb2 track. At run time: one image.",
+      jumpTab: "preprocessing",
+      jumpLabel: "Go to the data and encoding tab"
+    },
+    stage1: {
+      title: "Stage 1: from face to voice vector",
+      badge: "Trained from scratch",
+      badgeClass: "badge-train",
+      io: "Input: a face vector <span class='m'>c</span> and noise <span class='m'>z</span>, both 512-D. Output: a unit-norm voice vector <span class='m'>ê</span>.",
+      status: "Three models on the same network of about 14M parameters: OT-CFM with CFG (main), DDPM (comparison) and regression (baseline).",
+      why: "Several voices fit one face. A generative model samples one of them, instead of returning an average that belongs to nobody.",
+      data: "<span class='m'>(c, e)</span> pairs from VoxCeleb2: a face vector per video track, and one voice vector per speaker.",
+      jumpTab: "stage1",
+      jumpLabel: "Go to the Stage 1 tab"
+    },
+    emb: {
+      title: "The sampled voice vector",
+      badge: "Interface between stages",
+      badgeClass: "badge-io",
+      io: "A 512-D unit vector <span class='m'>ê</span>, in the space of YourTTS's H/ASP speaker encoder.",
+      status: "The output of Stage 1 and the input of Stage 2. It can be saved and reused.",
+      why: "The noise of interview videos stays out of the final audio, and the same vector speaks as the same person in English and Hebrew.",
+      data: "In training, the target <span class='m'>e</span> is computed from real audio after silence trimming, through the same frozen encoder.",
+      jumpTab: "stage1",
+      jumpLabel: "Go to the Stage 1 tab"
+    },
+    stage2: {
+      title: "Stages 2–3: speech synthesis",
+      badge: "Frozen, partly trained for Hebrew",
+      badgeClass: "badge-ft",
+      io: "Input: <span class='m'>ê</span> and text (characters in English, or stressed IPA from Phonikud in Hebrew). Output: 16 kHz mono speech.",
+      status: "Fully frozen for English. For Hebrew only the text encoder, the flow and the duration predictor are trained, on batches of 60% English and 40% Hebrew.",
+      why: "Everything tied to speaker identity stays frozen, so the voices do not collapse to the single speaker of the Hebrew dataset.",
+      data: "LibriTTS-R for multi-speaker English, and SASPEECH for Hebrew: one speaker, about 4 hours with hand-checked transcripts and about 26 more with automatic ones.",
+      jumpTab: "stage23",
+      jumpLabel: "Go to the Stages 2–3 tab"
+    },
+    watermark: {
+      title: "Watermark: AudioSeal",
+      badge: "Frozen",
+      badgeClass: "badge-frozen",
+      io: "Input: 16 kHz speech. Output: a WAV file with an inaudible watermark.",
+      status: "Pretrained and frozen. Runs on every output, and the detector checks the mark before the file is written.",
+      why: "It lets anyone check later that the voice was synthesized, as part of the answer to voice impersonation.",
+      data: "No training.",
+      jumpTab: "stage23",
+      jumpLabel: "Go to the Stages 2–3 tab"
+    }
+  };
+
+  const detailEl = document.getElementById("nodeDetail");
+  const nodeBtns = Array.from(document.querySelectorAll(".pipe-node"));
+
+  function renderNode(key) {
+    const n = NODES[key];
+    nodeBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.node === key)));
+    detailEl.innerHTML = `
+      <div class="detail-head">
+        <h3>${n.title}</h3>
+        <span class="badge ${n.badgeClass}">${n.badge}</span>
+      </div>
+      <div class="detail-item"><strong>Input and output</strong><span>${n.io}</span></div>
+      <div class="detail-item"><strong>Training</strong><span>${n.status}</span></div>
+      <div class="detail-item"><strong>Why it is built this way</strong><span>${n.why}</span></div>
+      <div class="detail-item"><strong>Data and use</strong><span>${n.data}</span></div>
+      <div class="detail-foot">
+        <button type="button" class="link-btn" data-jump="${n.jumpTab}">${n.jumpLabel} →</button>
+      </div>
+    `;
+  }
+
+  nodeBtns.forEach(btn => btn.addEventListener("click", () => renderNode(btn.dataset.node)));
+  renderNode("stage1");
+
+  // ---------------- 3. Stage 1 Visual Lab ----------------
+  const canvas = document.getElementById("stage1Canvas");
+  const ctx = canvas.getContext("2d");
+  const LAB_W = 600, LAB_H = 390;
+  const modelBtns = Array.from(document.querySelectorAll("[data-model]"));
+  const cfgControl = document.getElementById("cfgControl");
+  const cfgOut = document.getElementById("cfgOut");
+  const resampleBtn = document.getElementById("resampleBtn");
+  const togglePathsBtn = document.getElementById("togglePathsBtn");
+  const modelExplain = document.getElementById("modelExplain");
+  const statSteps = document.getElementById("statSteps");
+  const statDiv = document.getElementById("statDiv");
+
+  const MODES = [
+    { x: 175, y: 120, r: 44, label: "Deep, calm voice" },
+    { x: 430, y: 135, r: 42, label: "Bright, sharp voice" },
+    { x: 305, y: 295, r: 46, label: "Warm, medium voice" }
+  ];
+  const MEAN = {
+    x: (MODES[0].x + MODES[1].x + MODES[2].x) / 3,
+    y: (MODES[0].y + MODES[1].y + MODES[2].y) / 3
+  };
+
+  let currentModel = "cfm";
+  let cfgScale = 1;
+  let showPaths = true;
+  let seeds = [];
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function generateSeeds() {
+    seeds = [];
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const dist = 125 + Math.random() * 55;
+      seeds.push({
+        sx: Math.max(32, Math.min(568, MEAN.x + Math.cos(angle) * dist)),
+        sy: Math.max(32, Math.min(358, MEAN.y + Math.sin(angle) * dist)),
+        modeIdx: i % MODES.length,
+        jx: randn(),
+        jy: randn()
+      });
+    }
+  }
+
+  function drawStage1() {
+    const dark = isDark();
+    const dpr = window.devicePixelRatio || 1;
+    const fs = Math.min(1.9, Math.max(1, LAB_W / (canvas.clientWidth || LAB_W)));
+    if (canvas.width !== Math.round(LAB_W * dpr)) {
+      canvas.width = Math.round(LAB_W * dpr);
+      canvas.height = Math.round(LAB_H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, LAB_W, LAB_H);
+
+    ctx.strokeStyle = dark ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.05)";
+    ctx.lineWidth = 1;
+    for (let x = 40; x < LAB_W; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LAB_H); ctx.stroke();
+    }
+    for (let y = 40; y < LAB_H; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LAB_W, y); ctx.stroke();
+    }
+
+    MODES.forEach(m => {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? "rgba(56,189,248,0.14)" : "rgba(37,99,235,0.09)";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "rgba(56,189,248,0.55)" : "rgba(37,99,235,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = dark ? "#e2e8f0" : "#1e293b";
+      ctx.font = `600 ${Math.round(12 * fs)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(m.label, m.x, m.y - m.r - 8);
+    });
+
+    ctx.beginPath();
+    ctx.arc(MEAN.x, MEAN.y, 26, 0, Math.PI * 2);
+    ctx.fillStyle = dark ? "rgba(248,113,113,0.14)" : "rgba(220,38,38,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = dark ? "rgba(248,113,113,0.5)" : "rgba(220,38,38,0.4)";
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = dark ? "#fca5a5" : "#991b1b";
+    ctx.font = `600 ${Math.round(11 * fs)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+    ctx.strokeText("The average (a blurred voice)", MEAN.x, MEAN.y - 34);
+    ctx.fillText("The average (a blurred voice)", MEAN.x, MEAN.y - 34);
+
+    const isReg = currentModel === "regression";
+    togglePathsBtn.disabled = isReg;
+    resampleBtn.disabled = isReg;
+
+    if (isReg) {
+      ctx.beginPath();
+      ctx.arc(MEAN.x, MEAN.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#ef4444";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      statSteps.textContent = "1 step (deterministic)";
+      statDiv.textContent = "None: always the same point";
+      modelExplain.innerHTML = `
+        <h3>Regression: the baseline</h3>
+        <p class="small">Takes only the face vector (no noise, no time) and deterministically returns a single point. Since several voices are possible, it collapses to their average: a point that belongs to no real voice.</p>
+      `;
+      return;
+    }
+
+
+    seeds.forEach(s => {
+      const mode = MODES[s.modeIdx];
+      let tx, ty;
+
+      if (currentModel === "ddim") {
+        tx = mode.x + s.jx * 18;
+        ty = mode.y + s.jy * 18;
+      } else {
+        const chosen = (cfgScale >= 4 && s.modeIdx === 2) ? MODES[0] : mode;
+        const spread = Math.max(5, 22 - cfgScale * 4.2);
+        tx = chosen.x + s.jx * spread;
+        ty = chosen.y + s.jy * spread;
+      }
+
+      if (showPaths) {
+        ctx.beginPath();
+        ctx.arc(s.sx, s.sy, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? "#94a3b8" : "#64748b";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(s.sx, s.sy);
+
+        if (currentModel === "ddim") {
+          // DDIM is deterministic: a smooth S-shaped curve fixed by the seed, no random jitter.
+          const ddx = tx - s.sx, ddy = ty - s.sy, len = Math.hypot(ddx, ddy) || 1;
+          const nx = -ddy / len, ny = ddx / len;
+          const amp = Math.max(-1.6, Math.min(1.6, s.jx)) * 38;
+          ctx.bezierCurveTo(
+            s.sx + ddx * 0.3 + nx * amp, s.sy + ddy * 0.3 + ny * amp,
+            s.sx + ddx * 0.7 - nx * amp * 0.6, s.sy + ddy * 0.7 - ny * amp * 0.6,
+            tx, ty
+          );
+          ctx.strokeStyle = dark ? "rgba(251,191,36,0.65)" : "rgba(217,119,6,0.55)";
+          ctx.lineWidth = 1.6;
+        } else {
+          const mx = (s.sx + tx) / 2 + (s.jx * 8);
+          const my = (s.sy + ty) / 2 + (s.jy * 8);
+          ctx.quadraticCurveTo(mx, my, tx, ty);
+          ctx.strokeStyle = dark ? "rgba(74,222,128,0.65)" : "rgba(22,163,74,0.6)";
+          ctx.lineWidth = 1.8;
+        }
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+      ctx.fillStyle = currentModel === "ddim" ? "#f59e0b" : "#16a34a";
+      ctx.fill();
+      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    });
+
+
+    if (currentModel === "ddim") {
+      statSteps.textContent = "20–50 DDIM steps";
+      statDiv.textContent = "High";
+      modelExplain.innerHTML = `
+        <h3>DDPM with DDIM: the comparison model</h3>
+        <p class="small">Starts from noise and removes it step by step. With DDIM, sampling is deterministic: the same noise always gives the same voice. Every sample lands inside the region of a real, sharp voice, but the path is smooth and curved, so it takes 20–50 steps.</p>
+      `;
+    } else {
+      statSteps.textContent = "5–10 Euler steps";
+      const divLabel = cfgScale === 0 ? "Very high" : cfgScale <= 2 ? "Balanced" : "Narrow";
+      statDiv.textContent = divLabel;
+      modelExplain.innerHTML = `
+        <h3>OT-CFM: the main model</h3>
+        <p class="small">Travels along nearly straight paths from noise to a sharp voice, in fewer steps. The CFG scale sets the balance: at <span class="m">γ = ${cfgScale}</span> ${
+          cfgScale === 0 ? "there is no extra guidance, and variety is at its highest." :
+          cfgScale <= 2 ? "you get a good balance between fitting the face and variety." :
+          "fit to the face gets stronger, at the cost of less variety (partial mode collapse)."
+        }</p>
+      `;
+    }
+  }
+
+  themeToggle.addEventListener("click", () => {
+    applyTheme(isDark() ? "light" : "dark", true);
+    drawStage1();
+    drawFlowSim();
+  });
+
+  modelBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentModel = btn.dataset.model;
+      modelBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === currentModel)));
+      cfgControl.style.display = currentModel === "cfm" ? "flex" : "none";
+      drawStage1();
+    });
+  });
+
+  Array.from(document.querySelectorAll("[data-cfg]")).forEach(btn => {
+    btn.addEventListener("click", () => {
+      cfgScale = Number(btn.dataset.cfg);
+      document.querySelectorAll("[data-cfg]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      cfgOut.textContent = cfgScale.toFixed(1);
+      drawStage1();
+    });
+  });
+
+  resampleBtn.addEventListener("click", () => {
+    generateSeeds();
+    drawStage1();
+  });
+
+  togglePathsBtn.addEventListener("click", () => {
+    showPaths = !showPaths;
+    togglePathsBtn.setAttribute("aria-pressed", String(showPaths));
+    togglePathsBtn.textContent = showPaths ? "Hide paths" : "Show paths";
+    drawStage1();
+  });
+
+  generateSeeds();
+  drawStage1();
+  window.addEventListener("resize", drawStage1);
+
+  // ---------------- 3b. Embedded Exact Flow Matching Sim ----------------
+  const FM_S = 0.13, FM_K = 10, FM_R = 3.2;
+  const fmComps = [];
+  for (let i = 0; i < FM_K; i++) {
+    const th = Math.PI * i / (FM_K - 1);
+    fmComps.push({ x: (Math.cos(th) - 0.5) * 1.6, y: (Math.sin(th) - 0.25) * 1.6, c: 0 });
+  }
+  for (let i = 0; i < FM_K; i++) {
+    const th = Math.PI * i / (FM_K - 1);
+    fmComps.push({ x: (1 - Math.cos(th) - 0.5) * 1.6, y: (0.5 - Math.sin(th) - 0.25) * 1.6, c: 1 });
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function fmGauss(rng) {
+    let u = 0; while (u === 0) u = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng());
+  }
+
+  function fmField(x, y, t, cls) {
+    const v = t * t * FM_S * FM_S + (1 - t) * (1 - t);
+    const a = (t * FM_S * FM_S - (1 - t)) / v;
+    let m = -Infinity; const lw = [];
+    for (let k = 0; k < fmComps.length; k++) {
+      if (cls !== null && fmComps[k].c !== cls) { lw.push(null); continue; }
+      const dx = x - t * fmComps[k].x, dy = y - t * fmComps[k].y;
+      const l = -(dx * dx + dy * dy) / (2 * v);
+      lw.push(l); if (l > m) m = l;
+    }
+    let Z = 0, vx = 0, vy = 0, sx = 0, sy = 0;
+    for (let k = 0; k < fmComps.length; k++) {
+      if (lw[k] === null) continue;
+      const w = Math.exp(lw[k] - m); Z += w;
+      const dx = x - t * fmComps[k].x, dy = y - t * fmComps[k].y;
+      vx += w * (fmComps[k].x + a * dx); vy += w * (fmComps[k].y + a * dy);
+      sx += w * (-dx / v); sy += w * (-dy / v);
+    }
+    return [vx / Z, vy / Z, sx / Z, sy / Z];
+  }
+
+  function fmGuided(x, y, t, cls, g) {
+    const u = fmField(x, y, t, null);
+    if (cls === null) return u;
+    const c = fmField(x, y, t, cls);
+    return c.map((ci, i) => (1 + g) * ci - g * u[i]);
+  }
+
+  const fm$ = id => document.getElementById(id);
+  const fmCv = fm$("fmCv"), fmCtx = fmCv.getContext("2d");
+  const FM_STEPS = [1, 2, 4, 8, 16, 32, 64, 128];
+  let fmSeed = 7, fmTraj = [], fmDataPts = [], fmPlaying = false;
+
+  function fmParams() {
+    const clsV = document.querySelector("input[name=fmCls]:checked").value;
+    return {
+      sampler: document.querySelector("input[name=fmSampler]:checked").value,
+      eta: +fm$("fmEta").value,
+      steps: FM_STEPS[+fm$("fmSteps").value],
+      cls: clsV === "none" ? null : +clsV,
+      gamma: +fm$("fmGamma").value,
+      n: +fm$("fmN").value
+    };
+  }
+
+  function fmNearest(x, y) {
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < fmComps.length; k++) {
+      const d = Math.hypot(x - fmComps[k].x, y - fmComps[k].y);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return [best, bd];
+  }
+
+  function fmStats(p) {
+    let off = 0, onTarget = 0, mx = 0, my = 0; const hit = new Set();
+    for (const path of fmTraj) {
+      const [x, y] = path[path.length - 1];
+      mx += x; my += y;
+      const [k, d] = fmNearest(x, y);
+      if (d > 3 * FM_S) { off++; continue; }
+      hit.add(k);
+      if (p.cls !== null && fmComps[k].c === p.cls) onTarget++;
+    }
+    const n = fmTraj.length, pct = v => (100 * v / n).toFixed(1) + "%";
+    const wanted = fmComps.filter(c => p.cls === null || c.c === p.cls).length;
+    const covered = [...hit].filter(k => p.cls === null || fmComps[k].c === p.cls).length;
+    const rows = [
+      ["Off the data", pct(off)],
+      ["On target (requested moon)", p.cls === null ? "No conditioning" : pct(onTarget)],
+      ["Component coverage", `${covered} / ${wanted}`],
+      ["Sample center (x, y)", `(${(mx / n).toFixed(2)}, ${(my / n).toFixed(2)})`],
+      ["Network evaluations per sample", (p.cls === null || p.gamma === 0) ? `${p.steps}` : `${2 * p.steps} (conditional + unconditional)`]
+    ];
+    fm$("fmStats").innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd class="mono">${b}</dd>`).join("");
+  }
+
+  function fmSimulate() {
+    const p = fmParams();
+    const rng = mulberry32(fmSeed), nrng = mulberry32(fmSeed * 7919 + 1);
+    fmTraj = [];
+    for (let i = 0; i < p.n; i++) {
+      let x = fmGauss(rng), y = fmGauss(rng);
+      const path = [[x, y]];
+      for (let s = 0; s < p.steps; s++) {
+        const t = s / p.steps, dt = 1 / p.steps;
+        const [vx, vy, sx, sy] = fmGuided(x, y, t, p.cls, p.gamma);
+        if (p.sampler === "sde") {
+          const sig = p.eta * (1 - t);
+          x += (vx + 0.5 * sig * sig * sx) * dt + sig * Math.sqrt(dt) * fmGauss(nrng);
+          y += (vy + 0.5 * sig * sig * sy) * dt + sig * Math.sqrt(dt) * fmGauss(nrng);
+        } else {
+          x += vx * dt; y += vy * dt;
+        }
+        path.push([x, y]);
+      }
+      fmTraj.push(path);
+    }
+    const drng = mulberry32(99); fmDataPts = [];
+    for (let i = 0; i < 600; i++) {
+      const k = Math.floor(drng() * fmComps.length);
+      fmDataPts.push([fmComps[k].x + FM_S * fmGauss(drng), fmComps[k].y + FM_S * fmGauss(drng)]);
+    }
+    fmStats(p);
+  }
+
+  function fmColors() {
+    const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+    return {
+      c0: g("--chart-1") || "#2563eb",
+      c1: g("--chart-2") || "#ea580c",
+      muted: g("--muted") || "#64748b",
+      warn: g("--warning") || "#d97706",
+      fg: g("--text") || "#0f172a",
+      border: g("--border") || "#cbd5e1"
+    };
+  }
+
+  function drawFlowSim() {
+    const parentW = fmCv.parentElement ? fmCv.parentElement.clientWidth : 520;
+    if (parentW <= 40) return; // hidden tab
+    const W = Math.min(parentW - 28, 560), dpr = window.devicePixelRatio || 1;
+    fmCv.style.width = W + "px"; fmCv.style.height = W + "px";
+    fmCv.width = W * dpr; fmCv.height = W * dpr;
+    fmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fmCtx.clearRect(0, 0, W, W);
+
+    const X = x => (x + FM_R) / (2 * FM_R) * W;
+    const Y = y => (FM_R - y) / (2 * FM_R) * W;
+    const col = fmColors(), p = fmParams(), tv = +fm$("fmTview").value;
+
+    if (fm$("fmShowData").checked) {
+      fmCtx.fillStyle = col.muted; fmCtx.globalAlpha = 0.35;
+      for (const [x, y] of fmDataPts) {
+        fmCtx.beginPath(); fmCtx.arc(X(x), Y(y), 1.5, 0, Math.PI * 2); fmCtx.fill();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    if (fm$("fmShowField").checked) {
+      const G = 17, tt = Math.min(tv, 0.995);
+      fmCtx.strokeStyle = col.fg; fmCtx.globalAlpha = 0.45; fmCtx.lineWidth = 1;
+      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+        const x = -FM_R + (i + 0.5) * 2 * FM_R / G;
+        const y = -FM_R + (j + 0.5) * 2 * FM_R / G;
+        const [vx, vy] = fmGuided(x, y, tt, p.cls, p.gamma);
+        const L = Math.hypot(vx, vy) || 1, len = 0.6 * (2 * FM_R / G);
+        const ex = x + vx / L * len, ey = y + vy / L * len;
+        fmCtx.beginPath(); fmCtx.moveTo(X(x), Y(y)); fmCtx.lineTo(X(ex), Y(ey)); fmCtx.stroke();
+        const ang = Math.atan2(Y(ey) - Y(y), X(ex) - X(x));
+        fmCtx.beginPath();
+        fmCtx.moveTo(X(ex), Y(ey)); fmCtx.lineTo(X(ex) - 4 * Math.cos(ang - 0.5), Y(ey) - 4 * Math.sin(ang - 0.5));
+        fmCtx.moveTo(X(ex), Y(ey)); fmCtx.lineTo(X(ex) - 4 * Math.cos(ang + 0.5), Y(ey) - 4 * Math.sin(ang + 0.5));
+        fmCtx.stroke();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    const pos = path => {
+      const f = tv * (path.length - 1), i = Math.min(Math.floor(f), path.length - 2), r = f - i;
+      if (path.length === 1) return path[0];
+      return [path[i][0] + r * (path[i + 1][0] - path[i][0]), path[i][1] + r * (path[i + 1][1] - path[i][1])];
+    };
+
+    if (fm$("fmShowTraj").checked) {
+      fmCtx.lineWidth = 0.8; fmCtx.globalAlpha = Math.max(0.08, Math.min(0.35, 60 / fmTraj.length));
+      for (const path of fmTraj) {
+        const [k] = fmNearest(...path[path.length - 1]);
+        fmCtx.strokeStyle = fmComps[k].c ? col.c1 : col.c0;
+        fmCtx.beginPath(); fmCtx.moveTo(X(path[0][0]), Y(path[0][1]));
+        const f = tv * (path.length - 1);
+        for (let i = 1; i <= Math.floor(f); i++) fmCtx.lineTo(X(path[i][0]), Y(path[i][1]));
+        const q = pos(path); fmCtx.lineTo(X(q[0]), Y(q[1])); fmCtx.stroke();
+      }
+      fmCtx.globalAlpha = 1;
+    }
+
+    for (const path of fmTraj) {
+      const [x, y] = pos(path), end = path[path.length - 1], [k, d] = fmNearest(end[0], end[1]);
+      const c = fmComps[k].c ? col.c1 : col.c0;
+      fmCtx.beginPath(); fmCtx.arc(X(x), Y(y), 2.6, 0, Math.PI * 2);
+      if (tv >= 0.999 && d > 3 * FM_S) {
+        fmCtx.strokeStyle = col.warn; fmCtx.lineWidth = 1.4; fmCtx.stroke();
+      } else {
+        fmCtx.fillStyle = tv < 0.999 ? col.fg : c;
+        fmCtx.globalAlpha = tv < 0.999 ? 0.7 : 0.9;
+        fmCtx.fill(); fmCtx.globalAlpha = 1;
+      }
+    }
+    fmCv.setAttribute("aria-label", `Plot of ${fmTraj.length} samples at t=${tv.toFixed(2)}, ${p.steps} steps, ${p.sampler.toUpperCase()} sampler`);
+  }
+
+  function fmSyncLabels() {
+    const p = fmParams();
+    fm$("fmStepsOut").textContent = p.steps;
+    fm$("fmGammaOut").textContent = p.gamma.toFixed(1);
+    fm$("fmEtaOut").textContent = p.eta.toFixed(1);
+    fm$("fmNOut").textContent = p.n;
+    fm$("fmTviewOut").textContent = (+fm$("fmTview").value).toFixed(2);
+    fm$("fmEtaWrap").style.opacity = p.sampler === "sde" ? 1 : 0.5;
+    fm$("fmEta").disabled = p.sampler !== "sde";
+    fm$("fmGammaWrap").style.opacity = p.cls === null ? 0.5 : 1;
+    fm$("fmGamma").disabled = p.cls === null;
+  }
+
+  function fmRerun() { fmSyncLabels(); fmSimulate(); drawFlowSim(); }
+
+  document.querySelectorAll("input[name=fmSampler], input[name=fmCls], #fmEta, #fmSteps, #fmGamma, #fmN").forEach(el => el.addEventListener("input", fmRerun));
+  document.querySelectorAll("#fmShowTraj, #fmShowField, #fmShowData").forEach(el => el.addEventListener("input", drawFlowSim));
+  fm$("fmTview").addEventListener("input", () => { fmSyncLabels(); drawFlowSim(); });
+  fm$("fmReseed").addEventListener("click", () => { fmSeed = (fmSeed * 48271) % 2147483647; fmRerun(); });
+  fm$("fmPlay").addEventListener("click", () => {
+    if (reduceMotion) { fm$("fmTview").value = 1; fmSyncLabels(); drawFlowSim(); return; }
+    if (fmPlaying) return;
+    fmPlaying = true;
+    const t0 = performance.now(), D = 2500;
+    const tick = now => {
+      const r = Math.min(1, (now - t0) / D);
+      fm$("fmTview").value = r.toFixed(2);
+      fmSyncLabels(); drawFlowSim();
+      if (r < 1) requestAnimationFrame(tick); else fmPlaying = false;
+    };
+    requestAnimationFrame(tick);
+  });
+  window.addEventListener("resize", drawFlowSim);
+  fmRerun();
+
+  // ---------------- 4. Bilingual YourTTS ----------------
+  const langBtns = Array.from(document.querySelectorAll("[data-lang]"));
+  const langSummary = document.getElementById("langSummary");
+  const ttsChain = document.getElementById("ttsChain");
+  const ttsTrainOnly = document.getElementById("ttsTrainOnly");
+
+  const TTS_RUN = [
+    {
+      name: "Input symbols",
+      out: "a symbol sequence",
+      en: ["none", "Raw characters, no conversion."],
+      he: ["none", "Phonikud adds diacritics to the Hebrew and converts it to stressed IPA phonemes. It is pretrained and not trained in the project."],
+      note: "A blank symbol, <span class='mono'>&lt;BLNK&gt;</span>, goes between every two symbols, so a sequence of <span class='m'>L</span> symbols becomes <span class='m'>2L + 1</span>."
+    },
+    {
+      name: "Text encoder",
+      out: "a mean and standard deviation per symbol",
+      en: ["frozen", "YourTTS's weights as they are."],
+      he: ["ft", "Trained, together with the 7 new IPA embedding rows and the <span class='mono'>he</span> language ID."],
+      note: "A 4-D language embedding is concatenated to every symbol's embedding."
+    },
+    {
+      name: "Duration predictor",
+      out: "how many frames per symbol",
+      en: ["frozen", "Keeps the rhythm of English."],
+      he: ["ft", "Trained to learn the rhythm of Hebrew."],
+      note: "Stochastic, and receives <span class='m'>ê</span>: the same text can be spoken at a slightly different pace."
+    },
+    {
+      name: "Invertible flow",
+      out: "a <span class='m'>z</span> the decoder understands",
+      en: ["frozen", "Keeps the original mapping."],
+      he: ["ft", "Trained under the KL loss, so Hebrew text reaches the same latent space."],
+      note: "Receives <span class='m'>ê</span>. At inference it runs in reverse."
+    },
+    {
+      name: "HiFi-GAN decoder",
+      out: "a 16 kHz waveform",
+      en: ["frozen", "Pretrained."],
+      he: ["frozen", "Frozen. No GAN training and no adversarial loss."],
+      note: "Receives <span class='m'>ê</span>, which is what gives the speech its speaker identity."
+    },
+    {
+      name: "AudioSeal watermark",
+      out: "a WAV file",
+      en: ["frozen", "Marks and checks every output."],
+      he: ["frozen", "Marks and checks every output."],
+      note: ""
+    }
+  ];
+
+  const TTS_TRAIN = [
+    {
+      name: "Posterior encoder",
+      en: ["frozen", "Not used: there is no training for English."],
+      he: ["frozen", "Frozen. Encodes the real recording to <span class='m'>z</span>, and the KL loss pulls the text side toward it."]
+    },
+    {
+      name: "H/ASP speaker encoder",
+      en: ["frozen", "Produces <span class='m'>e</span> from real recordings, Stage 1's training targets. At inference <span class='m'>ê</span> comes from Stage 1, so it is not needed."],
+      he: ["frozen", "Frozen, and so are the layers that project the speaker vector into the components. This is what keeps every voice from collapsing to the SASPEECH speaker."]
+    }
+  ];
+
+  const STATE_BADGE = {
+    frozen: ["Frozen", "badge-frozen"],
+    ft: ["Trained", "badge-ft"],
+    none: ["No weights", "badge-io"]
+  };
+
+  function badge(state) {
+    const [text, cls] = STATE_BADGE[state];
+    return `<span class="badge ${cls}">${text}</span>`;
+  }
+
+  function renderLang(lang) {
+    langBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    langSummary.innerHTML = lang === "en"
+      ? "<strong>English:</strong> everything is frozen. The text goes in as characters, the voice vector <span class='m'>ê</span> from Stage 1 decides who is speaking, and a watermark is added at the end."
+      : "<strong>Hebrew:</strong> only three language components are trained, on mixed batches: 60% English from LibriTTS-R and 40% Hebrew from SASPEECH. Everything tied to speaker identity stays frozen, so the same <span class='m'>ê</span> sounds like the same person in both languages.";
+
+    ttsChain.innerHTML = TTS_RUN.map(c => {
+      const [state, desc] = c[lang];
+      return `
+        <li class="tts-step state-${state}">
+          <div class="box-head">
+            <span class="tts-block-title">${c.name}</span>
+            ${badge(state)}
+          </div>
+          <p class="tts-block-desc">${desc}</p>
+          ${c.note ? `<p class="tts-note">${c.note}</p>` : ""}
+          <p class="tts-out"><span>Output:</span> ${c.out}</p>
+        </li>`;
+    }).join("");
+
+    ttsTrainOnly.innerHTML = TTS_TRAIN.map(c => {
+      const [state, desc] = c[lang];
+      return `
+        <div class="tts-step state-${state}">
+          <div class="box-head">
+            <span class="tts-block-title">${c.name}</span>
+            ${badge(state)}
+          </div>
+          <p class="tts-block-desc">${desc}</p>
+        </div>`;
+    }).join("");
+  }
+
+  langBtns.forEach(btn => btn.addEventListener("click", () => renderLang(btn.dataset.lang)));
+  renderLang("en");
+
+  // Initialize from URL hash if present
+  const initialHash = (window.location.hash || "").replace("#", "");
+  activateTab(initialHash || "overview", false);
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+      let saved = null;
+      try { saved = localStorage.getItem("face2voice-theme"); } catch (_) { /* ignore */ }
+      if (!saved) {
+        applyTheme(e.matches ? "dark" : "light", false);
+        drawStage1();
+        drawFlowSim();
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

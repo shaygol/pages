@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מדריך הנדסי ויזואלי: פרויקט face2voice</title>
+<title>face2voice: מדריך לימוד</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -273,22 +273,6 @@
     color: #ffffff;
   }
 
-  .tab-tag {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--muted);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .tab-btn[aria-selected="true"] .tab-tag {
-    background: rgba(15, 23, 42, 0.38);
-    color: #ffffff;
-  }
-
   .tab-panel {
     display: flex;
     flex-direction: column;
@@ -332,10 +316,11 @@
 
   /* Pipeline Explorer */
   .pipeline-track {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
   }
+  .pipeline-track .pipe-node { flex: 1 1 0; min-width: 0; }
 
   .pipe-node {
     text-align: right;
@@ -746,6 +731,258 @@
     max-width: none;
   }
 
+
+  /* Header */
+  .header-text { display: flex; flex-direction: column; gap: 6px; }
+  .header-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .lang-link:hover { border-color: var(--primary); background: var(--surface-2); }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--primary); letter-spacing: 0.02em; }
+  .ltr-title { direction: ltr; text-align: right; }
+  .lede { color: var(--muted); font-size: 1.02rem; max-width: 62ch; margin: 0; }
+
+  .tab-num {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-btn[aria-selected="true"] .tab-num { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+  /* Math */
+  .m {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+    font-size: 1.06em;
+    white-space: nowrap;
+  }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; }
+  .rad { border-top: 1px solid currentColor; padding-top: 1px; margin-inline-start: 1px; }
+  .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Times New Roman", serif; font-size: 1.12em; direction: ltr; unicode-bidi: isolate; }
+
+  .eq {
+    direction: ltr;
+    text-align: center;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 1.05rem;
+  }
+  .eq .m { white-space: nowrap; }
+  .eq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .eq-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .eq-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+  /* Concept cards */
+  .concept {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .concept-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .concept-head h3 { margin: 0; font-size: 1.12rem; }
+  .concept-lead { font-size: 0.98rem; margin: 0; max-width: 78ch; }
+  .concept details { background: var(--bg); }
+  .concept p.small { margin: 0; max-width: 80ch; }
+
+  ul.plain { margin: 0; padding: 0 18px 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; max-width: 82ch; }
+
+  .callout-warn {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ft-bg);
+    border: 1px solid var(--ft-border);
+    color: var(--ft-text);
+    font-size: 0.9rem;
+  }
+  .callout-warn strong { color: var(--text); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+  }
+  .fact-k { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .fact-v { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  pre.code {
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  /* Numbered steps with arrows (RTL: right to left) */
+  ol.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    counter-reset: step;
+  }
+  ol.steps li {
+    position: relative;
+    counter-increment: step;
+    padding: 10px 12px 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  ol.steps li strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+  ol.steps li strong::before { content: counter(step) ". "; color: var(--primary); }
+  ol.steps li:not(:last-child)::after {
+    content: "←";
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Small inline chains inside cards */
+  ol.chain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 4px;
+    font-size: 0.8rem;
+  }
+  ol.chain li {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  ol.chain li:not(:last-child)::after { content: "←"; margin-inline-start: 8px; color: var(--muted); }
+  ol.chain li { display: inline-flex; align-items: center; }
+
+  /* Reading route on the overview */
+  ol.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .route-step {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: right;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .route-step:hover { border-color: var(--primary); background: var(--surface-2); }
+  .route-step strong { display: block; font-size: 0.94rem; }
+  .route-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .route-num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* Pipeline arrows */
+  .pipe-arrow {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+  .pipe-arrow::before { content: "←"; }
+
+  /* Stage 2-3 chain */
+  .tts-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .group-title { font-size: 0.86rem; color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+  ol.tts-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  .tts-step {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--surface);
+  }
+  ol.tts-chain .tts-step:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    bottom: -20px;
+    right: 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .tts-step.state-frozen { border-color: var(--frozen-border); background: var(--frozen-bg); }
+  .tts-step.state-ft { border-color: var(--ft-border); background: var(--ft-bg); }
+  .tts-step .tts-block-desc { color: var(--text); margin: 0; }
+  .tts-note { font-size: 0.82rem; color: var(--muted); margin: 0; }
+  .tts-out { font-size: 0.8rem; margin: 0; color: var(--muted); }
+  .tts-out span { font-weight: 700; }
+  .tts-side { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Canvas legend */
+  .legend-canvas { margin-top: 10px; justify-content: center; }
+  .dot-noise { background: #64748b; width: 8px; height: 8px; }
+  .dot-sample { background: #16a34a; }
+  .dot-mode { background: rgba(37, 99, 235, 0.12); border: 1.5px dashed rgba(37, 99, 235, 0.6); }
+  .dot-mean { background: #ef4444; }
+
+  details.notation { background: var(--surface); }
+  details.notation .table-wrap { margin-top: 10px; background: var(--bg); }
+
   @media (max-width: 600px) {
     table.ref thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     table.ref tr { display: block; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); }
@@ -762,31 +999,34 @@
   .answers p { margin: 0; }
 
   @media (max-width: 960px) {
-    .pipeline-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .grid-4, ol.route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.steps li:nth-child(2)::after { content: none; }
+    .tts-layout { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 780px) {
-    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4, .eq-grid { grid-template-columns: 1fr; }
+    .pipeline-track { flex-direction: column; gap: 4px; }
+    .pipeline-track .pipe-node { flex: 0 0 auto; flex-direction: row; align-items: center; }
+    .pipe-arrow { align-self: flex-start; margin-inline-start: 22px; }
+    .pipe-arrow::before { content: "↓"; }
   }
 
   @media (max-width: 600px) {
     main { padding: 20px 14px 48px; gap: 24px; }
     .header-top { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
-    .theme-toggle { align-self: flex-end; }
-    .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tab-btn {
-      flex: 1 1 calc(50% - 4px);
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: right;
-      white-space: normal;
-      gap: 5px;
-    }
+    .header-actions { align-self: flex-end; }
+    .tabs-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; }
+    ol.route, ol.steps { grid-template-columns: 1fr; }
+    ol.steps li::after { content: none !important; }
+    .concept { padding: 16px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pipe-node, .theme-toggle, .seg-btn, .action-btn, .tab-btn { transition: none; }
+    .pipe-node, .theme-toggle, .lang-link, .seg-btn, .action-btn, .tab-btn, .route-step { transition: none; }
   }
 </style>
 </head>
@@ -794,35 +1034,37 @@
 <main>
   <header>
     <div class="header-top">
-      <h1>מדריך הנדסי ויזואלי: <span class="ltr">face2voice</span></h1>
-      <button type="button" id="themeToggle" class="theme-toggle" aria-label="החלף מצב תצוגה">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
-        <span id="themeLabel">מצב בהיר</span>
-      </button>
+      <div class="header-text">
+        <span class="kicker">מדריך לימוד</span>
+        <h1 class="ltr-title">face2voice</h1>
+        <p class="lede">תמונת פנים וטקסט נכנסים, ודיבור יוצא באנגלית או בעברית בקול שמתאים לפנים. הדף מסביר איך כל חלק בנוי ולמה, עם סימולציה שאפשר לשחק בה.</p>
+      </div>
+      <div class="header-actions">
+        <a class="lang-link" href="en.html" lang="en" hreflang="en">English</a>
+        <button type="button" id="themeToggle" class="theme-toggle" aria-label="החלף מצב תצוגה">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          <span id="themeLabel">מצב בהיר</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- 5-Tab Navigation -->
   <nav class="tabs-nav" role="tablist" aria-label="חלקי המדריך לפי שלבי הצנרת">
     <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
-      <span>מפת-על</span>
-      <span class="tab-tag">מבוא</span>
+      <span class="tab-num">0</span><span>מפת-על</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-preprocessing" aria-controls="panel-preprocessing" aria-selected="false" data-tab="preprocessing">
-      <span>נתונים וקידוד</span>
-      <span class="tab-tag">תשתית</span>
+      <span class="tab-num">1</span><span>נתונים וקידוד</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage1" aria-controls="panel-stage1" aria-selected="false" data-tab="stage1">
-      <span>שלב 1: ליבה</span>
-      <span class="tab-tag">גנרטיבי</span>
+      <span class="tab-num">2</span><span>שלב 1: פנים לקול</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage23" aria-controls="panel-stage23" aria-selected="false" data-tab="stage23">
-      <span>שלב 2–3: TTS ועברית</span>
-      <span class="tab-tag">דיבור</span>
+      <span class="tab-num">3</span><span>שלבים 2–3: דיבור</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
-      <span>הערכה ושאלות</span>
-      <span class="tab-tag">יעדים</span>
+      <span class="tab-num">4</span><span>הערכה ושאלות</span>
     </button>
   </nav>
 
@@ -831,53 +1073,58 @@
     <div class="section-block">
       <div class="section-header">
         <h2>הצנרת המלאה מקצה לקצה</h2>
-        <p class="muted small">לחץ על כל שלב בצנרת (מימין לשמאל) כדי לראות קלט, פלט, ממדים וסטטוס אימון, או קפוץ ישר לטאב העומק שלו.</p>
+        <p class="muted small">לחצו על שלב כדי לראות מה נכנס, מה יוצא ומה מאומן, ומשם עברו לטאב שמסביר אותו לעומק.</p>
       </div>
 
       <div class="pipeline-track" role="group" aria-label="שלבי הצנרת">
         <button type="button" class="pipe-node" data-node="input" aria-pressed="false">
           <div>
-            <div class="pipe-title">קלט למשתמש</div>
+            <div class="pipe-title">קלט מהמשתמש</div>
             <div class="pipe-sub">תמונת פנים + טקסט</div>
           </div>
           <span class="badge badge-io">קלט</span>
         </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
 
         <button type="button" class="pipe-node" data-node="arcface" aria-pressed="false">
           <div>
             <div class="pipe-title">מקודד פנים</div>
-            <div class="pipe-sub"><span class="ltr">ArcFace</span></div>
+            <div class="pipe-sub"><span class="ltr">ArcFace → c</span></div>
           </div>
           <span class="badge badge-frozen">קפוא</span>
         </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
 
         <button type="button" class="pipe-node" data-node="stage1" aria-pressed="true">
           <div>
-            <div class="pipe-title">שלב 1: ליבה גנרטיבית</div>
-            <div class="pipe-sub"><span class="ltr">OT-CFM / DDIM / MLP</span></div>
+            <div class="pipe-title">שלב 1: פנים לקול</div>
+            <div class="pipe-sub"><span class="ltr">OT-CFM</span>, <span class="ltr">DDPM</span>, רגרסיה</div>
           </div>
           <span class="badge badge-train">מאומן מאפס</span>
         </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
 
         <button type="button" class="pipe-node" data-node="emb" aria-pressed="false">
           <div>
             <div class="pipe-title">וקטור קול נדגם</div>
-            <div class="pipe-sub"><span class="mono">512-D (S^511)</span></div>
+            <div class="pipe-sub"><span class="m">ê</span>, 512 ממדים, נורמה 1</div>
           </div>
           <span class="badge badge-io">ממשק ביניים</span>
         </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
 
         <button type="button" class="pipe-node" data-node="stage2" aria-pressed="false">
           <div>
-            <div class="pipe-title">שלב 2–3: סינתזת דיבור</div>
+            <div class="pipe-title">שלבים 2–3: דיבור</div>
             <div class="pipe-sub"><span class="ltr">YourTTS + Phonikud</span></div>
           </div>
           <span class="badge badge-ft">חלקי בעברית</span>
         </button>
+        <span class="pipe-arrow" aria-hidden="true"></span>
 
         <button type="button" class="pipe-node" data-node="watermark" aria-pressed="false">
           <div>
-            <div class="pipe-title">חותמת מים ופלט</div>
+            <div class="pipe-title">חותמת מים</div>
             <div class="pipe-sub"><span class="ltr">AudioSeal → WAV</span></div>
           </div>
           <span class="badge badge-frozen">קפוא</span>
@@ -889,8 +1136,8 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>המפה המנטלית (בלי נוסחאות)</h2>
-        <p class="muted small">ארבע משפחות המודלים שנפגוש בפרויקט: איך כל אחת מפיקה קול מתוך רעש או פנים, ומה התפקיד שלה במערכת.</p>
+        <h2>ארבעה סוגי מודלים, בלי נוסחאות</h2>
+        <p class="muted small">ארבע משפחות המודלים שמופיעות בפרויקט, ומה התפקיד של כל אחת.</p>
       </div>
 
       <div class="grid-4">
@@ -899,7 +1146,7 @@
             <h3>רגרסיה (<span class="ltr">MLP</span>)</h3>
             <span class="badge badge-io">צעד 1</span>
           </div>
-          <p class="small">מנחשת וקטור קול אחד ישירות מהפנים. כשהמיפוי הוא אחד-לרבים, היא מתכנסת לממוצע — קול גנרי ומטושטש.</p>
+          <p class="small">מנחשת וקטור קול אחד ישירות מהפנים. כשלפנים אחת מתאימים כמה קולות, היא מחזירה את הממוצע שלהם: קול כללי שלא שייך לאף אחד.</p>
           <p class="small muted"><strong>בפרויקט:</strong> קו בסיס בשלב 1 שמדגים למה צריך מודל גנרטיבי.</p>
         </article>
 
@@ -908,17 +1155,17 @@
             <h3><span class="ltr">VAE</span></h3>
             <span class="badge badge-io">צעד 1</span>
           </div>
-          <p class="small">דוחס קול למרחב פנימי מסודר ומשחזר ממנו בקפיצה אחת. מהיר מאוד, אך משלם מעט בחדות השחזור.</p>
-          <p class="small muted"><strong>בפרויקט:</strong> הלב של <span class="ltr">YourTTS</span> (<span class="ltr">VITS</span>) בשלב 2, והבסיס להבנת הפסד הדיפוזיה.</p>
+          <p class="small">דוחס קול למרחב פנימי מסודר ומשחזר ממנו בקפיצה אחת. מהיר מאוד, אבל משלם מעט בחדות.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> הלב של <span class="ltr">YourTTS</span> בשלבים 2–3.</p>
         </article>
 
         <article class="panel-box">
           <div class="box-head">
-            <h3>דיפוזיה (<span class="ltr">DDIM</span>)</h3>
+            <h3>דיפוזיה (<span class="ltr">DDPM</span>)</h3>
             <span class="badge badge-ft">20–50 צעדים</span>
           </div>
-          <p class="small">הורסת קול בהדרגה עם רעש ולומדת לנקות אותו צעד-אחר-צעד. מפיקה קולות חדים, אך המסלול מפותל יחסית.</p>
-          <p class="small muted"><strong>בפרויקט:</strong> מודל ההשוואה (Comparator) בשלב 1.</p>
+          <p class="small">מוסיפה לקול רעש בהדרגה ולומדת לנקות אותו צעד אחר צעד. מפיקה קולות חדים, אבל הדגימה דורשת יותר צעדים.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> מודל ההשוואה בשלב 1.</p>
         </article>
 
         <article class="panel-box">
@@ -926,47 +1173,23 @@
             <h3><span class="ltr">Flow Matching</span></h3>
             <span class="badge badge-train">5–10 צעדים</span>
           </div>
-          <p class="small">לומדת שדה מהירויות שמוביל מרעש אל קול במסלול כמעט ישר. מהירה יותר מדיפוזיה ופשוטה יותר לאימון.</p>
-          <p class="small muted"><strong>בפרויקט:</strong> המודל הראשי (<span class="ltr">OT-CFM + CFG</span>) בשלב 1.</p>
+          <p class="small">לומדת שדה מהירויות שמוביל מרעש אל קול במסלול כמעט ישר. דוגמת בפחות צעדים מדיפוזיה, וההפסד שלה פשוט.</p>
+          <p class="small muted"><strong>בפרויקט:</strong> המודל הראשי בשלב 1, עם <span class="ltr nowrap">CFG</span>.</p>
         </article>
       </div>
     </div>
 
     <div class="section-block">
       <div class="section-header">
-        <h2>איך ללמוד עם הדף</h2>
-        <p class="muted small">הדף הוא מפה וסימולציה. הסימולציה של שלב 1 זמינה גם כדף נפרד.</p>
+        <h2>סדר קריאה מומלץ</h2>
+        <p class="muted small">כל טאב בנוי על הקודם. מי שמכיר כבר מודלים גנרטיביים יכול לקפוץ ישר לטאב 2.</p>
       </div>
-      <div class="link-row">
-        <a class="link-btn" href="flow-matching-sim.html">סימולציית Flow Matching עצמאית</a>
-      </div>
-    </div>
-
-    <div class="section-block">
-      <div class="section-header">
-        <h2>סימונים</h2>
-        <p class="muted small">הסימונים שבהם הדף משתמש. שימו לב לכיוון הזמן: ב-<span class="ltr">Flow Matching</span> ו-<span class="ltr">DDPM</span> הוא הפוך.</p>
-      </div>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
-        <table class="ref">
-          <caption class="small muted" style="text-align:right;padding:8px 12px;caption-side:top;">טבלת סימונים</caption>
-          <thead><tr><th scope="col">סימון</th><th scope="col">משמעות</th><th scope="col">הערה</th></tr></thead>
-          <tbody>
-            <tr><td data-label="סימון" class="mono">c ∈ S^511</td><td data-label="משמעות">וקטור פנים: <span class="ltr">ArcFace</span>, ממוצע על <span class="mono">K=8</span> פריימים, נורמת 1</td><td data-label="הערה">ערוץ ההתניה של שלב 1</td></tr>
-            <tr><td data-label="סימון" class="mono">e ∈ S^511</td><td data-label="משמעות">וקטור הקול האמיתי: <span class="ltr">H/ASP</span>, ממוצע על הקלטות, נורמת 1</td><td data-label="הערה">יעד האימון של שלב 1</td></tr>
-            <tr><td data-label="סימון" class="mono">ê</td><td data-label="משמעות">וקטור קול שנדגם: <span class="mono">e₁ / ‖e₁‖</span></td><td data-label="הערה">הקלט של <span class="ltr">YourTTS</span> בשלב 2</td></tr>
-            <tr><td data-label="סימון" class="mono">z ~ N(0, I)</td><td data-label="משמעות">רעש גאוסי ב-<span class="mono">R^512</span></td><td data-label="הערה">נקודת ההתחלה של הדגימה</td></tr>
-            <tr><td data-label="סימון"><span class="mono">τ</span> או <span class="mono">t</span></td><td data-label="משמעות">זמן ב-<span class="ltr">Flow Matching</span>: <span class="mono">0</span> = רעש, <span class="mono">1</span> = דאטה</td><td data-label="הערה">ב-<span class="ltr">DDPM</span> הכיוון הפוך: <span class="mono">t=0</span> דאטה, <span class="mono">t=T</span> רעש</td></tr>
-            <tr><td data-label="סימון" class="mono">w_ψ(e_τ, τ | c)</td><td data-label="משמעות">רשת המהירות של <span class="ltr">CFM</span></td><td data-label="הערה">פלט: וקטור 512-D</td></tr>
-            <tr><td data-label="סימון" class="mono">ε_φ(e_t, t | c)</td><td data-label="משמעות">רשת חיזוי הרעש של <span class="ltr">DDPM</span></td><td data-label="הערה">מקבילה ל-score עד כדי סקאלה</td></tr>
-            <tr><td data-label="סימון" class="mono">g_ω(c)</td><td data-label="משמעות">קו הבסיס: רגרסיה, וקטור יחיד לכל פנים</td><td data-label="הערה">בלי רעש ובלי זמן</td></tr>
-            <tr><td data-label="סימון" class="mono">σ_min</td><td data-label="משמעות">קבוע קטן בנתיב: <span class="mono">e_τ = (1−(1−σ_min)τ)·z + τ·e</span></td><td data-label="הערה">בסימולציה כאן <span class="mono">σ_min=0</span></td></tr>
-            <tr><td data-label="סימון" class="mono">γ ≥ 0, ∅</td><td data-label="משמעות">סקאלת <span class="ltr">CFG</span> ותנאי ריק: <span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span></td><td data-label="הערה"><span class="mono">γ=0</span> הוא מודל מותנה רגיל; באימון <span class="mono">c←∅</span> בהסתברות 0.1</td></tr>
-            <tr><td data-label="סימון" class="mono">ᾱ_t</td><td data-label="משמעות">מכפלה מצטברת של <span class="mono">1−β_s</span> בלוח הזמנים (<span class="ltr">cosine</span>)</td><td data-label="הערה"><span class="mono">e_t = √ᾱ_t·e + √(1−ᾱ_t)·ε</span></td></tr>
-            <tr><td data-label="סימון" class="mono">S^511, R^512</td><td data-label="משמעות">ספרת היחידה ב-512 ממדים, והמרחב האוקלידי שבו מאמנים</td><td data-label="הערה">מנרמלים בסוף הדגימה</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <ol class="route">
+        <li><button type="button" class="route-step" data-jump="preprocessing"><span class="route-num">1</span><span><strong>נתונים וקידוד</strong><span class="route-sub">איך פנים וקול הופכים לשני וקטורים באורך 512</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage1"><span class="route-num">2</span><span><strong>שלב 1: פנים לקול</strong><span class="route-sub">למה רגרסיה לא מספיקה, איך <span class="ltr">Flow Matching</span> לומד, וסימולציה</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage23"><span class="route-num">3</span><span><strong>שלבים 2–3: דיבור</strong><span class="route-sub">איך <span class="ltr">YourTTS</span> מדבר בקול שנדגם, ואיך מלמדים אותו עברית</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="evaluation"><span class="route-num">4</span><span><strong>הערכה ושאלות</strong><span class="route-sub">מה מודדים, מול מה משווים, ושאלות שכדאי לדעת לענות עליהן</span></span></button></li>
+      </ol>
     </div>
   </section>
 
@@ -974,44 +1197,62 @@
   <section id="panel-preprocessing" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-preprocessing" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>הכנת נתונים וקידוד מראש (<span class="ltr">Preprocessing</span>)</h2>
-        <p class="muted small">כל וקטורי הפנים והקול מחולצים פעם אחת מראש ונשמרים על הדיסק, כך שאימון שלב 1 רץ מהר במרחב וקטורים קומפקטי.</p>
+        <h2>הכנת נתונים: מסרטון לשני וקטורים</h2>
+        <p class="muted small">כל וקטורי הפנים והקול מחושבים פעם אחת ונשמרים על הדיסק. כך שלב 1 מתאמן על וקטורים באורך 512 ולא על וידאו ואודיו, וריצה שלמה לוקחת דקות.</p>
       </div>
 
       <div class="grid-3">
         <article class="panel-box">
           <div class="box-head">
-            <h3>ערוץ הפנים (<span class="ltr">c ∈ S^511</span>)</h3>
-            <span class="badge badge-frozen">ArcFace קפוא</span>
+            <h3>ערוץ הפנים: <span class="m">c</span></h3>
+            <span class="badge badge-frozen"><span class="ltr">ArcFace</span> קפוא</span>
           </div>
+          <ol class="chain" aria-label="שלבי ערוץ הפנים">
+            <li>פריימים מהסרטון</li>
+            <li>סינון לפי חזיתיות</li>
+            <li>יישור ל-<span class="ltr">112×112</span></li>
+            <li><span class="ltr">ArcFace</span></li>
+            <li>ממוצע על <span class="m">K</span> = 8 ונרמול</li>
+          </ol>
           <ul>
-            <li>בחירת <span class="mono">K=8</span> פריימים חזיתיים לכל קטע וידאו (<span class="ltr">track</span>). הסינון הוא לפי חזיתיות בלבד (<span class="mono">yaw_ratio</span>: הסטת האף ביחס למרחק בין העיניים, עד <span class="mono">0.49</span>), בלי סף טשטוש ובלי סף הטיה (<span class="ltr">roll</span>). הספים כוילו על 266,441 פריימים מ-<span class="ltr">VoxCeleb2</span>, והם תקפים רק לגודל הגלאי שבו כוילו.</li>
-            <li>יישור פנים לפי 5 נקודות ציון (בדרך כלל: שתי עיניים, אף, שתי פינות פה).</li>
-            <li>קידוד עם <span class="ltr">ArcFace</span>, מיצוע על הפריימים ונרמול <span class="mono">L2</span> ליחידה.</li>
+            <li>הסינון הוא לפי חזיתיות בלבד: <span class="mono">yaw_ratio</span> (הסטת האף ביחס למרחק בין העיניים) עד <span class="mono">0.49</span>, בלי סף טשטוש ובלי סף הטיה. הספים כוילו על 266,441 פריימים מ-<span class="ltr">VoxCeleb2</span>, בגלאי בגודל <span class="ltr">224×224</span>, ותקפים רק לו.</li>
+            <li>היישור הוא לפי 5 נקודות ציון: שתי עיניים, אף ושתי פינות פה.</li>
+            <li>התוצאה היא וקטור אחד לכל קטע וידאו, באורך 512 ובנורמה 1.</li>
           </ul>
         </article>
 
         <article class="panel-box">
           <div class="box-head">
-            <h3>ערוץ הקול (<span class="ltr">e ∈ S^511</span>)</h3>
-            <span class="badge badge-frozen">H/ASP קפוא</span>
+            <h3>ערוץ הקול: <span class="m">e</span></h3>
+            <span class="badge badge-frozen"><span class="ltr">H/ASP</span> קפוא</span>
           </div>
+          <ol class="chain" aria-label="שלבי ערוץ הקול">
+            <li>אודיו <span class="ltr">16 kHz</span> מונו</li>
+            <li>חיתוך שתיקות</li>
+            <li>מקודד הדובר של <span class="ltr">YourTTS</span></li>
+            <li>ממוצע על ההקלטות ונרמול</li>
+          </ol>
           <ul>
-            <li>המרת אודיו ל-<span class="mono">16 kHz</span> מונו (תואם <span class="ltr">YourTTS</span> ו-<span class="ltr">AudioSeal</span>).</li>
-            <li>חיתוך שתיקות (<span class="ltr">VAD</span>) להפחתת רעשי רקע מסרטוני ראיונות.</li>
-            <li>קידוד דרך מקודד הדובר של <span class="ltr">YourTTS</span> ומיצוע על פני הקלטות לוקטור יחידה.</li>
+            <li>המקודד הוא אותו מקודד דובר שבתוך <span class="ltr">YourTTS</span>, כך שהווקטור שלב 1 מייצר נמצא בדיוק במרחב שהסינתזה מצפה לו.</li>
+            <li>יש וקטור אחד לכל דובר, ממוצע על כל ההקלטות שלו. לכן מספר הקולות השונים שהמודל לומד שווה למספר הדוברים.</li>
+            <li>המקודד עצמו אומן על <span class="ltr">VoxCeleb2 dev</span>, כלומר הוא כבר "שמע" את דוברי האימון של שלב 1, אבל לא את דוברי הבדיקה.</li>
           </ul>
         </article>
 
         <article class="panel-box">
           <div class="box-head">
-            <h3>ערוץ הטקסט (EN / HE)</h3>
-            <span class="badge badge-ft">Phonikud לעברית</span>
+            <h3>ערוץ הטקסט: אנגלית ועברית</h3>
+            <span class="badge badge-ft"><span class="ltr">Phonikud</span> לעברית</span>
           </div>
+          <ol class="chain" aria-label="שלבי ערוץ הטקסט בעברית">
+            <li>עברית בלי ניקוד</li>
+            <li><span class="ltr">Phonikud</span>: ניקוד והטעמה</li>
+            <li>פונמות <span class="ltr">IPA</span> מוטעמות</li>
+          </ol>
           <ul>
-            <li>באנגלית (<span class="ltr">LibriTTS-R</span>): תווים גולמיים ישירות (ה-checkpoint של <span class="ltr">YourTTS</span> קורא תווים).</li>
-            <li>בעברית (<span class="ltr">SASPEECH</span>): התמלולים מגיעים עם ניקוד אוטומטי (<span class="ltr">Nakdimon</span>). מסירים אותו, ו-<span class="ltr">Phonikud</span> מנקד מחדש וממיר לפונמות <span class="ltr">IPA</span> מוטעמות. כך האימון מקבל את אותו סוג קלט כמו ההדגמה, שמקבלת עברית בלי ניקוד.</li>
-            <li>סימני <span class="ltr">IPA</span> חדשים מקבלים הטמעה מאותחלת מהסמל הקרוב ביותר שאומן ב-<span class="ltr">YourTTS</span> (בדרך כלל אות לטינית; סימן ההטעמה והעצירה הגרונית מאותחלים מהגרש), ומזהה שפה <span class="mono">he</span>.</li>
+            <li>באנגלית אין המרה: ה-<span class="ltr">checkpoint</span> של <span class="ltr">YourTTS</span> קורא תווים גולמיים.</li>
+            <li>התמלולים של <span class="ltr">SASPEECH</span> מגיעים עם ניקוד אוטומטי (<span class="ltr">Nakdimon</span>). מסירים אותו ו-<span class="ltr">Phonikud</span> מנקד מחדש, כי ההדגמה מקבלת עברית בלי ניקוד, ואימון והרצה צריכים לקבל אותו סוג קלט.</li>
+            <li>סימני <span class="ltr">IPA</span> שאין ב-<span class="ltr">YourTTS</span> מקבלים שורת הטמעה חדשה, שמאותחלת מהסמל המאומן הקרוב ביותר. הפירוט בטאב 3.</li>
           </ul>
         </article>
       </div>
@@ -1019,35 +1260,34 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>מאגרי הנתונים וסכמת ה-Manifest המשותפת</h2>
-        <p class="muted small">מבנה שדות אחיד לכל הנתונים, כדי שכל שלב יתחבר לשלב הבא בלי התאמות ידניות.</p>
+        <h2>מאגרי הנתונים</h2>
+        <p class="muted small">לכל מאגר תפקיד אחד בצנרת. כל רשומה בכולם נשמרת באותה סכמה, כך שכל שלב מתחבר לבא אחריו בלי התאמות ידניות.</p>
       </div>
 
-      <div class="grid-2">
-        <article class="panel-box">
-          <h3>ארבעת מאגרי הנתונים</h3>
-          <ul>
-            <li><strong><span class="ltr">VoxCeleb2</span></strong>: אימון שלב 1 על 5,994 דוברי <span class="ltr">dev</span> (עד 10 קליפים לכל דובר, אחד מכל סרטון), והערכה על 118 דוברי <span class="ltr">test</span> שלא נראו. המקור הרשמי כבר לא מפיץ את המאגר.</li>
-            <li><strong><span class="ltr">LRS3-TED</span></strong>: תוכנן לבדיקה צולבת ולהשוואה ל-<span class="ltr nowrap">Face-TTS</span>, אבל גם ההפצה הרשמית שלו ירדה, וייתכן שלא ייכלל. בלעדיו, כל השוואה למספרים של <span class="ltr nowrap">Face-TTS</span> היא בין מאגרים שונים.</li>
-            <li><strong><span class="ltr">LibriTTS-R</span></strong> (585 שעות, 2,484 דוברים, מתוכם 1,172 בתתי-המאגרים <span class="ltr nowrap">clean-100</span> ו-<span class="ltr nowrap">clean-360</span> שבשימוש): סינתזה באנגלית ועוגן בבאצ'ים המעורבים.</li>
-            <li><strong><span class="ltr">SASPEECH</span></strong> (דובר יחיד, <span class="mono">44.1 kHz</span>): ארבע שעות עם תמלול שנבדק ידנית, ועוד כ-26 שעות עם תמלול אוטומטי של <span class="ltr">Whisper</span>. שגיאות התמלול האוטומטי מתערבבות בשגיאות ה-<span class="ltr">G2P</span>, ולכן מעדיפים להתחיל מהחלק שנבדק ידנית, למדוד, ורק אז להחליט. התאמה ובדיקה בעברית.</li>
-          </ul>
-        </article>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת מאגרי הנתונים (ניתנת לגלילה)">
+        <table class="ref">
+          <thead><tr><th scope="col">מאגר</th><th scope="col">מה בשימוש</th><th scope="col">תפקיד</th></tr></thead>
+          <tbody>
+            <tr><td data-label="מאגר"><span class="ltr">VoxCeleb2</span></td><td data-label="מה בשימוש">5,994 דוברי <span class="ltr">dev</span>, עד 10 קליפים לכל דובר (אחד מכל סרטון). 118 דוברי <span class="ltr">test</span> הרשמיים נשארים לבדיקה.</td><td data-label="תפקיד">זוגות פנים-קול לאימון שלב 1 ולהערכה על אנשים שלא נראו. המקור הרשמי כבר לא מפיץ את המאגר.</td></tr>
+            <tr><td data-label="מאגר"><span class="ltr">LibriTTS-R</span></td><td data-label="מה בשימוש">רק <span class="ltr nowrap">train-clean-100</span>: ‏247 דוברים. (בקובץ הדוברים של המאגר כולו רשומים 2,484.)</td><td data-label="תפקיד">עוגן אנגלי מרובה דוברים בבאצ'ים המעורבים של שלב 3, ומשפטי בדיקה לאנגלית.</td></tr>
+            <tr><td data-label="מאגר"><span class="ltr">SASPEECH</span></td><td data-label="מה בשימוש">דובר יחיד, <span class="ltr">44.1 kHz</span> שמומרים ל-<span class="ltr">16 kHz</span>. כ-4 שעות בתמלול שנבדק ידנית, ועוד כ-26 שעות בתמלול אוטומטי של <span class="ltr">Whisper</span>.</td><td data-label="תפקיד">לימוד עברית ובדיקת <span class="ltr">CER</span>. מתחילים מהחלק הידני, כי שגיאות תמלול אוטומטי מתערבבות בשגיאות ה-<span class="ltr">G2P</span>.</td></tr>
+            <tr><td data-label="מאגר"><span class="ltr">LRS3-TED</span></td><td data-label="מה בשימוש">ייתכן שלא ייכלל: גם ההפצה הרשמית שלו ירדה.</td><td data-label="תפקיד">תוכנן לבדיקה צולבת. בלעדיו, כל השוואה למספרים של <span class="ltr nowrap">Face-TTS</span> היא בין מאגרים שונים.</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-        <article class="panel-box">
-          <h3>שדות ה-Manifest המוסכמים</h3>
-          <p class="small muted">כל רשומה בדאטה מחזיקה את השדות הבאים:</p>
-          <div class="schema-bar">
-            <span class="schema-field mono">utterance_id</span>
-            <span class="schema-field mono">speaker_id</span>
-            <span class="schema-field mono">audio_path</span>
-            <span class="schema-field mono">text</span>
-            <span class="schema-field mono">language (en/he)</span>
-            <span class="schema-field mono">face_emb_path</span>
-            <span class="schema-field mono">voice_emb_path</span>
-          </div>
-          <p class="small muted" style="margin-top:6px;">שכבה שתיפתח לאחר הרצת הסקריפטים: סטטיסטיקות דוברים בפועל, חלוקת Train/Val/Test ובדיקת דליפת ערוץ אודיו.</p>
-        </article>
+      <div class="panel-box">
+        <h3>שדות הסכמה המשותפת</h3>
+        <div class="schema-bar">
+          <span class="schema-field mono">utterance_id</span>
+          <span class="schema-field mono">speaker_id</span>
+          <span class="schema-field mono">audio_path</span>
+          <span class="schema-field mono">text</span>
+          <span class="schema-field mono">language (en/he)</span>
+          <span class="schema-field mono">face_emb_path</span>
+          <span class="schema-field mono">voice_emb_path</span>
+        </div>
+        <p class="small muted">החלוקה לאימון, אימות ובדיקה היא לפי דובר ולא לפי משפט, והקוד מסרב לטעון דובר שמופיע בשני פיצולים. דליפה כזו הייתה מנפחת כל מדד שמשווה קולות.</p>
       </div>
     </div>
   </section>
@@ -1056,20 +1296,25 @@
   <section id="panel-stage1" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage1" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>שכבת אינטואיציה: למה מודל גנרטיבי ולא רגרסיה?</h2>
+        <h2>למה מודל גנרטיבי ולא רגרסיה?</h2>
         <p class="muted small">
-          לאותה תמונת פנים יש כמה קולות טבעיים ואפשריים (המחשה דו-ממדית למרחב בן 512 ממדים).
-          החלף בין שלושת המודלים ובדוק איך המסלולים מרעש אל קול נראים.
+          לאותה תמונת פנים מתאימים כמה קולות שונים. רגרסיה מחזירה את הממוצע שלהם, שהוא לא קול של אף אחד. מודל גנרטיבי דוגם קול אחד מתוכם בכל פעם.
+          החליפו בין שלושת המודלים וראו לאן הדגימות נוחתות. זו המחשה דו-ממדית של מרחב בן 512 ממדים.
         </p>
         <p class="callout-note">
-          המחשה סכמטית: מיקום הקולות והצורה של המסלולים צוירו ידנית כדי להסביר את הרעיון, והם לא פלט של מודל.
-          הדגימה המחושבת במדויק נמצאת בסימולציה שמתחת.
+          ההמחשה הזו צוירה ביד כדי להסביר את הרעיון, והיא לא פלט של מודל. הסימולציה שמתחתיה מחושבת במדויק.
         </p>
       </div>
 
       <div class="lab-grid">
         <div class="canvas-frame">
           <canvas id="stage1Canvas" width="600" height="390" role="img" aria-label="הדמיה דו-ממדית של דגימת וקטורי קול מתוך מרחב קולות אפשריים עבור תמונת פנים אחת"></canvas>
+          <div class="legend legend-canvas" role="group" aria-label="מקרא ההמחשה">
+            <span class="legend-item"><span class="dot dot-noise" aria-hidden="true"></span>נקודת התחלה ברעש</span>
+            <span class="legend-item"><span class="dot dot-sample" aria-hidden="true"></span>קול שנדגם</span>
+            <span class="legend-item"><span class="dot dot-mode" aria-hidden="true"></span>אזור של קול אמיתי</span>
+            <span class="legend-item"><span class="dot dot-mean" aria-hidden="true"></span>הממוצע</span>
+          </div>
         </div>
 
         <div class="lab-controls">
@@ -1081,7 +1326,7 @@
 
           <div id="cfgControl" class="control-box">
             <div class="control-top">
-              <span id="cfgLabel">עוצמת הכוונה (<span class="mono">CFG γ</span>)</span>
+              <span id="cfgLabel">עוצמת הכוונה (<span class="ltr">CFG</span>, <span class="m">γ</span>)</span>
               <span id="cfgOut" class="mono">1.0</span>
             </div>
             <div class="seg-group" role="group" aria-labelledby="cfgLabel">
@@ -1090,7 +1335,7 @@
               <button type="button" class="seg-btn mono" data-cfg="2" aria-pressed="false">2</button>
               <button type="button" class="seg-btn mono" data-cfg="4" aria-pressed="false">4</button>
             </div>
-            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין קולות; ערכים גבוהים מהדקים את הדגימות לקול התואם ביותר לפנים. אלה הערכים של סריקת ה-CFG בפרויקט: 0, 1, 2, 4.</div>
+            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין הקולות. ערכים גבוהים מושכים את הדגימות לקול שהכי מתאים לפנים. אלה הערכים של סריקת ה-<span class="ltr">CFG</span> בפרויקט: 0, 1, 2, 4.</div>
           </div>
 
           <div class="action-row">
@@ -1106,7 +1351,7 @@
               <span id="statSteps" class="stat-val">5–10 צעדי Euler</span>
             </div>
             <div class="stat-item">
-              <span class="stat-label">פיזור בין 8 הדגימות (המחשה)</span>
+              <span class="stat-label">גיוון בין 8 הדגימות</span>
               <span id="statDiv" class="stat-val">מאוזן</span>
             </div>
           </div>
@@ -1116,9 +1361,9 @@
 
     <div class="section-block" id="flow-sim-section">
       <div class="section-header">
-        <h2>סימולציית <span class="ltr">Flow Matching</span> מדויקת (שני ירחים: צעדים, <span class="ltr">ODE/SDE</span> ו-<span class="ltr">CFG</span>)</h2>
+        <h2>סימולציה: <span class="ltr">Flow Matching</span> על שני ירחים</h2>
         <p class="muted small">
-          הדאטה הוא תערובת של 20 גאוסיאנים בצורת שני ירחים (מחלקה A ומחלקה B). שדה המהירות מחושב <strong>במדויק</strong> מהנוסחה, בלי שגיאות אימון — כך רואים את התנהגות השיטה עצמה.
+          הדאטה הוא תערובת של 20 גאוסיאנים בצורת שני ירחים, A ו-B. שדה המהירות מחושב במדויק מהנוסחה, בלי רשת ובלי שגיאות אימון, כך שמה שרואים הוא התנהגות השיטה עצמה: מספר צעדים, דוגם דטרמיניסטי מול רועש, ו-<span class="ltr">CFG</span>.
         </p>
         <div class="legend" role="group" aria-label="מקרא הסימולציה">
           <span class="legend-item"><span class="dot dot-a" aria-hidden="true"></span>ירח A (העליון), כחול</span>
@@ -1135,7 +1380,7 @@
           <canvas id="fmCv" role="img" aria-describedby="fmStats"></canvas>
           <div class="sim-bar">
             <label class="sim-time-label">
-              <span>זמן <span class="mono">t</span></span>
+              <span>זמן <span class="m">t</span></span>
               <input id="fmTview" type="range" min="0" max="1" step="0.01" value="1" class="ltr">
               <span id="fmTviewOut" class="mono" style="min-width:38px;">1.00</span>
             </label>
@@ -1143,7 +1388,7 @@
             <button id="fmReseed" type="button" class="action-btn">רעש חדש</button>
           </div>
           <p class="small muted">
-            בזמן <span class="mono">t=0</span> רעש גאוסי, בזמן <span class="mono">t=1</span> דאטה. נקודה מלאה: דגימה שנחתה על ירח; טבעת ריקה: דגימה שנחתה מחוץ לדאטה (מעל 3 סטיות תקן).
+            בזמן <span class="m">t = 0</span> רעש גאוסי, בזמן <span class="m">t = 1</span> דאטה. נקודה מלאה: דגימה שנחתה על ירח; טבעת ריקה: דגימה שנחתה מחוץ לדאטה (מעל 3 סטיות תקן).
           </p>
         </div>
 
@@ -1155,7 +1400,7 @@
           </fieldset>
 
           <label class="sim-range-label" id="fmEtaWrap">
-            <span class="sim-range-top"><span>עוצמת רעש ב-SDE <span class="mono">η</span></span><span id="fmEtaOut" class="mono">1.0</span></span>
+            <span class="sim-range-top"><span>עוצמת רעש ב-SDE <span class="m">η</span></span><span id="fmEtaOut" class="mono">1.0</span></span>
             <input id="fmEta" type="range" min="0" max="3" step="0.1" value="1" class="ltr">
           </label>
 
@@ -1173,16 +1418,16 @@
           </fieldset>
 
           <label class="sim-range-label" id="fmGammaWrap">
-            <span class="sim-range-top"><span>סקאלת CFG <span class="mono">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
+            <span class="sim-range-top"><span>סקאלת CFG <span class="m">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
             <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr">
             <span class="small muted mono" style="text-align:left;">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
-            <span class="small muted">המוסכמה כאן: <span class="mono">γ=0</span> הוא מודל מותנה רגיל.</span>
+            <span class="small muted">המוסכמה כאן: <span class="m">γ=0</span> הוא מודל מותנה רגיל.</span>
           </label>
 
           <fieldset>
             <legend>תצוגה</legend>
             <label class="sim-radio"><input id="fmShowTraj" type="checkbox" checked> מסלולים</label>
-            <label class="sim-radio"><input id="fmShowField" type="checkbox"> שדה המהירות בזמן <span class="mono">t</span></label>
+            <label class="sim-radio"><input id="fmShowField" type="checkbox"> שדה המהירות בזמן <span class="m">t</span></label>
             <label class="sim-radio"><input id="fmShowData" type="checkbox" checked> דוגמאות אמת</label>
           </fieldset>
 
@@ -1197,17 +1442,17 @@
         <div class="panel-box">
           <h3>מדדים על הדגימות הנוכחיות</h3>
           <dl id="fmStats" class="sim-stats-dl" aria-live="polite"></dl>
-          <p class="small muted">"כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת — מדד פשוט לגיוון. גם דגימה מושלמת מגאוסיאן דו-ממדי נמצאת מעל 3 סטיות תקן בכ-1% מהמקרים (<span class="mono">e^−4.5 ≈ 1.1%</span>), ולכן "מחוץ לדאטה" לא יגיע לאפס.</p>
+          <p class="small muted">"כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת. זה מדד פשוט לגיוון. גם דגימה מושלמת מגאוסיאן דו-ממדי נמצאת מעל 3 סטיות תקן בכ-1% מהמקרים (<span class="m">e<sup>−4.5</sup> ≈ 1.1%</span>), ולכן "מחוץ לדאטה" לא יגיע לאפס.</p>
         </div>
 
         <div class="panel-box">
           <h3>ניסויים מומלצים לעשות כאן</h3>
           <ol class="sim-exp-list">
-            <li><strong>צעד אחד:</strong> שים את מספר הצעדים על 1 — לאן כל הדגימות נוחתות, ולמה?</li>
+            <li><strong>צעד אחד:</strong> קבעו את מספר הצעדים על 1. לאן כל הדגימות נוחתות, ולמה?</li>
             <li><strong>4 מול 32:</strong> כמה צעדים צריך עד שהמדד "מחוץ לדאטה" יורד כמעט לאפס?</li>
-            <li><strong>מסלולים עקומים:</strong> הזז את <span class="mono">t</span> והצג שדה מהירות — למה המסלולים עקומים למרות אימון על קווים ישרים?</li>
-            <li><strong>סריקת CFG:</strong> בחר ירח A ועבור על <span class="mono">γ = 0, 1, 2, 4</span> ואז <span class="mono">8</span> — מה קורה לכיסוי ולדיוק?</li>
-            <li><strong>ODE מול SDE:</strong> השווה בין שניהם ב-128 צעדים מול 8 צעדים.</li>
+            <li><strong>מסלולים עקומים:</strong> הזיזו את <span class="m">t</span> והציגו את שדה המהירות. למה המסלולים עקומים למרות אימון על קווים ישרים?</li>
+            <li><strong>סריקת CFG:</strong> בחרו ירח A ועברו על <span class="m">γ = 0, 1, 2, 4</span> ואז <span class="mono">8</span>. מה קורה לכיסוי ולדיוק?</li>
+            <li><strong>ODE מול SDE:</strong> השוו בין שניהם ב-128 צעדים מול 8 צעדים.</li>
           </ol>
         </div>
       </div>
@@ -1215,62 +1460,183 @@
       <details>
         <summary>מה אמור לצאת בניסויים (ערכים מהסימולציה, כ-1500 דגימות; אצלך עם 400 דגימות המספרים יזוזו מעט)</summary>
         <div class="answers">
-          <p><strong>1. צעד אחד:</strong> בלי התניה כל הדגימות נוחתות בנקודה אחת, ממוצע הדאטה <span class="mono">(0, 0)</span>: 100% מחוץ לדאטה וכיסוי <span class="mono">0/20</span>. ב-<span class="mono">t=0</span> הנקודה היא רעש טהור שלא תלוי בדאטה, אז המהירות הממוצעת היא <span class="mono">E[x₁] − x</span>, וצעד אוילר באורך 1 נוחת בדיוק על <span class="mono">E[x₁]</span>. עם התניה על ירח A הכול נוחת על ממוצע הירח, בערך <span class="mono">(−0.8, 0.5)</span>, שקרוב לקצה של ירח B: "מחוץ לדאטה" יוצא 0% אבל "על המטרה" גם 0%. זו אותה בעיה של הרגרסיה: ממוצע של קולות אפשריים הוא לא קול אפשרי.</p>
+          <p><strong>1. צעד אחד:</strong> בלי התניה כל הדגימות נוחתות בנקודה אחת, ממוצע הדאטה <span class="mono">(0, 0)</span>: 100% מחוץ לדאטה וכיסוי <span class="mono">0/20</span>. ב-<span class="m">t = 0</span> הנקודה היא רעש טהור שלא תלוי בדאטה, אז המהירות הממוצעת היא <span class="m">E[x₁] − x</span>, וצעד אוילר באורך 1 נוחת בדיוק על <span class="m">E[x₁]</span>. עם התניה על ירח A הכול נוחת על ממוצע הירח, בערך <span class="mono">(−0.8, 0.5)</span>, שקרוב לקצה של ירח B: "מחוץ לדאטה" יוצא 0% אבל "על המטרה" גם 0%. זו אותה בעיה של הרגרסיה: ממוצע של קולות אפשריים הוא לא קול אפשרי.</p>
           <p><strong>2. 4 מול 32:</strong> "מחוץ לדאטה" יורד בערך כך: 4 צעדים 11%, 8 צעדים 3.4%, 16 צעדים 0.8%, 32 צעדים 0.7%. אחרי כ-16 צעדים מגיעים לרצפה של כ-1%, לא לאפס.</p>
-          <p><strong>3. מסלולים עקומים:</strong> האימון משתמש בקווים ישרים בין זוגות (רעש, דאטה), אבל השדה בנקודה <span class="mono">x</span> הוא הממוצע של כל הקווים שעוברים דרכה. איפה שהרבה קווים נחתכים, הממוצע מצביע לכיוון ביניים ולא ישר לירח מסוים. המסלול היה ישר רק אילו הדאטה היה נקודה אחת.</p>
-          <p><strong>4. סריקת CFG על ירח A (32 צעדים, ODE):</strong> הכיסוי יורד <span class="mono">10, 10, 9, 7, 5</span> מתוך 10 עבור <span class="mono">γ = 0, 1, 2, 4, 8</span>. "על המטרה" כמעט לא זז (98.5–99.7% עד <span class="mono">γ=4</span>), כי הדיוק כבר רווי, ובסוף יש ירידה ל-92% ו-8% מחוץ לדאטה ב-<span class="mono">γ=8</span>. הדגימות נסחפות לקצה הרחוק של ירח A (ממוצע <span class="mono">x</span> עובר מ-−0.8 ל-−2.2), הרחק מירח B. זה אותו מתח בין התאמה לגיוון שהפרויקט בודק ב-<span class="mono">γ ∈ {0,1,2,4}</span>, עם מדד הגיוון כמדד הראשי.</p>
-          <p><strong>5. ODE מול SDE:</strong> עם <span class="mono">η=1</span> ב-8 צעדים: SDE כ-1.9% מחוץ לדאטה מול ODE כ-3.4%; ב-128 צעדים כ-0.5% מול כ-0.9%. הרעש של ה-SDE מתקן חלק משגיאת הדיסקרטיזציה בצעדים מעטים, ובתמורה אין עוד התאמה אחד-לאחד בין רעש התחלתי לקול.</p>
+          <p><strong>3. מסלולים עקומים:</strong> האימון משתמש בקווים ישרים בין זוגות (רעש, דאטה), אבל השדה בנקודה <span class="m">x</span> הוא הממוצע של כל הקווים שעוברים דרכה. איפה שהרבה קווים נחתכים, הממוצע מצביע לכיוון ביניים ולא ישר לירח מסוים. המסלול היה ישר רק אילו הדאטה היה נקודה אחת.</p>
+          <p><strong>4. סריקת CFG על ירח A (32 צעדים, ODE):</strong> הכיסוי יורד <span class="mono">10, 10, 9, 7, 5</span> מתוך 10 עבור <span class="m">γ = 0, 1, 2, 4, 8</span>. "על המטרה" כמעט לא זז (98.5–99.7% עד <span class="m">γ=4</span>), כי הדיוק כבר רווי, ובסוף יש ירידה ל-92% ו-8% מחוץ לדאטה ב-<span class="m">γ=8</span>. הדגימות נסחפות לקצה הרחוק של ירח A (ממוצע <span class="m">x</span> עובר מ-−0.8 ל-−2.2), הרחק מירח B. זה אותו מתח בין התאמה לגיוון שהפרויקט בודק ב-<span class="mono">γ ∈ {0,1,2,4}</span>, עם מדד הגיוון כמדד הראשי.</p>
+          <p><strong>5. ODE מול SDE:</strong> עם <span class="m">η = 1</span> ב-8 צעדים: SDE כ-1.9% מחוץ לדאטה מול ODE כ-3.4%; ב-128 צעדים כ-0.5% מול כ-0.9%. הרעש של ה-SDE מתקן חלק משגיאת הדיסקרטיזציה בצעדים מעטים, ובתמורה אין עוד התאמה אחד-לאחד בין רעש התחלתי לקול.</p>
         </div>
       </details>
 
       <details>
         <summary>איך הסימולציה מחושבת (המתמטיקה המדויקת)</summary>
-        <p>מסלול ההסתברות: <span class="mono">x_t = t·x₁ + (1−t)·ε</span> עם <span class="mono">ε ~ N(0, I)</span> (זה ה-<span class="mono">z</span> בשאר הדף) ו-<span class="mono">σ_min = 0</span>. לכל רכיב <span class="mono">k</span> עם מרכז <span class="mono">μ_k</span> וסטיית תקן <span class="mono">s</span> מתקיים <span class="mono">x_t | k ~ N(t·μ_k, v_t·I)</span> כאשר <span class="mono">v_t = t²s² + (1−t)²</span>.</p>
-        <p>המהירות האנליטית היא <span class="mono">u_k = μ_k + ((t·s² − (1−t)) / v_t)·(x − t·μ_k)</span> ממושקל לפי הסתברות אפוסטריורית, וה-SDE הוא <span class="mono">dx = [u + ½σ_t²·∇log p_t] dt + σ_t dW</span> עם <span class="mono">σ_t = η(1−t)</span>.</p>
-        <p>הקשר בין מהירות ל-score בנתיב הזה: <span class="mono">∇log p_t(x) = (t·u_t(x) − x) / (1−t)</span>, ולהפך <span class="mono">u_t(x) = (x + (1−t)·∇log p_t(x)) / t</span>. אפשר להמיר כל אחד מהם בשני, וזה מה שמאפשר לקבל SDE משדה מהירות. הזהות נבדקה מספרית על שדה הסימולציה (שגיאה בסדר גודל 1e-14).</p>
+        <p>מסלול ההסתברות: <span class="m">x<sub>t</sub> = t·x<sub>1</sub> + (1 − t)·ε</span> עם <span class="m">ε ~ 𝒩(0, I)</span> (זה ה-<span class="m">z</span> בשאר הדף) ו-<span class="m">σ<sub>min</sub> = 0</span>. לכל רכיב <span class="m">k</span> עם מרכז <span class="m">μ<sub>k</sub></span> וסטיית תקן <span class="m">s</span> מתקיים <span class="m">x<sub>t</sub> | k ~ 𝒩(t·μ<sub>k</sub>, v<sub>t</sub>·I)</span>, כאשר <span class="m">v<sub>t</sub> = t<sup>2</sup>s<sup>2</sup> + (1 − t)<sup>2</sup></span>.</p>
+        <div class="eq"><span class="m">u<sub>k</sub>(x) = μ<sub>k</sub> + ((t·s<sup>2</sup> − (1 − t)) / v<sub>t</sub>)·(x − t·μ<sub>k</sub>)</span></div>
+        <p>זו המהירות של רכיב בודד. השדה המלא הוא הממוצע שלהן, ממושקל לפי ההסתברות האפוסטריורית של כל רכיב בנקודה <span class="m">x</span>. ה-<span class="ltr">SDE</span> הוא <span class="m">dx = [u + ½σ<sub>t</sub><sup>2</sup>·∇log p<sub>t</sub>] dt + σ<sub>t</sub> dW</span> עם <span class="m">σ<sub>t</sub> = η(1 − t)</span>.</p>
+        <p>הקשר בין מהירות ל-<span class="ltr">score</span> בנתיב הזה: <span class="m">∇log p<sub>t</sub>(x) = (t·u<sub>t</sub>(x) − x) / (1 − t)</span>, ולהפך <span class="m">u<sub>t</sub>(x) = (x + (1 − t)·∇log p<sub>t</sub>(x)) / t</span>. אפשר להמיר כל אחד מהם בשני, וזה מה שמאפשר לקבל <span class="ltr">SDE</span> משדה מהירות. הזהות נבדקה מספרית על שדה הסימולציה, עם שגיאה בסדר גודל של <span class="m">10<sup>−14</sup></span>.</p>
         <p>מגבלות: כאן השדה מחושב מהנוסחה, בלי רשת. ברשת מאומנת יש שגיאת קירוב, והמרחב הוא 512 ממדים ולא 2, אבל מבנה הדגימה והמתח בין צעדים, רעש ו-CFG זהה.</p>
       </details>
     </div>
 
-    <div class="section-block">
+    <div class="section-block" id="stage1-inside">
       <div class="section-header">
-        <h2>נדבכי העומק שייפתחו בטאב הזה</h2>
-        <p class="muted small">הנושאים הבאים יתווספו לכאן בהמשך: הארכיטקטורה המדויקת, המשוואות וההסבר ההנדסי.</p>
+        <h2>איך שלב 1 עובד מבפנים</h2>
+        <p class="muted small">שלושה מודלים שמקבלים את אותו וקטור פנים <span class="m">c</span> ומחזירים וקטור קול <span class="m">ê</span>. הם חולקים רשת אחת באותו גודל, כך שההבדל ביניהם הוא רק שיטת הלמידה.</p>
       </div>
 
-      <div class="grid-2">
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3>פונקציית ה-Score ו-<span class="ltr">Denoising Score Matching</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
-          </div>
-          <p class="small muted">מהו שדה ה-Score, איך נוסחת Tweedie מקשרת אותו לניקוי רעש, ולמה דגימת Langevin נכשלת באזורים דלילים בלי ריבוי סקאלות רעש.</p>
-        </article>
+      <details class="notation">
+        <summary>טבלת סימונים</summary>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
+          <table class="ref">
+            <thead><tr><th scope="col">סימון</th><th scope="col">משמעות</th><th scope="col">הערה</th></tr></thead>
+            <tbody>
+              <tr><td data-label="סימון"><span class="m">c</span></td><td data-label="משמעות">וקטור פנים: <span class="ltr">ArcFace</span>, ממוצע על 8 פריימים, נורמה 1</td><td data-label="הערה">ההתניה של שלב 1</td></tr>
+              <tr><td data-label="סימון"><span class="m">e</span></td><td data-label="משמעות">וקטור הקול האמיתי: <span class="ltr">H/ASP</span>, ממוצע על הקלטות הדובר, נורמה 1</td><td data-label="הערה">יעד האימון</td></tr>
+              <tr><td data-label="סימון"><span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span></td><td data-label="משמעות">וקטור קול שנדגם, אחרי נרמול</td><td data-label="הערה">הקלט של <span class="ltr">YourTTS</span></td></tr>
+              <tr><td data-label="סימון"><span class="m">z ~ 𝒩(0, I)</span></td><td data-label="משמעות">רעש גאוסי ב-<span class="m">ℝ<sup>512</sup></span></td><td data-label="הערה">נקודת ההתחלה של הדגימה</td></tr>
+              <tr><td data-label="סימון"><span class="m">τ</span>, <span class="m">t</span></td><td data-label="משמעות">זמן. ב-<span class="ltr">Flow Matching</span>: <span class="m">τ = 0</span> רעש, <span class="m">τ = 1</span> קול</td><td data-label="הערה">ב-<span class="ltr">DDPM</span> הפוך: <span class="m">t = 0</span> קול, <span class="m">t = T</span> רעש</td></tr>
+              <tr><td data-label="סימון"><span class="m">w<sub>ψ</sub>(e<sub>τ</sub>, τ | c)</span></td><td data-label="משמעות">רשת המהירות של <span class="ltr">CFM</span></td><td data-label="הערה">פלט באורך 512</td></tr>
+              <tr><td data-label="סימון"><span class="m">v̂<sub>φ</sub>(e<sub>t</sub>, t | c)</span></td><td data-label="משמעות">רשת ה-<span class="ltr">DDPM</span>, מנבאת את <span class="m">v</span></td><td data-label="הערה">ההגדרה בכרטיס של <span class="ltr">DDPM</span></td></tr>
+              <tr><td data-label="סימון"><span class="m">g<sub>ω</sub>(c)</span></td><td data-label="משמעות">קו הבסיס: רגרסיה</td><td data-label="הערה">בלי רעש ובלי זמן</td></tr>
+              <tr><td data-label="סימון"><span class="m">γ ≥ 0</span>, <span class="m">∅</span></td><td data-label="משמעות">עוצמת ה-<span class="ltr">CFG</span>, ו"אין פנים"</td><td data-label="הערה"><span class="m">γ = 0</span> הוא מודל מותנה רגיל</td></tr>
+              <tr><td data-label="סימון"><span class="m">ᾱ<sub>t</sub></span></td><td data-label="משמעות">כמה מהקול נשאר בזמן <span class="m">t</span> בלוח ה-<span class="ltr">cosine</span></td><td data-label="הערה"><span class="m">ᾱ<sub>0</sub> ≈ 1</span>, <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
 
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3>מודל ההשוואה: <span class="ltr">DDPM / DDIM</span> ו-<span class="ltr">Cosine Schedule</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
-          </div>
-          <p class="small muted">גזירת תהליך ההוספה של רעש בצורה סגורה, שקילות חיזוי רעש ל-Score, ולמה <span class="ltr">DDIM</span> הדטרמיניסטי מאפשר לדלג ל-20–50 צעדים.</p>
-        </article>
+      <article class="concept">
+        <div class="concept-head">
+          <h3>המודל הראשי: <span class="ltr">OT-CFM</span></h3>
+          <span class="badge badge-train">5–10 צעדים</span>
+        </div>
+        <p class="concept-lead">לומדים שדה מהירויות שמזיז נקודת רעש אל וקטור קול, בהינתן פנים. באימון רואים רק קווים ישרים בין רעש לקול. בדגימה הולכים לאורך השדה בכמה צעדים.</p>
 
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3>המודל הראשי: <span class="ltr">OT-CFM</span> וארכיטקטורת <span class="ltr">Residual MLP + FiLM</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">הנתיב בין רעש לקול</span>
+            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
           </div>
-          <p class="small muted">משוואת ההפסד, ממדי השכבות (~14M פרמטרים), הזרקת זמן ופנים דרך <span class="ltr">FiLM</span>, ולמה מסלולים מתעקמים בזמן דגימה למרות אימון ישר.</p>
-        </article>
+          <div class="eq-item">
+            <span class="eq-label">ההפסד</span>
+            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
+          </div>
+        </div>
+        <p class="small">המטרה <span class="m">e − (1 − σ<sub>min</sub>)z</span> היא פשוט הנגזרת של הנתיב לפי <span class="m">τ</span>: הכיוון והמהירות של הקו הישר מ-<span class="m">z</span> אל <span class="m">e</span>. היא קבועה לאורך כל הקו.</p>
 
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
+        <ol class="steps" aria-label="צעד אימון אחד">
+          <li><strong>מגרילים</strong>זוג <span class="m">(c, e)</span>, רעש <span class="m">z</span> וזמן <span class="m">τ ~ U[0, 1]</span></li>
+          <li><strong>מחשבים</strong>את הנקודה <span class="m">e<sub>τ</sub></span> על הקו</li>
+          <li><strong>הרשת מנבאת</strong>מהירות ב-<span class="m">e<sub>τ</sub></span>, בהינתן <span class="m">c</span></li>
+          <li><strong>משווים</strong>למהירות הקו ומעדכנים את המשקולות</li>
+        </ol>
+
+        <p class="small"><strong>דגימה:</strong> מתחילים מ-<span class="m">z</span>, עושים 5–10 צעדי <span class="ltr">Euler</span> מ-<span class="m">τ = 0</span> עד <span class="m">τ = 1</span>, ומנרמלים: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
+
+        <div class="facts">
+          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
+          <div><span class="fact-k">הכפלת <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> לפני האימון</span></div>
+          <div><span class="fact-k">רוחב רשת מינימלי</span><span class="fact-v">512</span></div>
+        </div>
+
+        <details>
+          <summary>למה מכפילים את <span class="m">e</span> ב-<span class="m">√512</span>?</summary>
+          <p>לווקטור יחידה ב-512 ממדים יש קואורדינטות של כ-0.044, ולרעש קואורדינטות בסדר גודל של 1. בלי הכפלה, הקול כמעט נבלע ברעש לאורך רוב הנתיב. ההכפלה נותנת לקול ולרעש אותו קנה מידה, והנרמול בסוף הדגימה מבטל אותה. זו בחירה של הפרויקט, לא של המאמר. היא משמשת גם ב-<span class="ltr">DDPM</span>.</p>
+        </details>
+        <details>
+          <summary>למה הרשת חייבת להיות ברוחב 512 לפחות?</summary>
+          <p>המהירות כוללת את <span class="m">−z</span>, עותק מלא של הקלט באורך 512. רשת צרה יותר לא יכולה להעביר אותו דרכה, וזה לא נפתר באימון ארוך יותר. לכן הקוד מסרב לרוחב קטן מ-512, וזה מגביל את הבחירה בין עומק לרוחב בתקציב של 14 מיליון פרמטרים.</p>
+        </details>
+        <details>
+          <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
+          <p>השדה שהרשת לומדת בנקודה <span class="m">x</span> הוא הממוצע של המהירויות של כל הקווים שעוברים דרכה בזמן <span class="m">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. המסלול היה ישר רק אילו לכל פנים היה קול אחד.</p>
+          <p>ב-<span class="m">τ = 0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, וצעד <span class="ltr">Euler</span> אחד נוחת על <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: הממוצע המותנה. זה בדיוק מה שרגרסיה לומדת. לכן מספר הצעדים הוא פשרה בין זמן ריצה ליכולת להתרחק מהממוצע. רואים את שניהם בסימולציה למעלה, בצעד אחד ובשדה המהירות.</p>
+        </details>
+        <details>
+          <summary>מה פירוש <span class="ltr">OT</span> כאן, ומה הוא לא?</summary>
+          <p>הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של <span class="ltr">Lipman</span> ועמיתיו: לכל זוג <span class="m">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן. זה לא ה-<span class="ltr">minibatch OT coupling</span> של <span class="ltr">Tong</span> ועמיתיו, שבו מזווגים רעש לקולות בתוך באץ' לפי תכנון תחבורה. כאן הזוגות נבחרים בלי תלות, והזיווג החכם יכול להיות הרחבה עתידית.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>מודל ההשוואה: <span class="ltr">DDPM</span> עם דגימת <span class="ltr">DDIM</span></h3>
+          <span class="badge badge-ft">20 או 50 צעדים</span>
+        </div>
+        <p class="concept-lead">מוסיפים לקול רעש בהדרגה לפי לוח זמנים קבוע, ומלמדים רשת לבטל אותו. בדגימה מתחילים מרעש טהור והולכים אחורה.</p>
+
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">הוספת רעש בזמן <span class="m">t</span></span>
+            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
           </div>
-          <p class="small muted">השמטת תנאי הפנים בהסתברות <span class="mono">p_uncond=0.1</span>, נוסחת ה-<span class="ltr">CFG</span>, וסריקת <span class="mono">γ ∈ {0, 1, 2, 4}</span> למדידת התאמה מול גיוון.</p>
-        </article>
-      </div>
+          <div class="eq-item">
+            <span class="eq-label">מה הרשת מנבאת</span>
+            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
+          </div>
+        </div>
+        <p class="small">מהניבוי משחזרים את הקול: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. לוח הזמנים הוא <span class="ltr">cosine</span> של <span class="ltr">Nichol</span> ו-<span class="ltr">Dhariwal</span> (2021) עם <span class="m">T = 1000</span>. הדגימה היא <span class="ltr">DDIM</span> בלי רעש נוסף, כלומר דטרמיניסטית: אותו רעש התחלתי נותן תמיד אותו קול.</p>
+
+        <div class="callout-warn">
+          <strong>שינוי מהדוח המקדים:</strong> הדוח מתאר רשת שמנבאת את הרעש <span class="m">ε</span>. הפרויקט עבר לניבוי <span class="m">v</span> (<span class="ltr">Salimans</span> ו-<span class="ltr">Ho</span>, 2022). שחזור הקול מ-<span class="m">ε̂</span> מחלק ב-<span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, ובסוף לוח ה-<span class="ltr">cosine</span> <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. שם כל שגיאה בניבוי מוגדלת פי כ-20,000, בדיוק בשלב שבו הפנים צריכות לקבוע איזה קול ייצא. עם <span class="m">v</span> אין חלוקה כזו.
+        </div>
+
+        <details>
+          <summary>מה הקשר בין ניקוי רעש ל-<span class="ltr">score</span>?</summary>
+          <p>ה-<span class="ltr">score</span> הוא <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: הכיוון שבו הצפיפות של הקולות הרועשים עולה הכי מהר. לפי נוסחת <span class="ltr">Tweedie</span>, הניבוי הטוב ביותר של הרעש הוא <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. כלומר רשת שלומדת לנקות רעש לומדת בעצם את ה-<span class="ltr">score</span>, עד כדי סקאלה, ו-<span class="m">v</span> הוא צירוף ליניארי של אותם גדלים. גם שדה המהירות של <span class="ltr">Flow Matching</span> קשור ל-<span class="ltr">score</span> בנוסחה סגורה. הזהות מופיעה ב"איך הסימולציה מחושבת" למעלה.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>הרשת המשותפת: <span class="ltr">Residual MLP</span> עם <span class="ltr">FiLM</span></h3>
+          <span class="badge badge-io">כ-14 מיליון פרמטרים</span>
+        </div>
+        <p class="concept-lead">שלושת המודלים משתמשים באותה רשת, בגודל כמעט זהה, כדי שההשוואה ביניהם תהיה הוגנת. הפנים והזמן לא נכנסים כקלט רגיל אלא משנים כל בלוק מבפנים.</p>
+<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
+cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
+6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
+      scale, shift = Linear(cond)
+out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
+        <div class="facts">
+          <div><span class="fact-k">עומק</span><span class="fact-v">6 בלוקים</span></div>
+          <div><span class="fact-k">רוחב</span><span class="fact-v">603 (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), 614 (רגרסיה)</span></div>
+          <div><span class="fact-k">פרמטרים</span><span class="fact-v">13,989,395 מול 13,995,142</span></div>
+          <div><span class="fact-k">הטמעת זמן</span><span class="fact-v">256: ‏128 תדרים × <span class="ltr">sin/cos</span></span></div>
+        </div>
+        <ul class="plain">
+          <li><strong><span class="ltr">FiLM</span>:</strong> מהפנים והזמן מחושבים <span class="mono">scale</span> ו-<span class="mono">shift</span> לכל בלוק. ההטלה הזו והשכבה האחרונה של כל בלוק מאותחלות באפס, כך שבתחילת האימון כל בלוק הוא פונקציית הזהות.</li>
+          <li><strong>התאמת גודל:</strong> לרגרסיה אין רשת זמן ואין וקטור "אין פנים", אז הרוחב שלה מחושב מחדש כדי להגיע לאותו מספר פרמטרים. ההפרש הוא 0.04%.</li>
+          <li><strong>הרגרסיה:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, כש-<span class="m">c</span> הוא גם הקלט וגם ההתניה. ההפסד הוא מרחק אוקלידי בריבוע ועוד מרחק קוסינוס. לשני וקטורי יחידה <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, אז ההפסד כולו הוא <span class="m">3(1 − cos)</span>: מטרה אחת, לא שתיים.</li>
+        </ul>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
+          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
+        </div>
+        <p class="concept-lead">אותה רשת לומדת גם עם פנים וגם בלעדיהן. בדגימה מגזימים את ההבדל בין השניים, כדי שהפנים ישפיעו יותר על הקול.</p>
+        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
+        <ul class="plain">
+          <li><strong>באימון:</strong> בהסתברות 0.1 מחליפים את <span class="m">c</span> בווקטור נלמד שמשמעותו "אין פנים". כך רשת אחת לומדת גם שדה מותנה וגם שדה לא מותנה. אותו מנגנון משמש גם ב-<span class="ltr">DDPM</span>, על פלט הרשת.</li>
+          <li><strong>המחיר:</strong> שתי הערכות רשת לכל צעד, וירידה בגיוון ככל ש-<span class="m">γ</span> גדל. הסריקה על <span class="m">γ</span> מודדת את הפשרה בין התאמה לפנים לבין גיוון.</li>
+          <li><strong>מוסכמה:</strong> כאן <span class="m">γ = 0</span> הוא מודל מותנה רגיל. בחלק מהספרות כותבים <span class="m">w = 1 + γ</span>, ואז הערך המקביל הוא 1.</li>
+        </ul>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>איך בוחרים את המשקולות</h3>
+          <span class="badge badge-io">לפי הדגימות, לא לפי ההפסד</span>
+        </div>
+        <p class="concept-lead">במודל גנרטיבי, הפסד נמוך לא אומר שהקולות טובים. בתחילת האימון ההפסד יורד כי הרשת לומדת את הזרימה הממוצעת מרעש לקול, והקולות עדיין מתעלמים מהפנים.</p>
+        <ul class="plain">
+          <li>בכל הערכה דוגמים קול אחד לכל קליפ אימות, ומחשבים <span class="mono">margin</span>: הקוסינוס לקול הנכון, פחות הקוסינוס הממוצע לקולות של שאר דוברי האימות.</li>
+          <li>תשובה שמתעלמת מהפנים, כולל הקול הממוצע, מקבלת <span class="mono">margin</span> אפס. לכן הוא מודד כמה הפנים באמת מכוונות את הקול.</li>
+          <li>שומרים את הצעד עם ה-<span class="mono">margin</span> הגבוה ביותר על דוברי האימות, ומדווחים על דוברי הבדיקה. ממוצע על דוברים, זה בדיוק מדד ה-<span class="ltr">SECS</span> מעל פנים אקראיות שבטאב 4.</li>
+        </ul>
+      </article>
     </div>
   </section>
 
@@ -1278,52 +1644,98 @@
   <section id="panel-stage23" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage23" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>שלב 2 ו-3: איך <span class="ltr">YourTTS</span> עובד באנגלית ובעברית בלי קריסת דובר?</h2>
+        <h2>שלבים 2–3: איך <span class="ltr">YourTTS</span> מדבר בקול שנדגם, גם בעברית</h2>
         <p class="muted small">
-          מאגר העברית (<span class="ltr">SASPEECH</span>) מכיל דובר יחיד. החלף שפה כדי לראות אילו רכיבים ב-<span class="ltr">YourTTS</span> נשארים קפואים לחלוטין ואילו מתעדכנים ב-Fine-tuning.
+          <span class="ltr">YourTTS</span> מקבל טקסט ווקטור דובר, ומחזיר דיבור בקול של הווקטור. באנגלית משתמשים בו כמו שהוא. בעברית יש רק דובר אחד ב-<span class="ltr">SASPEECH</span>, אז מאמנים רק את החלקים שקשורים לשפה, וכל מה שקשור לזהות הדובר נשאר קפוא.
+          החליפו שפה כדי לראות מה מתעדכן.
         </p>
       </div>
 
       <div class="seg-group" style="max-width:360px;" role="group" aria-label="בחירת שפת סינתזה">
-        <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">מסלול אנגלית (<span class="ltr">en</span>)</button>
-        <button type="button" class="seg-btn" data-lang="he" aria-pressed="false">מסלול עברית (<span class="ltr">he</span>)</button>
+        <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">אנגלית (שלב 2)</button>
+        <button type="button" class="seg-btn" data-lang="he" aria-pressed="false">עברית (שלב 3)</button>
       </div>
 
       <div id="langSummary" class="callout" aria-live="polite"></div>
-      <div id="ttsGrid" class="tts-grid" aria-live="polite"></div>
+
+      <div class="tts-layout">
+        <div>
+          <h3 class="group-title">בזמן הרצה, לפי הסדר</h3>
+          <ol id="ttsChain" class="tts-chain" aria-live="polite"></ol>
+        </div>
+        <div>
+          <h3 class="group-title">רק באימון</h3>
+          <div id="ttsTrainOnly" class="tts-side" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
 
     <div class="section-block">
       <div class="section-header">
-        <h2>נדבכי העומק שייפתחו בטאב הזה</h2>
-        <p class="muted small">איך בנוי <span class="ltr">VITS / YourTTS</span> מבפנים — מהמתמטיקה של <span class="ltr">VAE</span> ו-Flows ועד ההרצה בפועל עם <span class="ltr">Phonikud</span> ו-<span class="ltr">AudioSeal</span>.</p>
+        <h2>מה קורה בתוך <span class="ltr">YourTTS</span></h2>
+        <p class="muted small"><span class="ltr">YourTTS</span> בנוי על <span class="ltr">VITS</span>: <span class="ltr">VAE</span> מותנה עם <span class="ltr">normalizing flow</span>, מנבא משך סטוכסטי ודקודר <span class="ltr">HiFi-GAN</span>.</p>
       </div>
 
-      <div class="grid-3">
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3><span class="ltr">Conditional VAE</span> ו-<span class="ltr">ELBO</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
-          </div>
-          <p class="small muted">למה <span class="ltr">VITS</span> מאומן עם הפסד <span class="ltr">KL</span>, ואיך הקפאת ה-Posterior Encoder וה-Decoder מבטלת את הצורך באימון <span class="ltr">GAN</span> בהתאמה לעברית.</p>
-        </article>
+      <article class="concept">
+        <div class="concept-head">
+          <h3><span class="ltr">VITS</span> כ-<span class="ltr">VAE</span> מותנה</h3>
+        </div>
+        <p class="concept-lead">באימון יש שני מקודדים שצריכים להיפגש באותו מרחב סמוי: אחד רואה את ההקלטה, השני רואה רק את הטקסט. הדקודר לומד להפוך את המרחב הזה לגל קול.</p>
+        <div class="eq"><span class="m">log p(x | text) ≥ 𝔼<sub>q(z|x)</sub>[log p(x | z)] − KL( q(z | x) ‖ p(z | text) )</span></div>
+        <ul class="plain">
+          <li><strong><span class="m">q(z | x)</span>:</strong> ה-<span class="ltr">posterior encoder</span> מקודד את הספקטרוגרמה של הקלטה אמיתית.</li>
+          <li><strong><span class="m">p(x | z)</span>:</strong> הדקודר, <span class="ltr">HiFi-GAN</span>, הופך <span class="m">z</span> לגל קול. במקור הוא אומן עם הפסד שחזור והפסד אדוורסרי.</li>
+          <li><strong><span class="m">p(z | text)</span>:</strong> ה-<span class="ltr">prior</span>. מקודד הטקסט נותן גאוסיאן לכל סמל, ה-<span class="ltr">flow</span> הופך אותו לגמיש יותר, ומנבא המשך קובע כמה פריימים כל סמל תופס.</li>
+        </ul>
+        <p class="small"><strong>מה זה אומר לעברית:</strong> הדקודר וה-<span class="ltr">posterior encoder</span> קפואים, אז להפסד השחזור ולהפסד האדוורסרי אין מה לאמן, והם כבויים. נשארים הפסד ה-<span class="ltr">KL</span> והפסד המשך, שמאמנים רק את צד הטקסט. במילים אחרות: הדקודר כבר יודע להפוך <span class="m">z</span> לקול של כל דובר, ומלמדים רק את צד הטקסט להגיע ל-<span class="m">z</span> הנכון כשהטקסט בעברית.</p>
+      </article>
 
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3><span class="ltr">Normalizing Flow</span> בתוך <span class="ltr">VITS</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
-          </div>
-          <p class="small muted">איך טרנספורמציה הפיכה משפרת את גמישות ה-Prior של הטקסט והקול, ואיך זה מוביל רעיונית ל-<span class="ltr">Flow Matching</span>.</p>
-        </article>
+      <article class="concept">
+        <div class="concept-head">
+          <h3><span class="ltr">Normalizing flow</span>, ומה הקשר ל-<span class="ltr">Flow Matching</span></h3>
+        </div>
+        <p class="concept-lead"><span class="ltr">Flow</span> הוא פונקציה הפיכה. אם יודעים את הצפיפות בצד אחד, אפשר לחשב אותה בצד השני בדיוק.</p>
+        <div class="eq"><span class="m">z<sub>p</sub> = f(z), &nbsp; log q(z) = log p(z<sub>p</sub>) + log |det ∂f/∂z|</span></div>
+        <ul class="plain">
+          <li>ב-<span class="ltr">VITS</span>, <span class="m">f</span> בנוי משכבות הפיכות, ומאפשר ל-<span class="ltr">prior</span> הפשוט של הטקסט (גאוסיאן לכל סמל) לתאר התפלגות מסובכת יותר. בהרצה עוברים בו בכיוון ההפוך: מדגימה מה-<span class="ltr">prior</span> אל המרחב שהדקודר מבין.</li>
+          <li><span class="ltr">Flow Matching</span> של שלב 1 בונה גם הוא מיפוי הפיך מרעש לדאטה, אבל רציף בזמן: לומדים מהירות ברגרסיה פשוטה, בלי לחשב דטרמיננטה ובלי להגביל את הרשת לשכבות הפיכות. ההפיכות מגיעה מפתרון המשוואה הדיפרנציאלית.</li>
+        </ul>
+      </article>
 
-        <article class="panel-box is-upcoming">
-          <div class="box-head">
-            <h3>מחסנית הדיבור: <span class="ltr">YourTTS + Phonikud + AudioSeal</span></h3>
-            <span class="badge badge-pending">בהמשך</span>
-          </div>
-          <p class="small muted">דיאגרמת בלוקים מלאה של <span class="ltr">YourTTS</span>, מיפוי סימני ה-IPA החדשים בעברית, והטמעת חותמת המים על כל פלט <span class="mono">16 kHz</span>.</p>
-        </article>
-      </div>
+      <article class="concept">
+        <div class="concept-head">
+          <h3>סמלי <span class="ltr">IPA</span> בעברית</h3>
+          <span class="badge badge-ft">7 שורות חדשות</span>
+        </div>
+        <p class="concept-lead">הטקסט בעברית משתמש ב-31 סמלי <span class="ltr">IPA</span>. 23 מהם כבר קיימים ב-<span class="ltr">YourTTS</span>, ושבעה מקבלים שורת הטמעה חדשה שמאותחלת מהסמל המאומן הקרוב ביותר, כדי שהאימון לא יתחיל מאפס.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סמלי IPA חדשים (ניתנת לגלילה)">
+          <table class="ref">
+            <thead><tr><th scope="col">סמל</th><th scope="col">מאותחל מ-</th><th scope="col">למה</th></tr></thead>
+            <tbody>
+              <tr><td data-label="סמל"><span class="ipa">ˈ</span> הטעמה</td><td data-label="מאותחל מ-"><span class="mono">&lt;BLNK&gt;</span></td><td data-label="למה">אין לו צליל משלו. הסמל הריק יושב בין כל שני סמלים ונלמד כשקט.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">ʔ</span> עצירה גרונית</td><td data-label="מאותחל מ-">גרש <span class="mono">'</span></td><td data-label="למה">אין אות שכותבת אותה, ובדיבור היא נבלעת לעיתים קרובות. מתחילים קרוב לשקט.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">ʁ</span></td><td data-label="מאותחל מ-"><span class="mono">r</span></td><td data-label="למה">ה-r הצרפתית, ש-<span class="ltr">YourTTS</span> כבר למד.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">ʃ</span> (ש)</td><td data-label="מאותחל מ-"><span class="mono">s</span></td><td data-label="למה">האות הבודדת הקרובה ביותר. באנגלית ובצרפתית כותבים אותו בשתי אותיות.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">χ</span> (ח, כ)</td><td data-label="מאותחל מ-"><span class="mono">h</span></td><td data-label="למה">החיכוכי האחורי האטום הקרוב ביותר שאומן.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">ɡ</span></td><td data-label="מאותחל מ-"><span class="mono">g</span></td><td data-label="למה">אותו צליל, רק קוד תו אחר.</td></tr>
+              <tr><td data-label="סמל"><span class="ipa">ʒ</span> (ז׳)</td><td data-label="מאותחל מ-"><span class="mono">j</span></td><td data-label="למה">בדיוק הצליל של j בצרפתית ובפורטוגזית.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">ועוד מלכודת אחת: ב-<span class="ltr">IPA</span> הסמל <span class="ipa">j</span> הוא ה-y של <span class="ltr">yes</span>, אבל <span class="ltr">YourTTS</span> למד את האות j כמו ב-<span class="ltr">jam</span>. לכן בעברית כותבים אותו <span class="mono">y</span>. לשפה העברית נוסף גם מזהה שפה חדש, <span class="mono">he</span>, שמקבל הטמעה בת 4 ממדים כמו שאר השפות.</p>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>חותמת מים: <span class="ltr">AudioSeal</span></h3>
+          <span class="badge badge-frozen">על כל פלט</span>
+        </div>
+        <p class="concept-lead">כל קובץ שהמערכת כותבת מסומן בחותמת מים בלתי נשמעת, כדי שאפשר יהיה לזהות אחר כך שהקול סונתז.</p>
+        <ul class="plain">
+          <li>החותמת נושאת הודעה של 16 ביט. מיד אחרי הסימון הגלאי של <span class="ltr">AudioSeal</span> בודק את הקובץ, וקול שהחותמת לא נמצאה בו לא נכתב לדיסק.</li>
+          <li>זה חלק מהמענה לחשש מהתחזות קולית, יחד עם מסגור המשימה כדגימת קול אפשרי ולא שחזור של הקול האמיתי.</li>
+        </ul>
+      </article>
     </div>
   </section>
 
@@ -1332,22 +1744,22 @@
     <div class="section-block">
       <div class="section-header">
         <h2>יעדי ההצלחה הכמותיים לפי שלב</h2>
-        <p class="muted small">המדדים שמודדים את איכות כל שלב, והיעדים שנקבעו להם.</p>
+        <p class="muted small">היעדים שנקבעו בדוח המקדים לכל שלב.</p>
       </div>
 
       <div class="grid-3">
         <article class="panel-box">
-          <h3>שלב 1 — ליבה גנרטיבית (אנגלית)</h3>
+          <h3>שלב 1: פנים לקול</h3>
           <ul>
             <li>התאמת מגדר בין הפנים לקול: לפחות <span class="mono">90%</span>.</li>
-            <li>קרבת דובר (<span class="ltr">SECS</span>) גבוהה מקו בסיס של פנים אקראיות בלפחות <span class="mono">0.12</span>.</li>
+            <li>קרבת דובר (<span class="ltr">SECS</span>) גבוהה ב-<span class="mono">0.12</span> לפחות מאשר עם פנים אקראיות.</li>
             <li>התאמת פנים-קול מתוך 5 אפשרויות: לפחות <span class="mono">35%</span> (ניחוש מקרי הוא <span class="mono">20%</span>).</li>
-            <li>המודל הראשי (<span class="ltr">CFM</span>) מגוון יותר מרגרסיה ולפחות ברמה של <span class="ltr">DDIM</span> ב-10 צעדים או פחות.</li>
+            <li>המודל הראשי מגוון יותר מהרגרסיה, ולפחות שקול ל-<span class="ltr">DDIM</span>, ב-10 צעדי <span class="ltr">ODE</span> או פחות.</li>
           </ul>
         </article>
 
         <article class="panel-box">
-          <h3>שלב 2 — סינתזה באנגלית</h3>
+          <h3>שלב 2: דיבור באנגלית</h3>
           <ul>
             <li>מפעילים את <span class="ltr">YourTTS</span> קפוא לגמרי על וקטורי הקול שנדגמו.</li>
             <li>ציון טבעיות (<span class="ltr">UTMOS</span>) של לפחות <span class="mono">3.5</span>.</li>
@@ -1356,7 +1768,7 @@
         </article>
 
         <article class="panel-box">
-          <h3>שלב 3 — התאמה לעברית ושימור זהות</h3>
+          <h3>שלב 3: עברית ושימור זהות</h3>
           <ul>
             <li>שיעור שגיאות תווים בעברית (<span class="ltr">SASPEECH CER</span>) של לכל היותר <span class="mono">12%</span>.</li>
             <li>ירידה בטבעיות באנגלית (<span class="ltr">UTMOS</span>) אחרי האימון המשולב: לכל היותר <span class="mono">0.15</span>.</li>
@@ -1370,98 +1782,113 @@
     <div class="section-block">
       <div class="section-header">
         <h2>איך כל מדד מחושב</h2>
-        <p class="muted small">סעיפים שמסומנים "פרשנות" הם הצעה לאופן החישוב ולא הגדרה שנקבעה.</p>
+        <p class="muted small">מדדי שלב 1 מחושבים ישירות על הווקטור <span class="m">ê</span>, לפני שמסנתזים דיבור, ולכן הם זולים ואפשר להריץ אותם על כל מודל וכל הגדרת דגימה. כל ציון מחושב קודם לכל דובר ואז ממוצע על הדוברים, כך שדובר עם הרבה קליפים לא שוקל יותר.</p>
       </div>
 
       <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת הגדרות מדדים (ניתנת לגלילה)">
         <table class="ref">
-          <caption class="small muted" style="text-align:right;padding:8px 12px;caption-side:top;">הגדרות מדדים</caption>
-          <thead><tr><th scope="col">מדד</th><th scope="col">איך מחשבים</th><th scope="col">מה לשים לב</th></tr></thead>
+          <thead><tr><th scope="col">מדד</th><th scope="col">איך מחשבים</th><th scope="col">מקרי / ייחוס</th></tr></thead>
           <tbody>
             <tr>
-              <td data-label="מדד">התאמת מגדר</td>
-              <td data-label="איך מחשבים">מסווג אודיו חיצוני קובע את מגדר הקול הנדגם, ומשווים למגדר הדובר שהפנים שלו נכנסו למודל.</td>
-              <td data-label="מה לשים לב">מדווחים בנפרד לפי מגדר וגיל. בעברית היעד הוא בטווח 5% מהאנגלית (נקודות אחוז או יחסי: <em>פרשנות</em>, לא הוגדר).</td>
+              <td data-label="מדד"><span class="ltr">SECS</span></td>
+              <td data-label="איך מחשבים">קוסינוס בין <span class="m">ê</span> לווקטור הקול האמיתי של הדובר.</td>
+              <td data-label="מקרי / ייחוס">קול ממוצע לבדו כבר מקבל ציון גבוה, ולכן לא מדווחים את המספר הזה לבד.</td>
             </tr>
             <tr>
-              <td data-label="מדד"><span class="ltr">SECS</span> מול קו בסיס</td>
-              <td data-label="איך מחשבים">קוסינוס בין <span class="mono">ê</span> לווקטור הקול האמיתי של הדובר. קו הבסיס הוא אותו קוסינוס כשה-<span class="mono">ê</span> נדגם מפנים אקראיות של דובר אחר. היעד: הפרש של לפחות <span class="mono">0.12</span>. <em>פרשנות.</em></td>
-              <td data-label="מה לשים לב">הפרש ולא ערך מוחלט, כדי להפריד בין התאמה לפנים לבין קרבה כללית בין וקטורי דובר (<em>פרשנות</em>).</td>
+              <td data-label="מדד">שיפור מעל פנים אקראיות</td>
+              <td data-label="איך מחשבים"><span class="ltr">SECS</span>, פחות ה-<span class="ltr">SECS</span> של הקולות שהמודל מייצר לפנים של אנשים אחרים, מול אותו קול אמיתי. ממוצע על כל שאר הדוברים, בלי הגרלה.</td>
+              <td data-label="מקרי / ייחוס">0 לכל תשובה שמתעלמת מהפנים. היעד: 0.12 לפחות.</td>
             </tr>
             <tr>
-              <td data-label="מדד">התאמה מ-5 אפשרויות</td>
-              <td data-label="איך מחשבים">לדיבור שנוצר מציגים 5 תמונות פנים, ומודל התאמה אוטומטי בוחר את המתאימה. מקרי: 20%. כך זה נמדד ב-<span class="ltr nowrap">Face-TTS</span> (סעיף 4.1 וטבלה 2 במאמר, גרסת <span class="ltr">arXiv v1</span>): מודל ההתאמה של <span class="ltr">Nagrani</span> ועמיתיו, מאומן על <span class="ltr">VoxCeleb2</span>, על דוברי <span class="ltr">LRS3</span> שלא נראו. התוצאות שם: <span class="ltr nowrap">Face-TTS</span> ‏38.0%, ו-48.6% בשורה "<span class="ltr nowrap">Mel.+HiFi-GAN (Upper bound)</span>", כלומר קול אמיתי אחרי מעבר ב-vocoder ולא הקול המקורי. היעד: לפחות 35%.</td>
-              <td data-label="מה לשים לב">ההשוואה הוגנת רק באותו פרוטוקול: מודל התאמה אוטומטי, 5 פנים, דוברים שלא נראו, ועל הדיבור הסופי. מודל התאמה שמאומן על אותם וקטורי <span class="ltr">ArcFace</span> ו-<span class="ltr">H/ASP</span> שהמודל לומד מהם ייתן הערכה מוטה. הערכה על <span class="ltr">VoxCeleb2</span> במקום <span class="ltr">LRS3</span> היא השוואה בין מאגרים שונים.</td>
+              <td data-label="מדד">אותו דבר, באותו מגדר</td>
+              <td data-label="איך מחשבים">כמו השורה הקודמת, אבל רק מול דוברים מאותו מגדר. תוספת של הפרויקט: האם המודל יודע על הקול יותר מאשר את המגדר.</td>
+              <td data-label="מקרי / ייחוס">0</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">Top-1 / Top-5</span></td>
-              <td data-label="איך מחשבים">דירוג דוברים או פנים לפי קוסינוס מול הדגימה: באיזה אחוז מהמקרים ההתאמה הנכונה במקום הראשון, או באחד מחמשת הראשונים. ב-<span class="ltr">Face-TTS</span> המדד הזה לא מופיע: הוא מדווח רק על מבחן 5 האפשרויות ועל שני מבחני האזנה אנושיים (<span class="ltr">AB</span> התאמה כפויה, <span class="ltr">ABX</span> העדפה), ולכן אין ממנו נקודת השוואה.</td>
-              <td data-label="מה לשים לב">גודל מאגר המועמדים קובע את הרמה המקרית, ולכן חייבים לדווח אותו.</td>
+              <td data-label="איך מחשבים">מדרגים את כל הקולות האמיתיים בפיצול לפי קרבה ל-<span class="m">ê</span>. פגיעה: הקול הנכון בין <span class="m">k</span> הקרובים.</td>
+              <td data-label="מקרי / ייחוס"><span class="m">k / S</span>, כש-<span class="m">S</span> מספר הדוברים בפיצול</td>
+            </tr>
+            <tr>
+              <td data-label="מדד">התאמה מתוך 5</td>
+              <td data-label="איך מחשבים">הקול הנכון ועוד 4 קולות אקראיים של דוברים אחרים: ההסתברות ש-<span class="m">ê</span> הכי קרוב לנכון. מחושב במדויק מהדירוג, בלי להגריל.</td>
+              <td data-label="מקרי / ייחוס">20%. היעד: 35% לפחות.</td>
             </tr>
             <tr>
               <td data-label="מדד">גיוון</td>
-              <td data-label="איך מחשבים">לכל פנים דוגמים 8 קולות. הגיוון הוא ממוצע המרחק הקוסיני <span class="mono">1 − cos</span> בין כל זוג, ואז ממוצע על פני הפנים. סורקים <span class="mono">γ ∈ {0,1,2,4}</span>.</td>
-              <td data-label="מה לשים לב">הציפייה: הגיוון יורד עם <span class="mono">γ</span> בעוד ההתאמה עולה. הסריקה אמורה לבדוק זאת, ולכן מציגים את שתי העקומות יחד.</td>
+              <td data-label="איך מחשבים">דוגמים 8 קולות לכל פנים: 1 פחות הקוסינוס הממוצע בין שתי דגימות שונות. סורקים <span class="m">γ ∈ {0, 1, 2, 4}</span> ומציגים גיוון והתאמה על אותו גרף.</td>
+              <td data-label="מקרי / ייחוס">0 לרגרסיה. קנה המידה: הגיוון בין קולות אמיתיים של דוברים שונים.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד">התאמת מגדר</td>
+              <td data-label="איך מחשבים">באודיו: מסווג מגדר על הדיבור שסונתז, מול המגדר של בעל הפנים. מדווחים בנפרד לפי מגדר וגיל.</td>
+              <td data-label="מקרי / ייחוס">היעד: 90% לפחות. בעברית: עד 5% פחות מבאנגלית.</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">WER / CER</span></td>
-              <td data-label="איך מחשבים"><span class="ltr">Whisper</span> מתמלל את הדיבור שסונתז ומשווים לטקסט הקלט: <span class="ltr">WER</span> באנגלית (<span class="mono">≤ 6%</span>), <span class="ltr">CER</span> בעברית (<span class="mono">≤ 12%</span>).</td>
-              <td data-label="מה לשים לב">בעברית מדווחים בנפרד שגיאה שמקורה ב-<span class="ltr">G2P</span> ושגיאה אקוסטית.</td>
+              <td data-label="איך מחשבים"><span class="ltr">Whisper</span> מתמלל את הדיבור שסונתז ומשווים לטקסט. בעברית מפרידים בין שגיאות שמקורן ב-<span class="ltr">G2P</span> לשגיאות אקוסטיות.</td>
+              <td data-label="מקרי / ייחוס"><span class="ltr">WER</span> עד 6% באנגלית, <span class="ltr">CER</span> עד 12% בעברית</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">UTMOS</span></td>
-              <td data-label="איך מחשבים">מנבא אוטומטי של ציון טבעיות (<span class="ltr">MOS</span>), לא מבחן האזנה אנושי. היעד באנגלית: לפחות 3.5, וירידה של עד 0.15 אחרי הכוונון לעברית.</td>
-              <td data-label="מה לשים לב">ציוני <span class="ltr">MOS</span> ממחקרי האזנה שונים לא ניתנים להשוואה ישירה.</td>
+              <td data-label="איך מחשבים">מודל שמנבא ציון טבעיות (<span class="ltr">MOS</span>). לא מבחן האזנה אנושי.</td>
+              <td data-label="מקרי / ייחוס">3.5 לפחות באנגלית, וירידה של עד 0.15 אחרי הכוונון לעברית</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">EN–HE SECS</span></td>
-              <td data-label="איך מחשבים">קוסינוס בין שני משפטים, אחד באנגלית ואחד בעברית, שנוצרו מאותו <span class="mono">ê</span>. היעד: לפחות <span class="mono">0.72</span>.</td>
-              <td data-label="מה לשים לב">זה המדד שמראה אם הכוונון לעברית שמר על זהות הדובר או קרס לדובר היחיד.</td>
+              <td data-label="איך מחשבים">קוסינוס בין משפט באנגלית למשפט בעברית שנוצרו מאותו <span class="m">ê</span>.</td>
+              <td data-label="מקרי / ייחוס">0.72 לפחות. כאן רואים אם העברית שמרה על הדובר או קרסה לדובר היחיד.</td>
+            </tr>
+            <tr>
+              <td data-label="מדד">מבחן האזנה</td>
+              <td data-label="איך מחשבים">לפחות 8 מאזינים מדרגים התאמה לגיל ולמגדר, קריסה לקול אחד, שגיאות הטעמה ותנועות בעברית, ודליפת מבטא. משווים את <span class="ltr">OT-CFM</span>, הרגרסיה, ו-<span class="ltr">YourTTS</span> שמקבל את הקול האמיתי של הדובר.</td>
+              <td data-label="מקרי / ייחוס">הקול האמיתי הוא תקרת הייחוס</td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <details>
+        <summary>למה אי אפשר להשוות את ההתאמה מתוך 5 ל-<span class="ltr">Face-TTS</span></summary>
+        <p><span class="ltr">Face-TTS</span> (<span class="ltr">Lee</span> ועמיתיו, <span class="ltr">ICASSP 2023</span>) מדווח בטבלה 2 על 38.0% בשורה "<span class="ltr">Face-TTS, Face</span>" ועל 48.6% בשורה "<span class="ltr">Mel.+HiFi-GAN (Upper bound)</span>", מול 20% מקרי. המבחן שם שונה משלנו בארבעה דברים, ולכן המספרים לא עומדים זה ליד זה:</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="השוואת מבחני ההתאמה (ניתנת לגלילה)">
+          <table class="ref">
+            <thead><tr><th scope="col"></th><th scope="col"><span class="ltr">Face-TTS</span></th><th scope="col">הפרויקט</th></tr></thead>
+            <tbody>
+              <tr><td data-label="">כיוון</td><td data-label="Face-TTS">קול אחד, חמש פנים</td><td data-label="הפרויקט">פנים אחת, חמישה קולות</td></tr>
+              <tr><td data-label="">קלט</td><td data-label="Face-TTS">דיבור מסונתז</td><td data-label="הפרויקט">הווקטור <span class="m">ê</span></td></tr>
+              <tr><td data-label="">מי בוחר</td><td data-label="Face-TTS">מודל ביומטרי נפרד (<span class="ltr">Nagrani</span> ועמיתיו, 2018)</td><td data-label="הפרויקט">קוסינוס</td></tr>
+              <tr><td data-label="">מאגר</td><td data-label="Face-TTS"><span class="ltr">LRS3</span></td><td data-label="הפרויקט"><span class="ltr">VoxCeleb2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
 
     <div class="section-block">
       <div class="section-header">
-        <h2>שאלות עומק</h2>
-        <p class="muted small">נקודות תורפה והחלטות תכנון שכדאי להבין ולדעת להסביר בחדות.</p>
+        <h2>שאלות שכדאי לדעת לענות עליהן</h2>
+        <p class="muted small">החלטות תכנון ונקודות תורפה. שאלות על <span class="ltr">OT</span>, על המסלולים העקומים ועל <span class="ltr">CFG</span> נמצאות בטאב 2, ליד ההסבר עצמו.</p>
       </div>
 
       <details>
-        <summary>למה מאמנים את שלב 1 במרחב <span class="mono">R^512</span> ומנרמלים בסוף לספירה <span class="mono">S^511</span>?</summary>
-        <p>אימון <span class="ltr">OT-CFM</span> אוקלידי ב-<span class="mono">R^512</span> עם הטלה חזרה לספרת היחידה (<span class="mono">ê = e₁ / ‖e₁‖</span>) פשוט ויציב מאוד להרצה. החלופה המדויקת יותר מתמטית היא <span class="ltr">Riemannian Flow Matching</span> ישירות על הספירה — חשוב להכיר את ההבדל ולהציג את הנרמול כבחירה הנדסית מודעת (ואת הגרסה הרימנית כעבודה עתידית).</p>
+        <summary>למה מאמנים את שלב 1 ב-<span class="m">ℝ<sup>512</sup></span> ומנרמלים לספירה רק בסוף?</summary>
+        <p>אימון אוקלידי ב-<span class="m">ℝ<sup>512</sup></span> עם נרמול בסוף (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) פשוט ויציב. החלופה המדויקת יותר היא <span class="ltr">Riemannian Flow Matching</span> ישירות על הספירה. כדאי להציג את הנרמול כבחירה הנדסית מודעת, ואת הגרסה הרימנית כעבודה עתידית. הנרמול גם לא משנה דבר בהמשך: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו.</p>
       </details>
 
       <details>
-        <summary>איך מונעים מהמודל לקרוס לדובר היחיד של <span class="ltr">SASPEECH</span> כשמאמנים עברית?</summary>
-        <p>משלבים שתי הגנות יחד: (1) מקפיאים לגמרי את מקודד הדובר, שכבות ההתניה על הדובר, ה-Posterior Encoder וה-HiFi-GAN, ומאמנים רק את מקודד הטקסט, ה-Flow ומנבא המשך; (2) מאמנים על באצ'ים מעורבים של <span class="mono">60% LibriTTS-R</span> (מרובה דוברים באנגלית) ו-<span class="mono">40% SASPEECH</span>, ועוקבים אחרי <span class="ltr">SECS</span> באנגלית (<span class="ltr">LibriTTS-R</span>) בזמן הכוונון. את <span class="ltr">EN-HE SECS</span> מעריכים בסוף.</p>
+        <summary>איך מונעים מכל הקולות לקרוס לדובר היחיד של <span class="ltr">SASPEECH</span>?</summary>
+        <p>שתי הגנות יחד. הראשונה: כל מה שקשור לזהות הדובר קפוא, כלומר מקודד הדובר, השכבות שמקרינות את וקטור הדובר, ה-<span class="ltr">posterior encoder</span> וה-<span class="ltr">HiFi-GAN</span>. מתאמנים רק מקודד הטקסט, ה-<span class="ltr">flow</span> ומנבא המשך. השנייה: באצ'ים מעורבים של 60% אנגלית מרובת דוברים (<span class="ltr">LibriTTS-R</span>) ו-40% עברית (<span class="ltr">SASPEECH</span>), כך שהמודל ממשיך לשמוע דוברים אחרים. בזמן הכוונון עוקבים אחרי <span class="ltr">SECS</span> באנגלית, ובסוף מודדים <span class="ltr">EN–HE SECS</span>. הפירוט בטאב 3.</p>
       </details>
 
       <details>
-        <summary>למה לפצל לשני שלבים במקום לאמן מודל אקוסטי מקצה לקצה מפנים לדיבור?</summary>
-        <p>סרטוני פנים-קול כמו <span class="ltr">VoxCeleb2</span> ו-<span class="ltr">LRS3</span> מכילים אודיו רועש מראיונות. פיצול למרחב וקטור דובר (<span class="mono">512-D</span>) מרחיק את הרעש הזה מהאודיו הסופי, מאפשר להשתמש ב-TTS באיכות אולפן, ומאפשר להשמיע את אותו קול גם באנגלית וגם בעברית.</p>
+        <summary>למה לפצל לשני שלבים במקום לאמן מודל אחד מפנים לדיבור?</summary>
+        <p>בסרטוני פנים-קול כמו <span class="ltr">VoxCeleb2</span> האודיו מוקלט בראיונות, עם רעש רקע וערוצי הקלטה שונים. כשהמעבר עובר דרך וקטור דובר באורך 512, הרעש הזה נשאר מחוץ לאודיו הסופי, כי את הדיבור עצמו מייצר <span class="ltr">YourTTS</span>, שאומן על דיבור נקי. הפיצול גם מאפשר להשמיע את אותו קול באנגלית ובעברית, ולבדוק ולהחליף כל שלב בנפרד.</p>
       </details>
 
       <details>
         <summary>איך מתמודדים עם הטיות במאגרי סלבריטאים ועם חשש מהתחזות קולית?</summary>
         <p>ממסגרים את הבעיה כדגימת קול אפשרי והגיוני ולא "שחזור הקול האמיתי", מדווחים מדדים מפולחים לפי מגדר וגיל מול קו בסיס אקראי, לא משחררים משקלים, מוחקים תמונות לאחר הרצה ומטמיעים חותמת מים של <span class="ltr">AudioSeal</span> בכל פלט.</p>
-      </details>
-
-      <details>
-        <summary>מה פירוש <span class="ltr">OT</span> ב-<span class="ltr">OT-CFM</span> בפרויקט שלנו, ומה הוא לא?</summary>
-        <p>ב-<span class="ltr">OT-CFM</span> של הפרויקט הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של Lipman ועמיתיו: לכל זוג <span class="mono">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן (בנוסחת ההפסד עם <span class="mono">σ_min</span>). זה לא ה-<span class="ltr">minibatch OT coupling</span> של Tong ועמיתיו, שבו מזווגים רעש לדאטה בתוך באץ' לפי תכנון תחבורה. כאן הזוגות נבחרים בלי תלות. כשאומרים "OT" כדאי לציין איזה מהשניים, ולהזכיר שהשני יכול להיות הרחבה עתידית.</p>
-      </details>
-
-      <details>
-        <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
-        <p>השדה שהרשת לומדת הוא הממוצע של המהירויות המותנות על כל הזוגות שיכולים להגיע לנקודה <span class="mono">x</span> בזמן <span class="mono">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. בזמן <span class="mono">τ=0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="mono">E[e | c] − (1−σ_min)·z</span>, וצעד אוילר יחיד נוחת על <span class="mono">E[e | c] + σ_min·z</span>: הממוצע המותנה עד כדי <span class="mono">σ_min</span> קטן. זה מה שרגרסיה עם MSE לומדת, ולכן צעד אחד שקול לה בקירוב (הרגרסיה בפרויקט גם מנרמלת את הפלט ומוסיפה הפסד קוסינוס). לכן מספר הצעדים (5–10) הוא פשרה בין זמן ריצה לבין היכולת להתרחק מהממוצע. רואים את שניהם בסימולציה בלשונית שלב 1.</p>
-      </details>
-
-      <details>
-        <summary>מה עושה <span class="ltr">CFG</span>, כמה הוא עולה, ומה המחיר שלו?</summary>
-        <p>באימון מוחלפת ההתניה ב-<span class="mono">∅</span> בהסתברות 0.1, כך שרשת אחת לומדת גם שדה מותנה וגם לא מותנה. בדגימה משתמשים ב-<span class="mono">w̃ = (1+γ)·w(·|c) − γ·w(·|∅)</span>, כלומר ממשיכים מעבר לשדה המותנה בכיוון שמבדיל אותו מהלא-מותנה. המחיר: שתי הערכות רשת לכל צעד (הערכה, לא נמדד: זניח ברשת של כ-14M פרמטרים על וקטור 512), וירידה בגיוון כש-<span class="mono">γ</span> גדל. שימו לב לאמנה: כאן <span class="mono">γ=0</span> הוא מודל מותנה רגיל, ובחלק מהספרות מגדירים <span class="mono">w = 1+γ</span>.</p>
       </details>
 
       <details>
@@ -1484,10 +1911,6 @@
         <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה, וקוד הפרויקט בודק שאין דובר שמופיע גם באימון וגם בבדיקה. הבדיקה היא על 118 דוברי ה-<span class="ltr">test</span> הרשמיים של <span class="ltr">VoxCeleb2</span>. נקודה עדינה: מקודד הקול <span class="ltr">H/ASP</span> של <span class="ltr">YourTTS</span> אומן בעצמו על <span class="ltr">VoxCeleb2 dev</span>, כלומר הוא כבר "שמע" את דוברי האימון של שלב 1, אבל לא את דוברי הבדיקה. אם תהיה בדיקה צולבת על <span class="ltr">LRS3</span>, צריך לבדוק גם חפיפת דוברים בינו לבין <span class="ltr">VoxCeleb2</span>.</p>
       </details>
 
-      <details>
-        <summary>שאלה פתוחה (הצעה, לא נקבע בפרויקט): קנה המידה של הוקטורים מול הרעש</summary>
-        <p>לרעש <span class="mono">z ~ N(0, I)</span> ב-512 ממדים יש נורמה בערך <span class="mono">√512 ≈ 22.6</span>, ולווקטור הקול <span class="mono">e</span> נורמה 1. כל קואורדינטה של <span class="mono">e</span> קטנה בערך פי 22 מסטיית התקן של הרעש. הנתיב עדיין תקף, אבל זה משפיע על יחס אות-לרעש לאורך הנתיב ועל לוח הזמנים של <span class="ltr">DDPM</span>. בדיקה זולה: להכפיל את <span class="mono">e</span> ב-<span class="mono">√512</span> לפני האימון, לחלק ולנרמל אחרי הדגימה, ולהשוות לגרסה בלי הכפלה. לא נבדק, ולכן זו שאלה פתוחה ולא טענה.</p>
-      </details>
     </div>
   </section>
 </main>
@@ -1579,70 +2002,70 @@
   // ---------------- 2. Pipeline Explorer ----------------
   const NODES = {
     input: {
-      title: "קלט למשתמש",
+      title: "קלט מהמשתמש",
       badge: "קלט",
       badgeClass: "badge-io",
-      io: "תמונת פורטרט (JPG/PNG) + טקסט באנגלית או בעברית לא מנוקדת + תג שפה (en/he) + פרמטרי שליטה אופציונליים.",
-      status: "קלט בזמן הרצה (Gradio / Inference).",
-      why: "מאפשר להפיק כמה מועמדי קול לאותה תמונה, או לשמור וקטור קול מועדף ולהשמיע אותו בשתי השפות.",
-      data: "נבדק על פיצולי בדיקה, פורטרטים סינתטיים או מתנדבים בהסכמה; תמונות נמחקות מיד לאחר הרצה.",
+      io: "תמונת פנים (<span class='ltr'>JPG</span> או <span class='ltr'>PNG</span>), טקסט באנגלית או בעברית בלי ניקוד, ותג שפה.",
+      status: "קלט בזמן הרצה. אין כאן אימון.",
+      why: "מאותה תמונה אפשר להפיק כמה קולות מועמדים, או לשמור קול אחד ולהשמיע אותו בשתי השפות.",
+      data: "בבדיקות משתמשים רק בפיצולי בדיקה רשמיים, בפורטרטים סינתטיים או במתנדבים שהסכימו.",
       jumpTab: "preprocessing",
-      jumpLabel: "עבור לטאב נתונים וקידוד מראש"
+      jumpLabel: "עברו לטאב נתונים וקידוד"
     },
     arcface: {
-      title: "מקודד פנים — ArcFace",
-      badge: "קפוא (מאומן מראש)",
+      title: "מקודד פנים: <span class='ltr'>ArcFace</span>",
+      badge: "קפוא",
       badgeClass: "badge-frozen",
-      io: "קלט: פריים פנים מיושר (5 נקודות ציון, נבחר לפי חזיתיות). פלט: וקטור פנים c באורך 512 ומנורמל ליחידה.",
-      status: "קפוא לחלוטין — מחושב ונשמר מראש על הדיסק לכל קטע וידאו.",
-      why: "ממצה מאפיינים חזותיים רלוונטיים לזהות הפנים כך ששלב 1 מתמקד רק במיפוי הגנרטיבי.",
-      data: "מחושב על סרטוני VoxCeleb2 (ממוצע על K=8 פריימים חזיתיים לכל קטע וידאו).",
+      io: "קלט: פנים מיושרות ב-<span class='ltr'>112×112</span>, אחרי סינון לפי חזיתיות. פלט: וקטור פנים <span class='m'>c</span> באורך 512, בנורמה 1.",
+      status: "מאומן מראש וקפוא. באימון מחושב פעם אחת ונשמר על הדיסק לכל קטע וידאו.",
+      why: "<span class='ltr'>ArcFace</span> כבר יודע לתאר פנים. כך שלב 1 צריך ללמוד רק את המעבר מפנים לקול.",
+      data: "באימון: ממוצע על 8 פריימים חזיתיים מכל קטע וידאו של <span class='ltr'>VoxCeleb2</span>. בהרצה: תמונה אחת.",
       jumpTab: "preprocessing",
-      jumpLabel: "עבור לטאב נתונים וקידוד מראש"
+      jumpLabel: "עברו לטאב נתונים וקידוד"
     },
     stage1: {
-      title: "שלב 1 — הליבה הגנרטיבית מפנים לקול",
+      title: "שלב 1: מפנים לווקטור קול",
       badge: "מאומן מאפס",
       badgeClass: "badge-train",
-      io: "קלט: וקטור פנים c (512-D) + רעש גאוסי z (512-D) + זמן t. פלט: וקטור קול משוחזר על ספרת היחידה.",
-      status: "מאומן מאפס על Residual MLP (~14M פרמטרים) ל-3 מודלים: OT-CFM + CFG (ראשי), DDPM/DDIM (השוואה), ו-Regression MLP.",
-      why: "הקשר בין פנים לקול הוא אחד-לרבים. מודל גנרטיבי דוגם קול חד אחד במקום ממוצע מטושטש.",
-      data: "זוגות (c, e) שחולצו מראש מ-VoxCeleb2: וקטור פנים c לכל קטע וידאו, ווקטור קול e אחד לכל דובר (ממוצע על ההקלטות שלו).",
+      io: "קלט: וקטור פנים <span class='m'>c</span> ורעש <span class='m'>z</span>, שניהם באורך 512. פלט: וקטור קול <span class='m'>ê</span> בנורמה 1.",
+      status: "שלושה מודלים על אותה רשת של כ-14 מיליון פרמטרים: <span class='ltr'>OT-CFM</span> עם <span class='ltr'>CFG</span> (הראשי), <span class='ltr'>DDPM</span> (השוואה) ורגרסיה (קו בסיס).",
+      why: "לפנים אחת מתאימים כמה קולות. מודל גנרטיבי דוגם קול אחד מהם, במקום להחזיר ממוצע שלא שייך לאף אחד.",
+      data: "זוגות <span class='m'>(c, e)</span> מ-<span class='ltr'>VoxCeleb2</span>: וקטור פנים לכל קטע וידאו, ווקטור קול אחד לכל דובר.",
       jumpTab: "stage1",
-      jumpLabel: "עבור לטאב שלב 1: הליבה הגנרטיבית"
+      jumpLabel: "עברו לטאב שלב 1"
     },
     emb: {
-      title: "וקטור הקול הנדגם (512-D)",
-      badge: "ממשק ביניים",
+      title: "וקטור הקול שנדגם",
+      badge: "ממשק בין השלבים",
       badgeClass: "badge-io",
-      io: "וקטור יחידה ê באורך 512 במרחב ההטמעה של YourTTS H/ASP.",
-      status: "תוצר של שלב 1 וקלט לשלב 2.",
-      why: "מונע מרעשי סרטוני ראיונות להגיע לאודיו הסופי ומאפשר לשמור על אותה זהות דובר בין אנגלית לעברית.",
-      data: "באימון, וקטור היעד e מופק מאודיו מנוקה-שתיקות (VAD) דרך מקודד H/ASP קפוא.",
+      io: "וקטור יחידה <span class='m'>ê</span> באורך 512, במרחב של מקודד הדובר <span class='ltr'>H/ASP</span> של <span class='ltr'>YourTTS</span>.",
+      status: "הפלט של שלב 1 והקלט של שלב 2. אפשר לשמור אותו ולהשתמש בו שוב.",
+      why: "הרעש של סרטוני הראיונות נשאר מחוץ לאודיו הסופי, ואותו וקטור משמיע את אותו אדם באנגלית ובעברית.",
+      data: "באימון, היעד <span class='m'>e</span> מחושב מאודיו אמיתי אחרי חיתוך שתיקות, דרך אותו מקודד קפוא.",
       jumpTab: "stage1",
-      jumpLabel: "עבור לטאב שלב 1"
+      jumpLabel: "עברו לטאב שלב 1"
     },
     stage2: {
-      title: "שלב 2 ו-3 — סינתזת דיבור דו-לשונית (YourTTS + Phonikud)",
-      badge: "קפוא EN / חלקי HE",
+      title: "שלבים 2–3: סינתזת דיבור",
+      badge: "קפוא, חלקית מאומן בעברית",
       badgeClass: "badge-ft",
-      io: "קלט: וקטור קול ê (512-D) + טקסט (תווים באנגלית, או IPA מוטעם מ-Phonikud בעברית). פלט: אודיו 16 kHz מונו.",
-      status: "באנגלית קפוא לגמרי. בעברית: Fine-tuning רק למקודד הטקסט, ה-Flow ומנבא המשך על באצ'ים מעורבים (60%/40%).",
-      why: "הקפאת מנגנון הדובר והווקודר שומרת על איכות אולפן ומונעת קריסה לקול הדובר היחיד של SASPEECH.",
-      data: "LibriTTS-R (אנגלית מרובת דוברים) + SASPEECH (עברית, דובר יחיד: ארבע שעות בתמלול ידני ועוד כ-26 שעות בתמלול Whisper).",
+      io: "קלט: <span class='m'>ê</span> וטקסט (תווים באנגלית, או <span class='ltr'>IPA</span> מוטעם מ-<span class='ltr'>Phonikud</span> בעברית). פלט: דיבור <span class='ltr'>16 kHz</span> מונו.",
+      status: "באנגלית קפוא לגמרי. בעברית מתאמנים רק מקודד הטקסט, ה-<span class='ltr'>flow</span> ומנבא המשך, על באצ'ים של 60% אנגלית ו-40% עברית.",
+      why: "כל מה שקשור לזהות הדובר נשאר קפוא, כדי שהקולות לא יקרסו לדובר היחיד של מאגר העברית.",
+      data: "<span class='ltr'>LibriTTS-R</span> לאנגלית מרובת דוברים, ו-<span class='ltr'>SASPEECH</span> לעברית: דובר יחיד, כ-4 שעות בתמלול ידני ועוד כ-26 בתמלול אוטומטי.",
       jumpTab: "stage23",
-      jumpLabel: "עבור לטאב שלב 2–3: TTS ועברית"
+      jumpLabel: "עברו לטאב שלבים 2–3"
     },
     watermark: {
-      title: "חותמת מים ופלט סופי — AudioSeal",
-      badge: "קפוא (מאומן מראש)",
+      title: "חותמת מים: <span class='ltr'>AudioSeal</span>",
+      badge: "קפוא",
       badgeClass: "badge-frozen",
-      io: "קלט: גל קול 16 kHz מונו. פלט: קובץ WAV עם חותמת מים בלתי נשמעת + וקטור הקול ê לשימוש חוזר.",
-      status: "קפוא — מופעל אוטומטית על כל פלט.",
-      why: "מענה בטיחותי נגד התחזות קולית: מאפשר זיהוי בדיעבד שהקול סונתז.",
-      data: "אין צורך באימון נוסף.",
-      jumpTab: "evaluation",
-      jumpLabel: "עבור לטאב הערכה ושאלות"
+      io: "קלט: דיבור <span class='ltr'>16 kHz</span>. פלט: קובץ <span class='ltr'>WAV</span> עם חותמת מים שלא שומעים.",
+      status: "מאומן מראש וקפוא. רץ על כל פלט, והגלאי בודק את החותמת לפני שהקובץ נכתב.",
+      why: "מאפשר לזהות בדיעבד שהקול סונתז, כחלק מהמענה לחשש מהתחזות קולית.",
+      data: "אין אימון.",
+      jumpTab: "stage23",
+      jumpLabel: "עברו לטאב שלבים 2–3"
     }
   };
 
@@ -1789,15 +2212,14 @@
       ctx.stroke();
 
       statSteps.textContent = "צעד 1 (דטרמיניסטי)";
-      statDiv.textContent = "אפס (0 — דטרמיניסטי)";
+      statDiv.textContent = "אפס: תמיד אותה נקודה";
       modelExplain.innerHTML = `
-        <h3>רגרסיה (<span class="ltr">Regression MLP</span>) — קו בסיס</h3>
-        <p class="small">מקבלת רק את וקטור הפנים (בלי רעש ובלי זמן) ומחזירה באופן דטרמיניסטי נקודה יחידה. מכיוון שיש כמה קולות אפשריים, היא קורסת לממוצע ביניהם — נקודה שלא שייכת לאף קול טבעי חד.</p>
+        <h3>רגרסיה: קו הבסיס</h3>
+        <p class="small">מקבלת רק את וקטור הפנים (בלי רעש ובלי זמן) ומחזירה באופן דטרמיניסטי נקודה יחידה. מכיוון שיש כמה קולות אפשריים, היא קורסת לממוצע ביניהם: נקודה שלא שייכת לאף קול אמיתי.</p>
       `;
       return;
     }
 
-    const endpoints = [];
 
     seeds.forEach(s => {
       const mode = MODES[s.modeIdx];
@@ -1812,7 +2234,6 @@
         tx = chosen.x + s.jx * spread;
         ty = chosen.y + s.jy * spread;
       }
-      endpoints.push({ x: tx, y: ty });
 
       if (showPaths) {
         ctx.beginPath();
@@ -1854,30 +2275,22 @@
       ctx.stroke();
     });
 
-    let sumDist = 0, count = 0;
-    for (let i = 0; i < endpoints.length; i++) {
-      for (let j = i + 1; j < endpoints.length; j++) {
-        sumDist += Math.hypot(endpoints[i].x - endpoints[j].x, endpoints[i].y - endpoints[j].y);
-        count++;
-      }
-    }
-    const avgDist = Math.round(sumDist / count);
 
     if (currentModel === "ddim") {
       statSteps.textContent = "20–50 צעדי DDIM";
-      statDiv.textContent = `גבוה (${avgDist})`;
+      statDiv.textContent = "גבוה";
       modelExplain.innerHTML = `
-        <h3>דיפוזיה (<span class="ltr">DDPM / DDIM</span>) — מודל השוואה</h3>
+        <h3><span class="ltr">DDPM</span> עם <span class="ltr">DDIM</span>: מודל ההשוואה</h3>
         <p class="small">מתחילה מרעש ומנקה אותו בהדרגה. ב-DDIM הדגימה דטרמיניסטית: אותו רעש נותן תמיד אותו קול. כל דגימה נוחתת בתוך אזור של קול אמיתי וחד, אבל המסלול חלק ומעוקל ולכן דורש 20–50 צעדים.</p>
       `;
     } else {
       statSteps.textContent = "5–10 צעדי Euler";
       const divLabel = cfgScale === 0 ? "גבוה מאוד" : cfgScale <= 2 ? "מאוזן" : "מצומצם";
-      statDiv.textContent = `${divLabel} (${avgDist})`;
+      statDiv.textContent = divLabel;
       modelExplain.innerHTML = `
-        <h3><span class="ltr">OT-CFM + CFG</span> — המודל הראשי</h3>
+        <h3><span class="ltr">OT-CFM</span>: המודל הראשי</h3>
         <p class="small">נוסע במסלולים כמעט ישרים מהרעש אל קול חד בפחות צעדים. סקאלת <span class="ltr">CFG</span> שולטת באיזון: ב-<span class="mono">γ=${cfgScale}</span> ${
-          cfgScale === 0 ? "אין הכוונה נוספת — מקסימום גיוון." :
+          cfgScale === 0 ? "אין הכוונה נוספת, והגיוון מקסימלי." :
           cfgScale <= 2 ? "מקבלים איזון טוב בין התאמה לפנים לבין גיוון." :
           "ההתאמה לפנים מתחזקת, על חשבון צמצום הגיוון (mode collapse חלקי)."
         }</p>
@@ -2180,75 +2593,108 @@
   // ---------------- 4. Bilingual YourTTS ----------------
   const langBtns = Array.from(document.querySelectorAll("[data-lang]"));
   const langSummary = document.getElementById("langSummary");
-  const ttsGrid = document.getElementById("ttsGrid");
+  const ttsChain = document.getElementById("ttsChain");
+  const ttsTrainOnly = document.getElementById("ttsTrainOnly");
 
-  const TTS_COMPONENTS = [
+  const TTS_RUN = [
     {
-      name: "עיבוד טקסט קלט (תווים / Phonikud G2P)",
-      enState: "frozen",
-      enDesc: "טקסט אנגלי עובר כתווים גולמיים (ללא צורך בממיר פונמות).",
-      heState: "frozen",
-      heDesc: "Phonikud הוא ממיר G2P מאומן מראש שלא עובר אימון בפרויקט. הוא מקבל עברית בלי ניקוד (מתמלולי SASPEECH מסירים קודם את הניקוד האוטומטי) ומחזיר IPA מוטעם."
+      name: "סמלי קלט",
+      out: "רצף סמלים",
+      en: ["none", "תווים גולמיים, בלי המרה."],
+      he: ["none", "<span class='ltr'>Phonikud</span> מנקד את העברית וממיר לפונמות <span class='ltr'>IPA</span> מוטעמות. הוא מאומן מראש ולא עובר אימון בפרויקט."],
+      note: "בין כל שני סמלים נכנס סמל ריק, <span class='mono'>&lt;BLNK&gt;</span>, כך שרצף של <span class='m'>L</span> סמלים נהיה <span class='m'>2L + 1</span>."
     },
     {
-      name: "מקודד טקסט (Text Encoder + הטמעות IPA ו-he)",
-      enState: "frozen",
-      enDesc: "קפוא — משתמש במשקלים המאומנים של YourTTS.",
-      heState: "ft",
-      heDesc: "עובר Fine-tuning יחד עם הטמעות סימני ה-IPA החדשים (מאותחלות מהסמל המאומן הקרוב ביותר) ומזהה השפה he. לפי מאמר YourTTS, הטמעת השפה היא וקטור נלמד בן 4 ממדים שמשורשר להטמעה של כל תו."
+      name: "מקודד טקסט",
+      out: "ממוצע וסטיית תקן לכל סמל",
+      en: ["frozen", "המשקולות של <span class='ltr'>YourTTS</span> כמו שהן."],
+      he: ["ft", "מתאמן, יחד עם 7 שורות ההטמעה החדשות של סמלי <span class='ltr'>IPA</span> ומזהה השפה <span class='mono'>he</span>."],
+      note: "הטמעת שפה בת 4 ממדים משורשרת להטמעה של כל סמל."
     },
     {
-      name: "Normalizing Flow",
-      enState: "frozen",
-      enDesc: "קפוא — שומר על המיפוי האקוסטי המקורי של YourTTS.",
-      heState: "ft",
-      heDesc: "עובר Fine-tuning על באצ'ים מעורבים (60% אנגלית, 40% עברית) תחת הפסד KL."
+      name: "מנבא משך",
+      out: "כמה פריימים לכל סמל",
+      en: ["frozen", "שומר על הקצב של האנגלית."],
+      he: ["ft", "מתאמן כדי ללמוד את הקצב של העברית."],
+      note: "סטוכסטי, ומקבל את <span class='m'>ê</span>: אותו טקסט יכול להיאמר בקצב קצת שונה."
     },
     {
-      name: "מנבא משך (Duration Predictor)",
-      enState: "frozen",
-      enDesc: "קפוא — שומר על קצב והגייה אנגלית מקורית.",
-      heState: "ft",
-      heDesc: "עובר Fine-tuning על באצ'ים מעורבים כדי להתאים את קצב הפונמות והאינטונציה בעברית."
+      name: "<span class='ltr'>Flow</span> הפיך",
+      out: "<span class='m'>z</span> שהדקודר מבין",
+      en: ["frozen", "שומר על המיפוי המקורי."],
+      he: ["ft", "מתאמן תחת הפסד ה-<span class='ltr'>KL</span>, כדי שטקסט בעברית יגיע לאותו מרחב סמוי."],
+      note: "מקבל את <span class='m'>ê</span>. בהרצה עוברים בו בכיוון ההפוך."
     },
     {
-      name: "מקודד דובר (H/ASP) והתניית דובר",
-      enState: "frozen",
-      enDesc: "קפואים — מקבלים ישירות את ê משלב 1.",
-      heState: "frozen",
-      heDesc: "קפואים לחלוטין — זה המנגנון שמונע קריסה לקול הדובר היחיד של SASPEECH."
+      name: "דקודר <span class='ltr'>HiFi-GAN</span>",
+      out: "גל קול <span class='ltr'>16 kHz</span>",
+      en: ["frozen", "מאומן מראש."],
+      he: ["frozen", "קפוא. אין אימון <span class='ltr'>GAN</span> ואין הפסד אדוורסרי."],
+      note: "מקבל את <span class='m'>ê</span>, וזה מה שנותן לדיבור את זהות הדובר."
     },
     {
-      name: "Posterior Encoder + HiFi-GAN",
-      enState: "frozen",
-      enDesc: "קפואים — מפיקים אודיו באיכות אולפן <span class='mono'>16 kHz</span>.",
-      heState: "frozen",
-      heDesc: "קפואים לחלוטין — אין אימון GAN ואין הפסד שחזור, רק הפסדי KL ומשך."
+      name: "חותמת מים <span class='ltr'>AudioSeal</span>",
+      out: "קובץ <span class='ltr'>WAV</span>",
+      en: ["frozen", "מסמן ובודק כל פלט."],
+      he: ["frozen", "מסמן ובודק כל פלט."],
+      note: ""
     }
   ];
 
+  const TTS_TRAIN = [
+    {
+      name: "<span class='ltr'>Posterior encoder</span>",
+      en: ["frozen", "לא בשימוש: באנגלית אין אימון."],
+      he: ["frozen", "קפוא. מקודד את ההקלטה האמיתית ל-<span class='m'>z</span>, וה-<span class='ltr'>KL</span> מושך את צד הטקסט אליו."]
+    },
+    {
+      name: "מקודד הדובר <span class='ltr'>H/ASP</span>",
+      en: ["frozen", "מייצר את <span class='m'>e</span> מהקלטות אמיתיות, יעדי האימון של שלב 1. בהרצה <span class='m'>ê</span> מגיע משלב 1, ואין בו צורך."],
+      he: ["frozen", "קפוא, וכך גם השכבות שמקרינות את וקטור הדובר לתוך הרכיבים. זה מה שמונע מכל הקולות לקרוס לדובר של <span class='ltr'>SASPEECH</span>."]
+    }
+  ];
+
+  const STATE_BADGE = {
+    frozen: ["קפוא", "badge-frozen"],
+    ft: ["מתאמן", "badge-ft"],
+    none: ["אין משקולות", "badge-io"]
+  };
+
+  function badge(state) {
+    const [text, cls] = STATE_BADGE[state];
+    return `<span class="badge ${cls}">${text}</span>`;
+  }
+
   function renderLang(lang) {
     langBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    if (lang === "en") {
-      langSummary.innerHTML = "<strong>מסלול אנגלית (שלב 2):</strong> כל רכיבי <span class='ltr'>YourTTS</span> קפואים לגמרי. הטקסט נכנס כתווים, וקטור הקול <span class='mono'>ê</span> שנדגם משלב 1 קובע את זהות הדובר, ובסוף מוצמדת חותמת מים.";
-    } else {
-      langSummary.innerHTML = "<strong>מסלול עברית (שלב 3):</strong> מאמנים רק 3 רכיבי שפה על באצ'ים מעורבים (<span class='mono'>60% LibriTTS-R + 40% SASPEECH</span>), ומשאירים את כל שכבות הדובר והווקודר קפואות כדי שאותו וקטור <span class='mono'>ê</span> יישמע אותו אדם גם בעברית.";
-    }
+    langSummary.innerHTML = lang === "en"
+      ? "<strong>אנגלית:</strong> הכול קפוא. הטקסט נכנס כתווים, וקטור הקול <span class='m'>ê</span> משלב 1 קובע מי מדבר, ובסוף נכנסת חותמת מים."
+      : "<strong>עברית:</strong> מתאמנים רק שלושה רכיבים של שפה, על באצ'ים מעורבים: 60% אנגלית מ-<span class='ltr'>LibriTTS-R</span> ו-40% עברית מ-<span class='ltr'>SASPEECH</span>. כל מה שקשור לזהות הדובר נשאר קפוא, כדי שאותו <span class='m'>ê</span> יישמע כמו אותו אדם בשתי השפות.";
 
-    ttsGrid.innerHTML = TTS_COMPONENTS.map(c => {
-      const state = lang === "en" ? c.enState : c.heState;
-      const desc = lang === "en" ? c.enDesc : c.heDesc;
-      const badgeText = state === "frozen" ? "קפוא" : "Fine-tuning";
-      const badgeCls = state === "frozen" ? "badge-frozen" : "badge-ft";
+    ttsChain.innerHTML = TTS_RUN.map(c => {
+      const [state, desc] = c[lang];
       return `
-        <div class="tts-block state-${state}">
+        <li class="tts-step state-${state}">
           <div class="box-head">
             <span class="tts-block-title">${c.name}</span>
-            <span class="badge ${badgeCls}">${badgeText}</span>
+            ${badge(state)}
           </div>
           <p class="tts-block-desc">${desc}</p>
-        </div>
-      `;
+          ${c.note ? `<p class="tts-note">${c.note}</p>` : ""}
+          <p class="tts-out"><span>פלט:</span> ${c.out}</p>
+        </li>`;
+    }).join("");
+
+    ttsTrainOnly.innerHTML = TTS_TRAIN.map(c => {
+      const [state, desc] = c[lang];
+      return `
+        <div class="tts-step state-${state}">
+          <div class="box-head">
+            <span class="tts-block-title">${c.name}</span>
+            ${badge(state)}
+          </div>
+          <p class="tts-block-desc">${desc}</p>
+        </div>`;
     }).join("");
   }
 
