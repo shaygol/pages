@@ -12,7 +12,6 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 | [tools/bit-register-analyzer.html](tools/bit-register-analyzer.html) | Tool | Bit register toggler with hex and decimal input, signed and unsigned modes, shifts, rotates, invert and byte swap |
 | [learning/network-arp-switching-sim.html](learning/network-arp-switching-sim.html) | Learning | Hebrew step-by-step simulations of ARP, flooding and MAC learning in one LAN, and of routing between two LANs, with the ARP, MAC and routing tables at every step. Addresses are invented. |
 | [learning/face2voice-guide/index.html](learning/face2voice-guide/index.html) | Learning | Hebrew study guide for a face-to-voice generative project: pipeline explorer, flow matching and classifier-free guidance simulation with computed answers, metric definitions, presentation Q&A. Includes `flow-matching-sim.html`, a standalone version of the simulation. |
-| [learning/financial-education/index.html](learning/financial-education/index.html) | Learning | Hebrew smartboard activity about money for a communication class, with English in the settings: paying, change and prices, need or want, saving for a goal. Includes `teacher-guide.html`, a printable lesson plan. |
 
 ## Layout
 
