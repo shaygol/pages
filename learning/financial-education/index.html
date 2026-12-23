@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לומדים על כסף</title>
+<style>
+:root {
+  --ink: #1d3040;
+  --soft: #4a6070;
+  --wall: #e3edf0;
+  --card: #ffffff;
+  --line: #b4c7cf;
+  --main: #1c5d84;
+  --main-dark: #12425f;
+  --pick: #d8eaf5;
+  --ok: #1f6b4a;
+  --ok-bg: #dff1e7;
+  --note: #6b4a0c;
+  --note-bg: #fbefd2;
+  --wood: #c9a77c;
+  --wood-dark: #a98659;
+}
+* { box-sizing: border-box; }
+html { font-size: 14px; font-size: clamp(14px, min(1.25vw, 2.25vh), 44px); }
+body {
+  margin: 0; height: 100vh; background: var(--wall); color: var(--ink);
+  font-family: "Segoe UI", Assistant, "Noto Sans Hebrew", Arial, sans-serif;
+  line-height: 1.35; -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 4px solid #e08a00; outline-offset: 3px; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+#app { height: 100%; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 1rem; padding: .7rem 1.6rem; }
+header .title { font-size: 1.35rem; font-weight: 600; }
+.steps { display: flex; gap: .5rem; align-items: center; margin-inline-start: auto; font-size: 1.2rem; }
+.steps i {
+  font-style: normal; font-weight: 600; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  display: grid; place-items: center; border: 2px solid var(--line); background: var(--card); font-size: 1.05rem;
+}
+.steps i.past { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.steps i.now { background: var(--main); border-color: var(--main); color: #fff; }
+.tools { display: flex; gap: .6rem; }
+.tool {
+  min-width: 3.4rem; min-height: 3.4rem; padding: 0 .9rem; border-radius: .8rem;
+  border: 2px solid var(--line); background: var(--card); font-size: 1.1rem; font-weight: 600;
+}
+
+main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 1.6rem; }
+.ask { text-align: center; padding: .2rem 0 .7rem; }
+.ask h1 { font-size: 2.5rem; font-weight: 700; line-height: 1.2; outline: none; }
+.ask p { font-size: 1.45rem; color: var(--soft); min-height: 1.95rem; }
+#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: .8rem; }
+
+#say {
+  margin: .7rem 1.6rem 0; min-height: 3.7rem; border-radius: .9rem; padding: .5rem 1.4rem;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 1.65rem; font-weight: 600; border: 2px solid transparent;
+}
+#say.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+#say.note { background: var(--note-bg); color: var(--note); border-color: #d9b45c; }
+
+footer { display: flex; gap: 1rem; padding: .8rem 1.6rem 1.1rem; }
+.btn {
+  min-height: max(80px, 4.4rem); padding: 0 2rem; border-radius: 1rem; font-size: 1.6rem; font-weight: 600;
+  border: 3px solid var(--main); background: var(--card); color: var(--main-dark);
+}
+.btn.main { background: var(--main); color: #fff; min-width: 17rem; }
+.btn.go { background: var(--ok); border-color: var(--ok); color: #fff; }
+footer .main { margin-inline-start: auto; }
+
+.pic { display: block; width: 7rem; height: 7rem; }
+.pic * { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.pic .n { stroke: none; }
+
+.shelf { display: flex; justify-content: center; align-items: flex-end; gap: 4rem; position: relative; padding: 0 2rem 1rem; }
+.shelf::after {
+  content: ""; position: absolute; bottom: 0; left: 12%; right: 12%; height: 1rem;
+  background: var(--wood); border-bottom: .3rem solid var(--wood-dark); border-radius: .2rem;
+}
+.good { display: flex; align-items: center; gap: 1.4rem; }
+.good .pic { width: 7.6rem; height: 7.6rem; }
+.tag {
+  background: var(--card); border: 3px solid var(--ink); border-radius: .6rem; padding: .3rem 1.2rem;
+  font-size: 2.2rem; font-weight: 700; white-space: nowrap; text-align: center;
+}
+.tag small { display: block; font-size: 1.15rem; font-weight: 600; color: var(--soft); }
+
+.tray {
+  background: var(--card); border: 3px dashed var(--line); border-radius: 1.1rem; min-height: 7.4rem;
+  display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem;
+}
+.tray .lbl { font-size: 1.25rem; font-weight: 600; min-width: 8.5rem; }
+.tray .lbl b { display: block; font-size: 2rem; }
+.tray .in { flex: 1; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.wallet { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1.1rem; }
+
+.cash { border: 0; background: none; padding: 0; display: grid; place-items: center; border-radius: 1rem; }
+.wallet .cash { min-width: max(80px, 5.2rem); min-height: max(80px, 5.2rem); }
+.face {
+  display: grid; place-items: center; font-weight: 700; color: var(--ink); white-space: nowrap;
+  width: 5.2rem; height: 5.2rem; border-radius: 50%; background: #dfe4e7; border: .25rem solid #8b999f; font-size: 1.6rem;
+}
+.face.v1 { width: 4.5rem; height: 4.5rem; }
+.face.v10 { background: #ecc75e; border: .55rem solid #cfd6da; box-shadow: 0 0 0 2px #8b999f; }
+.face.bill { width: 9.4rem; height: 4.9rem; border-radius: .5rem; border-width: .2rem; font-size: 2rem; }
+.face.v20 { background: #f0b3ae; border-color: #a8453d; }
+.face.v50 { background: #b3dcb7; border-color: #3c7d46; }
+.face.v100 { background: #f6c896; border-color: #b06a1c; }
+.tray .face { width: 3.7rem; height: 3.7rem; font-size: 1.2rem; }
+.tray .face.v10 { border-width: .4rem; }
+.tray .face.bill { width: 6.2rem; height: 3.5rem; font-size: 1.5rem; }
+.cash.tip { outline: 5px solid #e08a00; outline-offset: 5px; }
+
+.opts { display: flex; justify-content: center; gap: 1.8rem; flex-wrap: wrap; }
+.opt {
+  min-width: 13rem; min-height: max(88px, 6rem); padding: .8rem 1.8rem; border-radius: 1.1rem;
+  background: var(--card); border: 4px solid var(--line); font-size: 2.1rem; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; position: relative;
+}
+.opt small { font-size: 1.35rem; font-weight: 600; color: var(--soft); }
+.opt.on { background: var(--pick); border-color: var(--main); }
+.opt.on::before, .ware.on::before {
+  content: "✓"; position: absolute; top: -.7rem; inset-inline-start: -.7rem; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--main); color: #fff; font-size: 1.3rem; display: grid; place-items: center;
+}
+.opt.wide { min-width: 22rem; }
+.sale { display: flex; justify-content: center; align-items: center; gap: 3rem; }
+.sale > div { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: 1.35rem; font-weight: 600; }
+.sale .pic { width: 6.5rem; height: 6.5rem; }
+.numline { display: block; width: min(100%, 62rem); height: 8rem; margin: 0 auto; direction: ltr; }
+.numline text { font: 700 20px "Segoe UI", Arial, sans-serif; text-anchor: middle; fill: var(--ink); }
+.numline line { stroke: var(--ink); stroke-width: 2.5; }
+.numline path { fill: none; stroke: var(--main); stroke-width: 3.5; }
+.numline .jump { fill: var(--main); }
+.numline circle { fill: var(--main); }
+
+.big { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: 1.9rem; font-weight: 700; }
+.big .pic { width: 10.5rem; height: 10.5rem; }
+
+.wares { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+.ware {
+  background: var(--card); border: 4px solid var(--line); border-radius: 1.1rem; padding: .7rem .4rem; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: 1.3rem; font-weight: 600;
+}
+.ware b { font-size: 1.8rem; }
+.ware .pic { width: 6.6rem; height: 6.6rem; }
+.ware.on { background: var(--pick); border-color: var(--main); }
+.ware em { font-style: normal; min-height: 1.8rem; color: var(--ok); }
+.purse { display: flex; justify-content: center; gap: 2rem; }
+
+.save { display: flex; align-items: center; justify-content: center; gap: 3.5rem; }
+.jar { width: 11rem; height: 15rem; position: relative; border: .35rem solid var(--ink); border-top-width: .8rem; border-radius: .8rem .8rem 2.2rem 2.2rem; background: var(--card); overflow: hidden; flex: none; }
+.jar .fill { position: absolute; bottom: 0; left: 0; right: 0; background: #ecc75e; transition: height .7s ease-out; }
+.jar b { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 2.3rem; }
+.log { width: 38rem; max-width: 100%; }
+.weeks { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; min-height: 10rem; align-content: start; }
+.week { background: var(--card); border: 2px solid var(--line); border-radius: .7rem; text-align: center; font-size: 1.15rem; padding: .35rem; }
+.week b { display: block; font-size: 1.4rem; }
+.log .btn { width: 100%; margin-top: .8rem; }
+.bars { width: min(100%, 50rem); margin: 0 auto; display: grid; gap: .8rem; font-size: 1.4rem; font-weight: 600; }
+.bars div { display: flex; gap: .4rem; align-items: center; }
+.bars span { min-width: 11rem; }
+.bars i { width: 2.2rem; height: 2.2rem; background: #ecc75e; border: 2px solid var(--ink); border-radius: .4rem; }
+
+.home { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.8rem; padding: 1rem 0 2rem; }
+.home h1 { font-size: 3rem; text-align: center; }
+.home > p { font-size: 1.6rem; text-align: center; color: var(--soft); margin-top: -1.2rem; }
+.doors { display: flex; gap: 1.4rem; justify-content: center; }
+.door {
+  flex: 1; max-width: 20rem; background: var(--card); border: 4px solid var(--line); border-radius: 1.4rem;
+  padding: 1.6rem 1rem 1.3rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; font-size: 1.7rem; font-weight: 700;
+}
+.door .pic { width: 10rem; height: 10rem; }
+.door span { font-size: 1.25rem; font-weight: 600; color: var(--soft); }
+.door span.did { color: var(--ok); }
+.end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; text-align: center; }
+.end h1 { font-size: 3rem; outline: none; }
+.end p { font-size: 1.9rem; max-width: 44rem; }
+.end .opts { margin-top: 1rem; }
+
+dialog { border: 0; border-radius: 1.2rem; padding: 1.8rem 2.2rem; color: var(--ink); width: 44rem; max-width: 94vw; max-height: 94vh; font-size: 1.25rem; }
+dialog::backdrop { background: rgba(20, 40, 52, .5); }
+dialog h2 { font-size: 1.8rem; margin-bottom: .8rem; }
+fieldset { border: 0; border-top: 2px solid var(--wall); margin: 0; padding: .8rem 0; display: flex; flex-wrap: wrap; gap: .3rem 1.8rem; }
+legend { float: inline-start; width: 100%; font-weight: 700; padding: 0; }
+label { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+label input { width: 1.6rem; height: 1.6rem; accent-color: var(--main); }
+dialog .btn { margin-top: .6rem; width: 100%; }
+
+@media (max-width: 800px) {
+  html { font-size: 11px; }
+  header { flex-wrap: wrap; padding: .7rem 1rem; gap: .6rem; }
+  main { padding: 0 1rem; }
+  #stage { flex: none; }
+  .doors, .save, .sale { flex-wrap: wrap; }
+  .door { flex: 1 1 40%; }
+  .wares { grid-template-columns: repeat(3, 1fr); }
+  .shelf { gap: 1rem; }
+  .btn { padding: 0 1.2rem; }
+  .btn.main { min-width: 12rem; }
+}
+@media (min-width: 801px) and (max-height: 720px) {
+  .ask p { font-size: 1.3rem; min-height: 1.75rem; }
+  .good .pic, .sale .pic { width: 5.5rem; height: 5.5rem; }
+  .big .pic { width: 7rem; height: 7rem; }
+  .opt .pic, .ware .pic { width: 5.2rem; height: 5.2rem; }
+  .tray { min-height: 5rem; padding: .3rem 1rem; }
+  .numline { height: 6rem; }
+  .jar { height: 12rem; }
+  .weeks { min-height: 8rem; }
+  #stage { gap: .4rem; }
+  #say { min-height: 3rem; margin-top: .4rem; }
+  footer { padding: .5rem 1.6rem .6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .jar .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <main id="main"></main>
+  <div id="say" role="status" aria-live="polite"></div>
+  <footer id="bar"></footer>
+</div>
+<dialog id="settings" aria-labelledby="setTitle"></dialog>
+
+<script id="content">
+/* תוכן המשימות. אפשר לשנות כאן מחירים, מוצרים וטקסטים. */
+const STATIONS = ['pay', 'change', 'need', 'save'];
+const CASH = [1, 2, 5, 10, 20, 50, 100];
+const TRAY_MAX = 20;
+
+const PAY = {
+  20: [['apple', 3], ['notebook', 7], ['sandwich', 12], ['ball', 16], ['book', 20]],
+  50: [['icecream', 6], ['sandwich', 13], ['ball', 24], ['book', 38], ['puzzle', 50]],
+  100: [['notebook', 8], ['ball', 17], ['book', 35], ['shirt', 62], ['backpack', 94]]
+};
+
+const COMPARE = {
+  20: [['apple', 3, 5], ['notebook', 9, 6]],
+  50: [['icecream', 8, 12], ['ball', 31, 25]],
+  100: [['ball', 19, 25], ['shirt', 72, 58]]
+};
+
+/* מוצר, מחיר, כמה שילמנו, תשובות לבחירה */
+const CHANGE = {
+  20: [['apple', 6, 10, [3, 4, 5]], ['sandwich', 14, 20, [6, 7, 8]], ['notebook', 11, 20, [7, 8, 9]]],
+  50: [['sandwich', 14, 20, [5, 6, 7]], ['ball', 40, 50, [10, 15, 20]], ['book', 35, 50, [5, 10, 15]]],
+  100: [['sandwich', 14, 20, [5, 6, 7]], ['book', 35, 50, [5, 10, 15]], ['shirt', 70, 100, [20, 30, 40]]]
+};
+
+const SORT = [
+  ['water', 'candy', 'medicine'],
+  ['car', 'coat', 'soup'],
+  ['toothbrush', 'game', 'glasses'],
+  ['shoes', 'phone', 'backpack']
+];
+const KIND = {
+  water: 'need', candy: 'want', medicine: 'need', car: 'want', coat: 'need', soup: 'need',
+  toothbrush: 'need', game: 'want', glasses: 'need', shoes: 'both', phone: 'both', backpack: 'both',
+  bread: 'need', notebook: 'need', ball: 'want', puzzle: 'want'
+};
+
+const SHOP = {
+  20: { budget: 20, items: [['ball', 12], ['bread', 7], ['candy', 4], ['toothbrush', 5], ['puzzle', 18], ['notebook', 3]] },
+  50: { budget: 50, items: [['ball', 20], ['bread', 10], ['candy', 5], ['toothbrush', 12], ['puzzle', 45], ['notebook', 8]] }
+};
+SHOP[100] = SHOP[50];
+
+const SAVE = {
+  20: { goals: [['icecream', 8], ['car', 12], ['ball', 16]], weekly: [2, 4] },
+  50: { goals: [['car', 20], ['ball', 30], ['puzzle', 40]], weekly: [5, 10] },
+  100: { goals: [['puzzle', 40], ['ball', 60], ['game', 80]], weekly: [10, 20] }
+};
+
+const TEXT = {
+  he: {
+    app: 'לומדים על כסף', pickStation: 'בחרו תחנה.', allHidden: 'כל התחנות מוסתרות. אפשר להציג אותן בהגדרות.',
+    station: { pay: 'משלמים בקופה', change: 'עודף ומחירים', need: 'צריך או רוצה', save: 'חוסכים למטרה' },
+    tasks: '5 משימות', did: '✓ סיימנו', step: (a, b) => `משימה ${a} מתוך ${b}`,
+    home: 'לתחנות', hint: 'רמז', check: 'בדיקה', next: 'המשך', again: 'עוד פעם',
+    speak: 'הקראה', full: 'מסך מלא', settings: 'הגדרות למורה',
+    money: n => `${n} ₪`, yes: 'נכון.', notYet: 'עוד לא.', pickFirst: 'קודם בוחרים תשובה.',
+    payAsk: n => `שלמו בדיוק ${n} ₪.`, paySub: 'נוגעים בכסף. נגיעה במגש מחזירה אותו.',
+    price: 'המחיר', tray: 'המגש', inTray: 'במגש יש', clear: 'לרוקן',
+    payEmpty: 'המגש ריק. נוגעים במטבע או בשטר.', trayFull: 'המגש מלא. אפשר להחזיר מטבעות.',
+    missing: n => n === 1 ? 'חסר שקל אחד.' : `חסרים ${n} ₪.`,
+    over: n => n === 1 ? 'יש שקל אחד יותר מדי.' : `יש ${n} ₪ יותר מדי.`,
+    paid: n => `שילמתם ${n} ₪.`, seeSum: 'עכשיו רואים כמה כסף יש במגש.',
+    take: n => `אפשר להוסיף ${n} ₪.`, giveBack: 'מחזירים כסף מהמגש.', exact: 'הסכום מתאים. לוחצים על בדיקה.',
+    cmpAsk: 'איפה יותר זול?', cmpSub: 'זול = המחיר נמוך.', shop: ['חנות א', 'חנות ב'],
+    cmpHint1: 'מסתכלים על שני המחירים.', less: (a, b) => `${a} ₪ זה פחות מ-${b} ₪.`,
+    chAsk: 'כמה עודף נקבל?', chSub: 'עודף = הכסף שהמוכר מחזיר לנו.', wePaid: 'שילמנו',
+    chWrong: (p, c, s, t) => `המחיר ${p} ועוד ${c} זה ${s}. צריך להגיע ל-${t}.`,
+    chRight: n => `העודף הוא ${n} ₪.`, chHint1: (a, b) => `סופרים מ-${a} עד ${b}.`, chHint2: 'מחברים את הקפיצות.',
+    sortAsk: 'צריך או רוצה?', sortSub: 'צריך = חשוב לגוף, לבריאות או ללימודים. רוצה = נחמד, ואפשר בלי.',
+    bothSub: 'כאן שתי התשובות נכונות. הסבירו למה בחרתם.', card: (a, b) => `כרטיס ${a} מתוך ${b}`,
+    need: 'צריך', want: 'רוצה', sortHint1: 'האם זה חשוב לגוף, לבריאות או ללימודים?',
+    bothHint: 'שתי התשובות נכונות. בחרו אחת.',
+    shopAsk: n => `יש לכם ${n} ₪. קנו קודם מה שצריך.`, shopSub: 'נוגעים במוצר. עוד נגיעה מחזירה אותו.',
+    left: 'נשאר', budget: 'היה לנו', noMoney: 'אין מספיק כסף למוצר הזה. אפשר להחזיר מוצר אחר.',
+    shopMiss: s => `חסר משהו שצריך: ${s}.`, shopMissSoft: 'יש עוד דברים שצריך.', shopHint1: n => `יש ${n} דברים שצריך לקנות.`, shopHint2: 'עכשיו רואים מה צריך.',
+    shopOk: n => n === 0 ? 'קניתם כל מה שצריך. לא נשאר כסף.' : `קניתם כל מה שצריך. נשארו ${n} ₪.`,
+    goalAsk: 'למה נחסוך?', goalSub: 'לחסוך = לשמור כסף ולקנות אחר כך.', goalHint: 'כל בחירה טובה. בחרו מוצר אחד.',
+    goalOk: (s, n) => `המטרה: ${s}. המחיר ${n} ₪.`,
+    weekAsk: 'כמה כסף נשמור כל שבוע?', weekSub: (s, n) => `המטרה: ${s}, ${n} ₪.`, weekHint: 'כל בחירה טובה. בחרו סכום אחד.',
+    weekOk: n => `כל שבוע נשמור ${n} ₪.`, perWeek: n => `${n} ₪ בשבוע`,
+    fillAsk: n => `חסכו עד ${n} ₪.`, fillSub: n => `כל שבוע מוסיפים ${n} ₪.`, bank: 'הבנק מוסיף עוד 1 ₪ כל שבוע.',
+    addWeek: 'עוד שבוע', week: n => `שבוע ${n}`, fillHint: 'לוחצים על "עוד שבוע".', reached: 'הגענו למטרה. לוחצים על בדיקה.',
+    fillOk: n => `חסכנו ${n} ₪. אפשר לקנות.`, fromBank: n => `מהם ${n} ₪ מהבנק.`,
+    cntAsk: 'כמה שבועות חסכנו?', cntHint: 'סופרים את השבועות.', nWeeks: n => n === 2 ? 'שבועיים' : `${n} שבועות`,
+    fastAsk: 'איך נגיע למטרה מהר יותר?', fastSub: n => `המטרה היא ${n} ₪.`, fastHint1: 'איפה שומרים יותר כסף כל שבוע?', fastHint2: 'כל ריבוע הוא שבוע אחד.',
+    fastOk: (a, x, b, y) => `${a} ₪ בשבוע: ${x}. ${b} ₪ בשבוע: ${y}.`,
+    endTitle: 'סיימנו את התחנה.',
+    end: {
+      pay: 'למדנו לשלם את הסכום המדויק.', change: 'למדנו למצוא מחיר זול ולחשב עודף.',
+      need: 'למדנו לקנות קודם מה שצריך.', save: 'למדנו לשמור כסף כל שבוע עד שמגיעים למטרה.'
+    },
+    set: { range: 'סכומים', upTo: n => `עד ${n} ₪`, show: 'תחנות שמוצגות', extra: 'תוספות', grow: 'הכסף גדל: הבנק מוסיף 1 ₪ כל שבוע', sound: 'צליל שקט אחרי תשובה נכונה', lang: 'שפה', done: 'שמירה וסגירה', noVoice: 'לא נמצא במחשב הזה קול להקראה בעברית.' },
+    item: {
+      apple: 'תפוח', notebook: 'מחברת', sandwich: 'כריך', ball: 'כדור', book: 'ספר', icecream: 'גלידה', puzzle: 'פאזל',
+      shirt: 'חולצה', backpack: 'ילקוט', water: 'מים', candy: 'סוכרייה', medicine: 'תרופה', car: 'מכונית צעצוע', coat: 'מעיל בחורף',
+      soup: 'אוכל', toothbrush: 'מברשת שיניים', game: 'משחק מחשב', glasses: 'משקפיים', shoes: 'נעליים חדשות', phone: 'טלפון חדש', bread: 'לחם'
+    },
+    why: {
+      water: 'הגוף צריך מים.', candy: 'סוכרייה היא טעימה, ואפשר בלי.', medicine: 'תרופה עוזרת כשחולים.', car: 'צעצוע הוא נחמד, ואפשר בלי.',
+      coat: 'מעיל שומר על הגוף מקור.', soup: 'הגוף צריך אוכל.', toothbrush: 'מברשת שומרת על השיניים.', game: 'משחק הוא נחמד, ואפשר בלי.',
+      glasses: 'משקפיים עוזרים לראות.',
+      shoes: { need: 'צריך, אם הנעליים הישנות קטנות.', want: 'רוצה, אם הנעליים הישנות עוד טובות.' },
+      phone: { need: 'צריך, אם אין טלפון שעובד.', want: 'רוצה, אם יש כבר טלפון שעובד.' },
+      backpack: { need: 'צריך, אם הילקוט הישן קרוע.', want: 'רוצה, אם הילקוט הישן עוד טוב.' }
+    }
+  },
+  en: {
+    app: 'Learning about money', pickStation: 'Choose a station.', allHidden: 'All stations are hidden. You can show them in settings.',
+    station: { pay: 'Paying at the shop', change: 'Change and prices', need: 'Need or want', save: 'Saving for a goal' },
+    tasks: '5 tasks', did: '✓ Finished', step: (a, b) => `Task ${a} of ${b}`,
+    home: 'Stations', hint: 'Hint', check: 'Check', next: 'Next', again: 'Again',
+    speak: 'Read aloud', full: 'Full screen', settings: 'Teacher settings',
+    money: n => `${n} ₪`, yes: 'Correct.', notYet: 'Not yet.', pickFirst: 'Choose an answer first.',
+    payAsk: n => `Pay exactly ${n} ₪.`, paySub: 'Touch the money. Touch it in the tray to take it back.',
+    price: 'Price', tray: 'Tray', inTray: 'In the tray', clear: 'Empty',
+    payEmpty: 'The tray is empty. Touch a coin or a note.', trayFull: 'The tray is full. You can take coins back.',
+    missing: n => `${n} ₪ missing.`, over: n => `${n} ₪ too much.`,
+    paid: n => `You paid ${n} ₪.`, seeSum: 'Now you can see how much is in the tray.',
+    take: n => `You can add ${n} ₪.`, giveBack: 'Take money back from the tray.', exact: 'The amount is right. Press Check.',
+    cmpAsk: 'Where is it cheaper?', cmpSub: 'Cheaper = the price is lower.', shop: ['Shop A', 'Shop B'],
+    cmpHint1: 'Look at the two prices.', less: (a, b) => `${a} ₪ is less than ${b} ₪.`,
+    chAsk: 'How much change do we get?', chSub: 'Change = the money the seller gives back.', wePaid: 'We paid',
+    chWrong: (p, c, s, t) => `The price ${p} plus ${c} is ${s}. We need ${t}.`,
+    chRight: n => `The change is ${n} ₪.`, chHint1: (a, b) => `Count from ${a} to ${b}.`, chHint2: 'Add the jumps.',
+    sortAsk: 'Need or want?', sortSub: 'Need = important for body, health or school. Want = nice, but not a must.',
+    bothSub: 'Both answers are correct here. Explain your choice.', card: (a, b) => `Card ${a} of ${b}`,
+    need: 'Need', want: 'Want', sortHint1: 'Is it important for body, health or school?',
+    bothHint: 'Both answers are correct. Choose one.',
+    shopAsk: n => `You have ${n} ₪. First buy what you need.`, shopSub: 'Touch an item. Touch again to put it back.',
+    left: 'Left', budget: 'We had', noMoney: 'Not enough money for this item. You can put another item back.',
+    shopMiss: s => `Something you need is missing: ${s}.`, shopMissSoft: 'There are more things you need.', shopHint1: n => `There are ${n} things you need to buy.`, shopHint2: 'Now you can see what is needed.',
+    shopOk: n => n === 0 ? 'You bought all you need. No money left.' : `You bought all you need. ${n} ₪ left.`,
+    goalAsk: 'What do we save for?', goalSub: 'To save = to keep money and buy later.', goalHint: 'Every choice is good. Choose one item.',
+    goalOk: (s, n) => `The goal: ${s}. The price is ${n} ₪.`,
+    weekAsk: 'How much do we save each week?', weekSub: (s, n) => `The goal: ${s}, ${n} ₪.`, weekHint: 'Every choice is good. Choose one amount.',
+    weekOk: n => `We save ${n} ₪ each week.`, perWeek: n => `${n} ₪ a week`,
+    fillAsk: n => `Save up to ${n} ₪.`, fillSub: n => `Each week we add ${n} ₪.`, bank: 'The bank adds 1 ₪ more each week.',
+    addWeek: 'One more week', week: n => `Week ${n}`, fillHint: 'Press "One more week".', reached: 'We reached the goal. Press Check.',
+    fillOk: n => `We saved ${n} ₪. We can buy it.`, fromBank: n => `${n} ₪ of it came from the bank.`,
+    cntAsk: 'How many weeks did we save?', cntHint: 'Count the weeks.', nWeeks: n => `${n} weeks`,
+    fastAsk: 'How do we reach the goal faster?', fastSub: n => `The goal is ${n} ₪.`, fastHint1: 'Where do we save more each week?', fastHint2: 'Each square is one week.',
+    fastOk: (a, x, b, y) => `${a} ₪ a week: ${x}. ${b} ₪ a week: ${y}.`,
+    endTitle: 'We finished the station.',
+    end: {
+      pay: 'We learned to pay the exact amount.', change: 'We learned to find a lower price and work out change.',
+      need: 'We learned to buy what we need first.', save: 'We learned to save each week until we reach a goal.'
+    },
+    set: { range: 'Amounts', upTo: n => `Up to ${n} ₪`, show: 'Stations shown', extra: 'Extras', grow: 'Money grows: the bank adds 1 ₪ each week', sound: 'Quiet sound after a correct answer', lang: 'Language', done: 'Save and close', noVoice: 'No English voice was found on this computer.' },
+    item: {
+      apple: 'Apple', notebook: 'Notebook', sandwich: 'Sandwich', ball: 'Ball', book: 'Book', icecream: 'Ice cream', puzzle: 'Puzzle',
+      shirt: 'Shirt', backpack: 'School bag', water: 'Water', candy: 'Candy', medicine: 'Medicine', car: 'Toy car', coat: 'Coat in winter',
+      soup: 'Food', toothbrush: 'Toothbrush', game: 'Video game', glasses: 'Glasses', shoes: 'New shoes', phone: 'New phone', bread: 'Bread'
+    },
+    why: {
+      water: 'The body needs water.', candy: 'Candy is tasty, but not a must.', medicine: 'Medicine helps when we are ill.', car: 'A toy is nice, but not a must.',
+      coat: 'A coat keeps the body warm.', soup: 'The body needs food.', toothbrush: 'A toothbrush protects our teeth.', game: 'A game is nice, but not a must.',
+      glasses: 'Glasses help us see.',
+      shoes: { need: 'Need, if the old shoes are too small.', want: 'Want, if the old shoes are still good.' },
+      phone: { need: 'Need, if there is no working phone.', want: 'Want, if you already have a working phone.' },
+      backpack: { need: 'Need, if the old bag is torn.', want: 'Want, if the old bag is still good.' }
+    }
+  }
+};
+
+const sum = a => a.reduce((x, y) => x + y, 0);
+const nextCash = (left, max) => CASH.filter(c => c <= left && c <= max).pop();
+const weeksTo = (goal, weekly, grow) => Math.ceil(goal / (weekly + (grow ? 1 : 0)));
+const weekOptions = n => n % 2 ? [n - 1, n, n + 1] : [n, n + 1, n + 2];
+function jumps(from, to) {
+  const out = [];
+  while (from < to) {
+    const end = Math.min(to, (Math.floor(from / 10) + 1) * 10);
+    out.push([from, end]);
+    from = end;
+  }
+  return out;
+}
+function tasksFor(station, range) {
+  if (station === 'pay') return PAY[range].map(([item, price]) => ({ type: 'pay', item, price }));
+  if (station === 'change') return [
+    ...COMPARE[range].map(([item, a, b]) => ({ type: 'compare', item, prices: [a, b] })),
+    ...CHANGE[range].map(([item, price, paid, options]) => ({ type: 'change', item, price, paid, options }))
+  ];
+  if (station === 'need') return [...SORT.map(cards => ({ type: 'sort', cards })), { type: 'basket', ...SHOP[range] }];
+  return ['goal', 'weekly', 'fill', 'count', 'faster'].map(type => ({ type }));
+}
+</script>
+
+<script>
+const PICS = {
+  apple: '<path fill="#d9584f" d="M48 32c-8-8-30-5-30 18 0 18 13 34 22 34 4 0 5-2 8-2s4 2 8 2c9 0 22-16 22-34 0-23-22-26-30-18z"/><path fill="none" d="M48 32c0-8 2-14 7-19"/><path fill="#6fae6a" d="M54 22c4-8 13-9 19-7-3 7-11 11-19 7z"/>',
+  notebook: '<rect x="20" y="12" width="58" height="72" rx="5" fill="#5d9ac4"/><rect x="34" y="26" width="32" height="16" rx="2" fill="#fff"/><path fill="none" d="M14 24h12M14 40h12M14 56h12M14 72h12"/>',
+  sandwich: '<path fill="#e6bd80" d="M12 44c0-18 18-24 36-24s36 6 36 24z"/><path fill="#7db86f" d="M10 44h76l-7 9-9-5-9 6-9-6-9 6-9-6-9 5z"/><rect x="13" y="54" width="70" height="8" fill="#d9584f"/><path fill="#e6bd80" d="M13 62h70v6c0 6-4 9-9 9H22c-5 0-9-3-9-9z"/>',
+  ball: '<circle cx="48" cy="48" r="35" fill="#e9925c"/><path fill="none" d="M48 13v70M13 48h70M24 23c14 14 14 36 0 50M72 23c-14 14-14 36 0 50"/>',
+  book: '<path fill="#7a6bb0" d="M10 20h32c4 0 6 3 6 6 0-3 2-6 6-6h32v56H54c-4 0-6 3-6 5 0-2-2-5-6-5H10z"/><path fill="#fff" d="M16 16h26c4 0 6 4 6 8 0-4 2-8 6-8h26v52H54c-4 0-6 4-6 7 0-3-2-7-6-7H16z"/><path fill="none" d="M48 24v50M24 30h15M24 40h15M24 50h15M57 30h15M57 40h15M57 50h15"/>',
+  icecream: '<path fill="#e6bd80" d="M30 46h36L48 88z"/><circle cx="48" cy="30" r="21" fill="#f2b6c4"/><path fill="#f2b6c4" d="M25 44c0-5 5-7 9-4 4 4 10 4 14 0 4 4 10 4 14 0 4-3 9-1 9 4s-6 7-10 5H35c-4 2-10 0-10-5z"/>',
+  puzzle: '<path fill="#6fae6a" d="M14 32h20c-6-12 2-19 10-19s16 7 10 19h20v20c12-6 18 2 18 9s-6 15-18 9v16H14V66c10 5 16-1 16-7s-6-12-16-7z"/>',
+  shirt: '<path fill="#5d9ac4" d="M34 14 10 28l8 18 10-5v43h40V41l10 5 8-18-24-14c-3 7-8 9-14 9s-11-2-14-9z"/>',
+  backpack: '<path fill="none" d="M37 18c0-12 22-12 22 0"/><path fill="#c9605a" d="M20 40c0-16 12-24 28-24s28 8 28 24v44H20z"/><rect x="28" y="52" width="40" height="24" rx="4" fill="#e59a8f"/><path fill="none" d="M28 62h40M48 62v5M32 38h32"/>',
+  water: '<path fill="#fff" d="M24 14h48l-6 70H30z"/><path fill="#8cc6e6" d="M26.500 38h43l-4 46h-35z"/>',
+  candy: '<path fill="#f2b6c4" d="M30 48 10 34v28zM66 48l20-14v28z"/><circle cx="48" cy="48" r="20" fill="#d9584f"/><path fill="none" stroke="#fff" d="M38 36c8 6 8 18 0 25M54 31c8 10 8 24 0 34"/>',
+  medicine: '<rect x="32" y="10" width="32" height="14" rx="3" fill="#fff"/><path fill="#c98a4b" d="M34 24h28l6 10v44c0 4-3 6-6 6H34c-3 0-6-2-6-6V34z"/><rect x="28" y="42" width="40" height="28" fill="#fff"/><path fill="none" d="M48 48v16M40 56h16"/>',
+  car: '<path fill="#d9584f" d="M8 62V48l14-4 10-16h30l14 16 12 4v14z"/><path fill="#cfe6f2" d="M36 34h11v10H30zM53 34h7l8 10H53z"/><circle cx="28" cy="63" r="9" fill="#5b6b75"/><circle cx="68" cy="63" r="9" fill="#5b6b75"/>',
+  coat: '<path fill="#4d8a7b" d="M34 14 16 24 8 66l14 4 4-20v36h44V50l4 20 14-4-8-42-18-10-14 10z"/><path fill="none" d="M48 24v62M34 14l14 10 14-10M34 62h7M55 62h7"/><path class="n" fill="#fff" d="M52 36h4v4h-4zM52 48h4v4h-4z"/>',
+  soup: '<path fill="#8cb7cf" d="M10 48h76c0 20-14 34-38 34S10 68 10 48z"/><ellipse cx="48" cy="48" rx="38" ry="10" fill="#e9925c"/><circle cx="38" cy="47" r="4" fill="#7db86f"/><circle cx="56" cy="49" r="4" fill="#ecc75e"/><path fill="none" d="M36 30c-5-6 5-9 0-16M58 30c-5-6 5-9 0-16"/>',
+  toothbrush: '<path fill="#fff" d="M14 26h30v14H14z"/><path fill="none" d="M21 26v14M29 26v14M37 26v14"/><path fill="#5d9ac4" d="M12 40h70c5 0 7 3 7 6s-2 6-7 6H12c-3 0-4-3-4-6s1-6 4-6z"/>',
+  game: '<path fill="#7a6bb0" d="M28 30h40c14 0 20 14 20 28 0 10-9 15-16 7l-6-7H30l-6 7c-7 8-16 3-16-7 0-14 6-28 20-28z"/><path fill="none" stroke="#fff" d="M30 38v14M23 45h14"/><circle cx="62" cy="49" r="4" fill="#ecc75e"/><circle cx="71" cy="40" r="4" fill="#d9584f"/>',
+  glasses: '<circle cx="27" cy="52" r="17" fill="#cfe6f2"/><circle cx="69" cy="52" r="17" fill="#cfe6f2"/><path fill="none" d="M44 50c2-5 6-5 8 0M10 50 6 34M86 50l4-16"/>',
+  shoes: '<path fill="#5d9ac4" d="M12 32c8 5 16 5 24-2l16 20c8 6 32 4 34 20H12z"/><path fill="#fff" d="M10 70h78v5c0 3-2 5-5 5H15c-3 0-5-2-5-5z"/><path fill="none" d="m38 44 9-7M44 51l9-7"/>',
+  phone: '<rect x="28" y="8" width="40" height="80" rx="7" fill="#5b6b75"/><rect x="33" y="17" width="30" height="55" fill="#cfe6f2"/><circle cx="48" cy="80" r="3" fill="#fff"/>',
+  bread: '<path fill="#d79a55" d="M16 46c-10-8-4-24 12-24h40c16 0 22 16 12 24v32H16z"/><path fill="none" d="m32 34 6 10M46 34l6 10M60 34l6 10"/>',
+  shopcart: '<path fill="#cfe6f2" d="M22 28h66l-9 34H31z"/><path fill="none" d="M6 16h12l14 56h46M42 28l4 34M58 28v34M74 28l-5 34"/><circle cx="38" cy="82" r="6" fill="#5b6b75"/><circle cx="72" cy="82" r="6" fill="#5b6b75"/>',
+  tags: '<path fill="#6fae6a" d="M12 14h28l34 34-28 28-34-34z"/><circle cx="26" cy="28" r="5" fill="#fff"/><circle cx="68" cy="70" r="16" fill="#ecc75e"/><path fill="none" d="M68 62v16"/>',
+  scale: '<path fill="none" d="M48 12v68M30 82h36M16 26h64"/><path fill="#8cc6e6" d="M4 54h26c0 9-6 13-13 13S4 63 4 54z"/><path fill="#f2b6c4" d="M66 54h26c0 9-6 13-13 13s-13-4-13-13z"/><path fill="none" d="M17 26 4 54M17 26l13 28M79 26 66 54M79 26l13 28"/>',
+  jar: '<rect x="26" y="10" width="44" height="12" rx="3" fill="#8cb7cf"/><path fill="#fff" d="M28 22h40c8 6 10 12 10 20v34c0 6-4 10-10 10H28c-6 0-10-4-10-10V42c0-8 2-14 10-20z"/><path fill="#ecc75e" d="M18 52h60v24c0 6-4 10-10 10H28c-6 0-10-4-10-10z"/><circle cx="48" cy="67" r="9" fill="#f5dd92"/>'
+};
+const STATION_PIC = { pay: 'shopcart', change: 'tags', need: 'scale', save: 'jar' };
+
+const $ = id => document.getElementById(id);
+const KEY = 'money-class-settings';
+let cfg = { range: 100, lang: 'he', grow: false, sound: false, show: STATIONS.slice() };
+try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const finished = {};
+let S = { screen: 'home' };
+let tasks = [];
+let feedback = null;
+let lockUntil = 0;
+let voice = null;
+let L = TEXT[cfg.lang];
+
+const pic = name => `<svg class="pic" viewBox="0 0 96 96" aria-hidden="true">${PICS[name]}</svg>`;
+const face = v => `<span class="face v${v}${v >= 20 ? ' bill' : ''}">${L.money(v)}</span>`;
+const opt = (key, inner, cls = '') =>
+  `<button class="opt ${cls} ${S.sel === key ? 'on' : ''}" data-act="pick" data-v="${key}" aria-pressed="${S.sel === key}">${inner}</button>`;
+const shelfItem = (item, tag) => `<div class="good">${pic(item)}<div class="tag">${tag}</div></div>`;
+const task = () => tasks[S.task];
+const goal = () => SAVE[cfg.range].goals[S.goal];
+const perWeek = () => S.weekly + (cfg.grow ? 1 : 0);
+const basketLeft = t => t.budget - sum(t.items.filter(([i]) => S.basket.includes(i)).map(([, p]) => p));
+
+function numberLine(from, to, withJumps) {
+  const lo = Math.floor(from / 10) * 10;
+  const x = n => 40 + (n - lo) / (to - lo) * 820;
+  const step = to - lo > 20 ? 5 : 1;
+  let out = '<line x1="40" y1="80" x2="860" y2="80"/>';
+  for (let n = lo; n <= to; n += step) {
+    const big = n % 10 === 0 || n === from;
+    out += `<line x1="${x(n)}" x2="${x(n)}" y1="${big ? 68 : 74}" y2="${big ? 92 : 86}"/>`;
+    if (big) out += `<text x="${x(n)}" y="114">${n}</text>`;
+  }
+  out += `<circle cx="${x(from)}" cy="80" r="8"/>`;
+  if (withJumps) for (const [a, b] of jumps(from, to)) {
+    out += `<path d="M${x(a)} 66Q${(x(a) + x(b)) / 2} 14 ${x(b)} 66"/><text class="jump" x="${(x(a) + x(b)) / 2}" y="26">+${b - a}</text>`;
+  }
+  return `<svg class="numline" viewBox="0 0 900 122" aria-hidden="true">${out}</svg>`;
+}
+
+function weekLog() {
+  let out = '';
+  for (let i = 1; i <= S.weeks; i++) {
+    out += `<div class="week">${L.week(i)}<b><bdi dir="ltr">${S.weekly}${cfg.grow ? ' + 1' : ''}</bdi></b></div>`;
+  }
+  return `<div class="weeks">${out}</div>`;
+}
+
+const choose = test => S.sel == null ? { msg: L.pickFirst } : test();
+
+const TYPES = {
+  pay: {
+    ask: t => L.payAsk(t.price), sub: () => L.paySub,
+    stage(t) {
+      const total = sum(S.tray);
+      const tip = S.hint >= 2 && !S.done ? nextCash(t.price - total, cfg.range) : 0;
+      return `<div class="shelf">${shelfItem(t.item, `<small>${L.price}</small>${L.money(t.price)}`)}</div>
+        <div class="tray"><div class="lbl">${S.hint || S.done ? `${L.inTray}<b>${L.money(total)}</b>` : L.tray}</div>
+          <div class="in">${S.tray.map((v, i) => `<button class="cash" data-act="untray" data-v="${i}">${face(v)}</button>`).join('')}</div>
+          <button class="btn" data-act="clear" ${S.tray.length && !S.done ? '' : 'hidden'}>${L.clear}</button></div>
+        <div class="wallet">${CASH.filter(c => c <= cfg.range).map(v => `<button class="cash ${v === tip ? 'tip' : ''}" data-act="cash" data-v="${v}">${face(v)}</button>`).join('')}</div>`;
+    },
+    check(t) {
+      const total = sum(S.tray);
+      if (!total) return { msg: L.payEmpty };
+      if (total === t.price) return { ok: true, msg: `${L.yes} ${L.paid(total)}` };
+      return { msg: `${L.notYet} ${total < t.price ? L.missing(t.price - total) : L.over(total - t.price)}` };
+    },
+    hint(t) {
+      if (S.hint === 1) return L.seeSum;
+      const left = t.price - sum(S.tray);
+      return left < 0 ? L.giveBack : left === 0 ? L.exact : L.take(nextCash(left, cfg.range));
+    }
+  },
+  compare: {
+    ask: () => L.cmpAsk, sub: () => L.cmpSub,
+    stage: t => `<div class="opts">${t.prices.map((p, i) => opt(i, `<small>${L.shop[i]}</small>${pic(t.item)}${L.money(p)}`, 'wide')).join('')}</div>`,
+    check(t) {
+      return choose(() => {
+        const [a, b] = t.prices;
+        const right = a < b ? 0 : 1;
+        const fact = L.less(Math.min(a, b), Math.max(a, b));
+        return S.sel === right ? { ok: true, msg: `${L.yes} ${fact}` } : { msg: `${L.notYet} ${L.cmpHint1}` };
+      });
+    },
+    hint: t => S.hint === 1 ? L.cmpHint1 : L.less(Math.min(...t.prices), Math.max(...t.prices))
+  },
+  change: {
+    ask: () => L.chAsk, sub: () => L.chSub,
+    stage: t => `<div class="sale"><div>${pic(t.item)}${L.item[t.item]}</div>
+        <div>${L.price}<div class="tag">${L.money(t.price)}</div></div>
+        <div>${L.wePaid}${face(t.paid)}</div></div>
+      ${S.hint || S.done ? numberLine(t.price, t.paid, S.hint >= 2 || S.done) : ''}
+      <div class="opts">${t.options.map(n => opt(n, L.money(n))).join('')}</div>`,
+    check: t => choose(() => S.sel === t.paid - t.price
+      ? { ok: true, msg: `${L.yes} ${L.chRight(S.sel)}` }
+      : { msg: `${L.notYet} ${L.chWrong(t.price, S.sel, t.price + S.sel, t.paid)}` }),
+    hint: t => S.hint === 1 ? L.chHint1(t.price, t.paid) : L.chHint2
+  },
+  sort: {
+    ask: () => L.sortAsk, sub: t => KIND[t.cards[S.card]] === 'both' ? L.bothSub : L.sortSub,
+    stage: t => `<div class="big"><span style="font-size:1.25rem;font-weight:600">${L.card(S.card + 1, t.cards.length)}</span>${pic(t.cards[S.card])}${L.item[t.cards[S.card]]}</div>
+      <div class="opts">${opt('need', L.need, 'wide')}${opt('want', L.want, 'wide')}</div>`,
+    check: t => choose(() => {
+      const id = t.cards[S.card];
+      if (KIND[id] === 'both') return { ok: true, msg: L.why[id][S.sel] };
+      return S.sel === KIND[id] ? { ok: true, msg: `${L.yes} ${L.why[id]}` } : { msg: `${L.notYet} ${S.tries > 1 ? L.why[id] : L.sortHint1}` };
+    }),
+    hint(t) {
+      const id = t.cards[S.card];
+      return KIND[id] === 'both' ? L.bothHint : S.hint === 1 ? L.sortHint1 : L.why[id];
+    }
+  },
+  basket: {
+    ask: t => L.shopAsk(t.budget), sub: () => L.shopSub,
+    stage: t => `<div class="purse"><div class="tag"><small>${L.budget}</small>${L.money(t.budget)}</div><div class="tag"><small>${L.left}</small>${L.money(basketLeft(t))}</div></div>
+      <div class="wares">${t.items.map(([id, p]) => `<button class="ware ${S.basket.includes(id) ? 'on' : ''}" data-act="ware" data-v="${id}" aria-pressed="${S.basket.includes(id)}">${pic(id)}${L.item[id]}<b>${L.money(p)}</b><em>${(S.hint >= 2 || S.done) && KIND[id] === 'need' ? L.need : ''}</em></button>`).join('')}</div>`,
+    check(t) {
+      const miss = t.items.filter(([id]) => KIND[id] === 'need' && !S.basket.includes(id));
+      if (!miss.length) return { ok: true, msg: `${L.yes} ${L.shopOk(basketLeft(t))}` };
+      return { msg: `${L.notYet} ${S.tries > 1 ? L.shopMiss(L.item[miss[0][0]]) : L.shopMissSoft}` };
+    },
+    hint: t => S.hint === 1 ? L.shopHint1(t.items.filter(([id]) => KIND[id] === 'need').length) : L.shopHint2
+  },
+  goal: {
+    ask: () => L.goalAsk, sub: () => L.goalSub,
+    stage: () => `<div class="opts">${SAVE[cfg.range].goals.map(([id, p], i) => opt(i, `${pic(id)}<small>${L.item[id]}</small>${L.money(p)}`)).join('')}</div>`,
+    check: () => choose(() => { S.goal = S.sel; return { ok: true, msg: L.goalOk(L.item[goal()[0]], goal()[1]) }; }),
+    hint: () => L.goalHint
+  },
+  weekly: {
+    ask: () => L.weekAsk, sub: () => L.weekSub(L.item[goal()[0]], goal()[1]),
+    stage: () => `<div class="shelf">${shelfItem(goal()[0], L.money(goal()[1]))}</div><div class="opts">${SAVE[cfg.range].weekly.map(n => opt(n, L.perWeek(n), 'wide')).join('')}</div>`,
+    check: () => choose(() => { S.weekly = S.sel; S.weeks = 0; return { ok: true, msg: L.weekOk(S.sel) }; }),
+    hint: () => L.weekHint
+  },
+  fill: {
+    ask: () => L.fillAsk(goal()[1]), sub: () => L.fillSub(S.weekly) + (cfg.grow ? ' ' + L.bank : ''),
+    stage() {
+      const have = S.weeks * perWeek();
+      const pct = n => Math.min(100, n / goal()[1] * 100);
+      return `<div class="save"><div class="good">${pic(goal()[0])}</div>
+        <div class="jar"><div class="fill" data-to="${pct(have)}" style="height:${pct(S.shown || 0)}%"></div><b>${L.money(have)}</b></div>
+        <div class="log">${weekLog()}<button class="btn" data-act="week" ${have >= goal()[1] ? 'disabled style="opacity:.45"' : ''}>${L.addWeek}</button></div></div>`;
+    },
+    check() {
+      const have = S.weeks * perWeek();
+      if (have < goal()[1]) return { msg: `${L.notYet} ${L.missing(goal()[1] - have)}` };
+      return { ok: true, msg: L.fillOk(have) + (cfg.grow ? ' ' + L.fromBank(S.weeks) : '') };
+    },
+    hint: () => S.weeks * perWeek() >= goal()[1] ? L.reached : L.fillHint
+  },
+  count: {
+    ask: () => L.cntAsk, sub: () => '',
+    stage: () => `<div class="save"><div class="log">${weekLog()}</div></div><div class="opts">${weekOptions(S.weeks).map(n => opt(n, L.nWeeks(n))).join('')}</div>`,
+    check: () => choose(() => S.sel === S.weeks ? { ok: true, msg: `${L.yes} ${L.nWeeks(S.weeks)}.` } : { msg: `${L.notYet} ${L.cntHint}` }),
+    hint: () => L.cntHint
+  },
+  faster: {
+    ask: () => L.fastAsk, sub: () => L.fastSub(goal()[1]),
+    stage() {
+      const amounts = SAVE[cfg.range].weekly;
+      const rows = amounts.map(a => `<div><span>${L.perWeek(a)}</span>${'<i></i>'.repeat(weeksTo(goal()[1], a, cfg.grow))}</div>`).join('');
+      return `<div class="shelf">${shelfItem(goal()[0], L.money(goal()[1]))}</div>
+        ${S.hint >= 2 || S.done ? `<div class="bars">${rows}</div>` : ''}
+        <div class="opts">${amounts.map(n => opt(n, L.perWeek(n), 'wide')).join('')}</div>`;
+    },
+    check: () => choose(() => {
+      const [a, b] = SAVE[cfg.range].weekly;
+      const w = n => L.nWeeks(weeksTo(goal()[1], n, cfg.grow));
+      return S.sel === b ? { ok: true, msg: `${L.yes} ${L.fastOk(b, w(b), a, w(a))}` } : { msg: `${L.notYet} ${L.fastHint1}` };
+    }),
+    hint: () => S.hint === 1 ? L.fastHint1 : L.fastHint2
+  }
+};
+
+function tools() {
+  const full = document.documentElement.requestFullscreen ? `<button class="tool" data-act="full">${L.full}</button>` : '';
+  const speak = voice ? `<button class="tool" data-act="speak">${L.speak}</button>` : '';
+  const set = S.screen === 'home' ? `<button class="tool" data-act="settings">${L.settings}</button>` : '';
+  return `<div class="tools" ${S.screen === 'task' ? '' : 'style="margin-inline-start:auto"'}>${speak}${full}${set}</div>`;
+}
+
+function render(newScreen) {
+  const active = document.activeElement;
+  const keep = active && active.dataset && active.dataset.act ? [active.dataset.act, active.dataset.v] : null;
+  document.documentElement.lang = cfg.lang;
+  document.documentElement.dir = cfg.lang === 'he' ? 'rtl' : 'ltr';
+  document.title = L.app;
+  const inTask = S.screen === 'task';
+  $('say').hidden = $('bar').hidden = !inTask;
+
+  if (S.screen === 'home') {
+    const list = STATIONS.filter(s => cfg.show.includes(s));
+    $('top').innerHTML = tools();
+    $('main').innerHTML = `<div class="home"><h1>${L.app}</h1><p>${list.length ? L.pickStation : L.allHidden}</p><div class="doors">${list.map(s =>
+      `<button class="door" data-act="open" data-v="${s}">${pic(STATION_PIC[s])}${L.station[s]}<span class="${finished[s] ? 'did' : ''}">${finished[s] ? L.did : L.tasks}</span></button>`).join('')}</div></div>`;
+  } else if (S.screen === 'end') {
+    $('top').innerHTML = `<div class="title">${L.station[S.station]}</div>${tools()}`;
+    $('main').innerHTML = `<div class="end">${pic(STATION_PIC[S.station])}<h1 id="ask" tabindex="-1">${L.endTitle}</h1><p>${L.end[S.station]}</p>
+      <div class="opts"><button class="btn" data-act="open" data-v="${S.station}">${L.again}</button><button class="btn main" data-act="home">${L.home}</button></div></div>`;
+  } else {
+    const t = task();
+    const type = TYPES[t.type];
+    $('top').innerHTML = `<div class="title">${L.station[S.station]}</div>
+      <div class="steps"><span>${L.step(S.task + 1, tasks.length)}</span>${tasks.map((_, i) => `<i aria-hidden="true" class="${i < S.task ? 'past' : i === S.task ? 'now' : ''}">${i < S.task ? '✓' : i + 1}</i>`).join('')}</div>${tools()}`;
+    $('main').innerHTML = `<div class="ask"><h1 id="ask" tabindex="-1">${type.ask(t)}</h1><p>${type.sub(t)}</p></div><div id="stage">${type.stage(t)}</div>`;
+    $('say').className = feedback ? (feedback.ok ? 'ok' : 'note') : '';
+    $('say').textContent = feedback ? feedback.msg : '';
+    $('bar').innerHTML = `<button class="btn" data-act="home">${L.home}</button><button class="btn" data-act="hint" ${S.done ? 'hidden' : ''}>${L.hint}</button>
+      <button class="btn main ${S.done ? 'go' : ''}" data-act="${S.done ? 'next' : 'check'}">${S.done ? L.next : L.check}</button>`;
+    const fill = document.querySelector('.fill');
+    if (fill) {
+      fill.getBoundingClientRect();
+      fill.style.height = fill.dataset.to + '%';
+      S.shown = S.weeks * perWeek();
+    }
+  }
+
+  if (newScreen) {
+    $('main').scrollTop = 0;
+    if ($('ask')) $('ask').focus({ preventScroll: true });
+  } else if (keep) {
+    let act = keep[0];
+    if (act === 'check' && S.done) act = 'next';
+    const el = [...document.querySelectorAll(`[data-act="${act}"]`)].find(e => keep[1] === undefined || e.dataset.v === keep[1]);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+
+const clean = () => Object.assign(S, { sel: null, tray: [], basket: [], hint: 0, tries: 0, done: false });
+
+function chime() {
+  if (!cfg.sound) return;
+  try {
+    const ctx = chime.ctx || (chime.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+    osc.frequency.value = 440;
+    vol.gain.setValueAtTime(0, ctx.currentTime);
+    vol.gain.linearRampToValueAtTime(.08, ctx.currentTime + .08);
+    vol.gain.linearRampToValueAtTime(0, ctx.currentTime + .6);
+    osc.connect(vol).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + .65);
+  } catch (e) {}
+}
+
+function findVoice() {
+  if (!window.speechSynthesis) return;
+  const want = cfg.lang === 'he' ? /^(he|iw)/i : /^en/i;
+  const all = speechSynthesis.getVoices().filter(v => want.test(v.lang));
+  voice = all.find(v => v.localService) || (navigator.onLine && all[0]) || null;
+}
+
+function speak() {
+  const parts = [...document.querySelectorAll('.home h1, .home > p, .ask h1, .ask p, .end h1, .end p')].map(e => e.textContent);
+  if (S.screen === 'task' && feedback) parts.push(feedback.msg);
+  const say = new SpeechSynthesisUtterance(parts.join(' ').replace(/₪/g, cfg.lang === 'he' ? 'שקלים' : 'shekels').replace(/ = /g, ', '));
+  say.voice = voice;
+  say.lang = voice.lang;
+  say.rate = .85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(say);
+}
+
+function openSettings() {
+  const T = L.set;
+  const radio = (name, v, label) => `<label><input type="radio" name="${name}" value="${v}" ${String(cfg[name]) === String(v) ? 'checked' : ''}>${label}</label>`;
+  const box = (name, v, on, label) => `<label><input type="checkbox" name="${name}" value="${v}" ${on ? 'checked' : ''}>${label}</label>`;
+  $('settings').innerHTML = `<form method="dialog"><h2 id="setTitle">${L.settings}</h2>
+    <fieldset><legend>${T.range}</legend>${[20, 50, 100].map(n => radio('range', n, T.upTo(n))).join('')}</fieldset>
+    <fieldset><legend>${T.show}</legend>${STATIONS.map(s => box('show', s, cfg.show.includes(s), L.station[s])).join('')}</fieldset>
+    <fieldset><legend>${T.extra}</legend>${box('grow', 1, cfg.grow, T.grow)}${box('sound', 1, cfg.sound, T.sound)}</fieldset>
+    <fieldset><legend>${T.lang}</legend>${radio('lang', 'he', 'עברית')}${radio('lang', 'en', 'English')}</fieldset>
+    ${voice ? '' : `<p>${T.noVoice}</p>`}<button class="btn main">${T.done}</button></form>`;
+  $('settings').showModal();
+}
+$('settings').addEventListener('close', () => {
+  const f = new FormData($('settings').querySelector('form'));
+  cfg = { range: +f.get('range'), lang: f.get('lang'), grow: f.has('grow'), sound: f.has('sound'), show: f.getAll('show') };
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  L = TEXT[cfg.lang];
+  findVoice();
+  render(true);
+});
+
+const ACT = {
+  open(v) {
+    tasks = tasksFor(v, cfg.range);
+    S = { screen: 'task', station: v, task: 0, card: 0 };
+    clean(); feedback = null; render(true);
+  },
+  home() { S = { screen: 'home' }; feedback = null; render(true); },
+  pick(v) { S.sel = /^\d+$/.test(v) ? +v : v; feedback = null; render(); },
+  cash(v) {
+    if (S.tray.length >= TRAY_MAX) feedback = { msg: L.trayFull };
+    else { S.tray.push(+v); feedback = null; }
+    render();
+  },
+  untray(v) { S.tray.splice(+v, 1); feedback = null; render(); },
+  clear() { S.tray = []; feedback = null; render(); },
+  ware(id) {
+    const t = task();
+    const price = t.items.find(([i]) => i === id)[1];
+    feedback = null;
+    if (S.basket.includes(id)) S.basket = S.basket.filter(i => i !== id);
+    else if (price > basketLeft(t)) feedback = { msg: L.noMoney };
+    else S.basket.push(id);
+    render();
+  },
+  week() {
+    if (S.weeks * perWeek() < goal()[1]) S.weeks++;
+    feedback = S.weeks * perWeek() >= goal()[1] ? { msg: L.reached } : null;
+    render();
+  },
+  hint() { S.hint++; feedback = { msg: TYPES[task().type].hint(task()) }; render(); },
+  check() {
+    S.tries++;
+    feedback = TYPES[task().type].check(task());
+    if (feedback.ok) { S.done = true; lockUntil = Date.now() + 700; chime(); }
+    render();
+  },
+  next() {
+    if (Date.now() < lockUntil) return;
+    const t = task();
+    feedback = null;
+    clean();
+    if (t.type === 'sort' && S.card < t.cards.length - 1) S.card++;
+    else if (S.task < tasks.length - 1) { S.task++; S.card = 0; }
+    else { finished[S.station] = true; S.screen = 'end'; }
+    render(true);
+  },
+  full() {
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  },
+  speak, settings: openSettings
+};
+const FROZEN = ['pick', 'cash', 'untray', 'clear', 'ware', 'week'];
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (S.done && FROZEN.includes(el.dataset.act)) return;
+  if (window.speechSynthesis && el.dataset.act !== 'speak') speechSynthesis.cancel();
+  ACT[el.dataset.act](el.dataset.v);
+});
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { const had = !!voice; findVoice(); if (had !== !!voice) render(); };
+findVoice();
+render();
+</script>
+</body>
+</html>
