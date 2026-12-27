@@ -1,4 +1,4 @@
-const K='#26304f';
+const K='#26304f',PAPER='#fff3dc';
 const cols=['#e8432e','#2b8be0','#8a3fc4','#17a27c','#e23f8c','#f28a1c','#2b62d9','#f2c21c','#17a27c','#e8432e'];
 const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,a,b,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${r?` transform="rotate(${r} ${x} ${y})"`:''}/>`,P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`,L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const eyes=(x,y,r=11)=>`<g class="blink">${[-x,x].map(q=>C(q,y,r,K)+C(q+r*.3,y-r*.35,r*.35,'#fff')).join('')}</g>`;
