@@ -24,13 +24,9 @@ addEventListener('resize',()=>{if(!cur){if(G)menu();return}const w=stage.clientW
 let installer;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
 $('inst').onclick=()=>{installer?.prompt();installer=null;$('inst').hidden=true};
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
-/* which Hebrew voice: the device, the locked family pack that ships with the site, or a pack from a file */
-const FAMILY='voice/family.voice';let waiting=null,offered=null;
-function voices_(){const q=t();$('vt').textContent=q.who;for(const[k,v]of[['vdev',''],['vfam','family'],['vfile','file']]){$(k).textContent=q[{vdev:'device',vfam:'family',vfile:'file'}[k]];$(k).ariaPressed=S.voice==v}$('pw').ariaLabel=$('pw').placeholder=q.pass;$('pgo').textContent=q.open;$('vrec').textContent=q.mine;$('lock').hidden=!waiting;$('vs').textContent=pack?q.ready(pack.size):'';
- if(offered==null){offered=false;fetch(FAMILY,{method:'HEAD'}).then(r=>{offered=r.ok;$('vfam').hidden=!r.ok}).catch(()=>{})}$('vfam').hidden=!offered&&S.voice!='family'}
-async function take(buf,from){if(isLocked(buf)){waiting={buf,from};voices_();$('pw').focus();return}try{await usePack(buf,from);waiting=null;voices_();$('vn').hidden=true;speak('איזו אות חסרה?')}catch{$('vs').textContent=t().bad}}
-$('vdev').onclick=()=>{hush();pack=waiting=null;S.voice='';save();packStore(s=>s.delete('pack'));labels()};
-$('vfam').onclick=async()=>{if(S.voice=='family')return;try{const r=await fetch(FAMILY);if(!r.ok)throw 0;await take(await r.arrayBuffer(),'family')}catch{$('vs').textContent=t().bad}};
-$('vfile').onclick=()=>$('vf').click();$('vf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await take(await f.arrayBuffer(),'file')};
-$('set').querySelector('form').onsubmit=async e=>{e.preventDefault();if(!waiting)return;const w=waiting;$('vs').textContent=t().busy;let buf;try{buf=await unlock(w.buf,$('pw').value)}catch{$('vs').textContent=t().wrong;return}$('pw').value='';await take(buf,w.from)};
-labels();route();loadPack().then(()=>labels());
+/* which Hebrew voice: the device, or what was recorded here */
+function voices_(){const q=t();$('vt').textContent=q.who;$('vdev').textContent=q.device;$('vown').textContent=q.own(clipsHere);$('vown').hidden=!clipsHere;$('vdev').ariaPressed=!pack;$('vown').ariaPressed=!!pack;$('vrec').textContent=clipsHere?q.more:q.mine}
+const useVoice=async v=>{hush();S.voice=v;save();await loadPack();labels();speak('איזו אות חסרה?')};
+$('vdev').onclick=()=>useVoice('device');$('vown').onclick=()=>useVoice('');
+addEventListener('pageshow',e=>e.persisted&&loadPack().then(labels));
+labels();route();loadPack().then(labels);

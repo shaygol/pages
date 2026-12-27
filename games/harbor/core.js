@@ -14,10 +14,10 @@ const at=k=>G.keys().indexOf(k),after=k=>G.keys()[(at(k)+1)%G.keys().length];
 
 const TEXT={he:{
  title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',wipe:'איפוס הכוכבים',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
- who:'קול ההקראה בעברית',device:'של המכשיר',family:'הקול המשפחתי',file:'קול מקובץ',pass:'סיסמה',mine:'להקליט קול משלך',open:'פתיחה',busy:'פותח',wrong:'הסיסמה לא מתאימה',bad:'זה לא קובץ קול של המשחק',ready:n=>`הקול המוקלט פועל, ${n} קטעים`,
+ who:'קול ההקראה בעברית',device:'של המכשיר',own:n=>`ההקלטות שלנו (${n} מתוך ${PHRASES.length})`,mine:'להקליט קול משלנו',more:'להמשיך להקליט או לשנות',
  num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],effort:['התאמצת והגעת עד הסוף','עבדת לאט ובסבלנות, והצלחת','חשבת, בדקת והצלחת'],kept:['ניסית שוב עד שהצלחת','היה קשה, והמשכת לנסות','כל ניסיון עזר לך להבין'],mission:'משימה מחוץ למסך',talk:'לדבר על זה ביחד',did:'עשינו!',go:'קדימה',back:'חזרה',say:'לשמוע שוב',again:'עוד פעם',next:'הבא'},
 en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',wipe:'Clear the stars',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
- who:'Hebrew voice',device:'This device',family:'Family voice',file:'Voice from a file',pass:'Password',mine:'Record your own voice (page in Hebrew)',open:'Open',busy:'Opening',wrong:'That password does not match',bad:'This is not a voice file for the game',ready:n=>`Recorded voice is on, ${n} clips`,
+ who:'Hebrew voice',device:'This device',own:n=>`Our recordings (${n} of ${PHRASES.length})`,mine:'Record our own voice (page in Hebrew)',more:'Record more or change (page in Hebrew)',
  num:['zero','one','two','three','four','five','six','seven','eight','nine','ten'],effort:['You worked hard, right to the end','You took your time and got there','You checked and solved it'],kept:['You tried again until it worked','It was hard and you kept trying','Every try helped you learn'],mission:'Away from the screen',talk:'Talk about it together',did:'We did it!',go:'Go on',back:'Back',say:'Hear again',again:'Play again',next:'Next'}};
 const t=()=>TEXT[S.lang];
 
