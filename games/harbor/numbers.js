@@ -4,7 +4,8 @@
 const foods=['carrot','tomato','mushroom','onion','potato'];
 const BG=['','#ffd15c','#86d0e8','#f5a398','#cbb8f5','#5cc4bb','#7cb9f0','#9fd98f','#3a4684','#ffbe85','#9fdcf3'];
 const HULL=['','#2b62d9','#0d8a6a','#e8432e','#8a3fc4','#d6247f','#0d8a6a','#8a3fc4','#e8432e','#2b62d9','#c25a00'];
-const NT={he:{name:'שייט המספרים',many:'כמה יש בצלחת?',enough:n=>`יש כבר ${TEXT.he.num[n]}, זה מספיק`,more:'עוד לא מספיק. ממשיכים',
+const NT={he:{name:'שייט המספרים',many:'כמה יש בצלחת?',
+ span:n=>`בונים גשר באורך ${TEXT.he.num[n]}`,none:'שמים קורה על המים',short:(a,d)=>`הגענו עד ${TEXT.he.num[a]}. ${d==1?'חסרה עוד אחת':`חסרות עוד ${TEXT.he.num[d]}`}`,long:d=>`הגשר ארוך מדי, עודף של ${TEXT.he.num[d]}`,sum:(p,n)=>`${p.map(x=>TEXT.he.num[x]).join(' ועוד ')} הן ${TEXT.he.num[n]}`,enough:n=>`יש כבר ${TEXT.he.num[n]}, זה מספיק`,more:'עוד לא מספיק. ממשיכים',
  mission:n=>{const f=TEXT.he.num[n],q=(one,two,many)=>n==1?one:n==2?two:`${f} ${many}`;return pick([
   {act:`לקפוץ ${q('פעם אחת','פעמיים','פעמים')} ולספור בקול`,talk:`איפה עוד בבית רואים את המספר ${n}?`},
   {act:`למצוא בבית ${q('כפית אחת','שתי כפיות','כפיות')} ולסדר בשורה`,talk:'איך אפשר לבדוק שספרנו נכון?'},
@@ -12,7 +13,8 @@ const NT={he:{name:'שייט המספרים',many:'כמה יש בצלחת?',enou
  give:['','כובע אחד להיפופוטם','שני מגפיים לשועל','שלושה כדורי גלידה לפנדה','ארבעה פרחים לצפרדע','חמישה צעיפים לג׳ירפה','שישה פפיונים לאריה','שבעה בלונים לחזרזיר','שמונה כוכבים לינשוף','תשעה עלים לקואלה','עשרה כדורי שלג לפינגווין'],
  meet:n=>n==10?'זה המספר עשר':`זאת הספרה ${TEXT.he.num[n]}`,find:n=>`איפה ${TEXT.he.num[n]}? געו בכולן`,trace:n=>`מציירים ${TEXT.he.num[n]}`,hide:n=>`איפה מתחבאת ${TEXT.he.num[n]}?`,
  soup:(f,n)=>{const m=['','','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'],w=['','','שתי','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'];const[a,b,fem]={carrot:['גזר','גזרים'],tomato:['עגבנייה','עגבניות',1],mushroom:['פטרייה','פטריות',1],onion:['בצל','בצלים'],potato:['תפוח אדמה','תפוחי אדמה']}[f];return (n==1?`${a} ${fem?'אחת':'אחד'}`:`${(fem?w:m)[n]} ${b}`)+' למרק'}},
-en:{name:'Number Sail',many:'How many on the plate?',enough:n=>`That is already ${TEXT.en.num[n]}`,more:'Not enough yet. Keep going',
+en:{name:'Number Sail',many:'How many on the plate?',
+ span:n=>`Build a bridge ${TEXT.en.num[n]} long`,none:'Put a plank on the water',short:(a,d)=>`We reached ${TEXT.en.num[a]}. ${TEXT.en.num[d]} more to go`,long:d=>`The bridge is ${TEXT.en.num[d]} too long`,sum:(p,n)=>`${p.map(x=>TEXT.en.num[x]).join(' and ')} make ${TEXT.en.num[n]}`,enough:n=>`That is already ${TEXT.en.num[n]}`,more:'Not enough yet. Keep going',
  mission:n=>{const f=TEXT.en.num[n];return pick([{act:`Jump ${n==1?'once':n==2?'twice':f+' times'} and count out loud`,talk:`Where else at home can you see the number ${n}?`},{act:`Find ${f} spoon${n>1?'s':''} and line ${n>1?'them':'it'} up`,talk:'How can we check that we counted right?'}])},plate:n=>`Which plate has ${TEXT.en.num[n]}?`,boat:n=>`Boat ${n}`,
  give:['','One hat for the hippo','Two boots for the fox','Three scoops for the panda','Four flowers for the frog','Five scarves for the giraffe','Six bows for the lion','Seven balloons for the piglet','Eight stars for the owl','Nine leaves for the koala','Ten snowballs for the penguin'],
  meet:n=>`This is ${TEXT.en.num[n]}`,find:n=>`Where is ${TEXT.en.num[n]}? Tap them all`,trace:n=>`Draw ${TEXT.en.num[n]}`,hide:n=>`Where is ${TEXT.en.num[n]} hiding?`,
@@ -53,13 +55,37 @@ const amounts=(n,c,l)=>{const want=l<1?5:l<2.5?3:1;return[1,2,3,4,5,6,7,8,9,10].
 /* count what is on a plate, one by one */
 async function count(g){const all=[...g.i.querySelectorAll('.one')];for(const e of all)e.style.opacity=.25;for(const[i,e]of all.entries()){e.style.opacity=1;e.insertAdjacentHTML('beforeend',`<circle r="26" fill="#26304f"/><text y="13" font-size="38" fill="#fff">${i+1}</text>`);note(i);speak(t().num[i+1]);last=Date.now();await wait(520)}await wait(500);g.i.querySelectorAll('.one>circle:nth-last-child(2),.one>text').forEach(e=>e.remove())}
 async function soup(n){clear(n);const s=tall?1.35:1.15,py=tall?H*.9:H*.95,ps=tall?.98:Math.min(1.4,W/1100);const pot=add(W/2,py,s,potBack),inn=add(0,0,1,''),front=add(W/2,py,s,potFront);const lay=inn.i;lay.classList.remove('in');tap(front,()=>{kick(front,'wig');pop()});
- for(const[ri,f]of mix(foods).slice(0,3).entries()){tell(numText().soup(f,n));const c=choices('amount'),opts=mix([n,...amounts(n,c-1,level('amount'))]);
+ for(const[ri,f]of mix(foods).slice(0,2).entries()){tell(numText().soup(f,n));const c=choices('amount'),opts=mix([n,...amounts(n,c-1,level('amount'))]);
   const gs=opts.map((v,i)=>{const g=add(W*(c==2?[.28,.72]:tall?[.17,.5,.83]:[.19,.5,.81])[i],-250,ps,plate(f,v));g.c=v;g.ok=v==n;go(g,{y:tall?H*(c==3?[.2,.34,.2][i]:.24):H*.23},500+i*90);return g});
   const win=await quiz(gs,{k:n,skill:'amount',near:g=>Math.hypot(g.p.x-W/2,g.p.y-(py-150*s))<260*s,clue:count});
   gs.forEach(g=>g!=win&&go(g,{y:-260},400));const at={...win.p};win.i.querySelectorAll('.one').forEach(e=>e.remove());
   await Promise.all(group(f,n).map(async([x,y],i)=>{const g=add(at.x+x*at.s,at.y+(y+8)*at.s,.7*at.s,F[f]);lay.append(g);await wait(i*150);await go(g,{x:W/2+rnd(-70,70)*s,y:py-190*s},330,60);note(i);await go(g,{y:py-60*s,s:.5},200);g.remove()}));
   go(win,{y:-260},300);const fl=add(W/2+(ri-1)*70*s,py-60*s,.85*s,F[f],{to:lay,r:(ri-1)*14});go(fl,{y:py-156*s},350);speak(t().num[n]);await wait(900);gs.forEach(g=>g.remove())}
  yay();await wait(700)}
+
+/* join planks into a bridge of exactly n, then walk it */
+const PILE=[,,[1,1,1],[1,1,2,2],[1,1,2,3,3],[1,2,2,3,4],[1,2,2,3,3,4],[1,2,3,3,4,4],[1,2,2,3,4,4],[1,2,3,3,4,4],[1,2,3,3,4,4]];
+/* planks from the list that add up to n, or null */
+const fill=(n,list)=>{if(!n)return[];for(let i=0;i<list.length;i++){if(list[i].len>n)continue;const r=fill(n-list[i].len,list.slice(i+1));if(r)return[list[i],...r]}return null};
+async function bridge(n){if(n<2)return;clear(n);const lv=level('bridge'),u=Math.min(tall?120:130,(W-(tall?300:560))/n),x0=(W-n*u)/2,y=tall?H*.4:H*.46,hh=Math.max(40,u*.42),as=Math.min(1,(y-20)/TALL[n],210/TALL[n]*1.1);
+ add(0,0,1,`<path d="M${-W} ${y+26}H${2*W}V${y+150}H${-W}z" fill="#1f9fb3"/><path d="M${-W} ${y+92}H${2*W}V${y+150}H${-W}z" fill="#168296"/><path d="M${-W} ${y}H${x0}V${y+150}H${-W}z" fill="#c98b45"/><path d="M${-W} ${y}H${x0}V${y+16}H${-W}z" fill="#8f5a26"/>`+Array.from({length:n},(_,i)=>`<rect x="${x0+i*u+4}" y="${y+32}" width="${u-8}" height="52" rx="10" fill="#ffffff2e"/>`).join(''));
+ const goal=add(x0+n*u+(tall?66:110),y+44,tall?.62:.95,P('M-110-46Q0-26 110-46Q98 50 60 56H-60Q-98 50-110-46z',HULL[n])+P('M-110-46Q0-26 110-46L106-28Q0-8-106-28z','#fff'));
+ const start=x0-(tall?62:90),me=add(-200,y,as,A[n]());tell(numText().span(n));go(me,{x:start},700,30);
+ let lens=PILE[n];if(lv<1){const s=fill(n,mix(PILE[n].map(len=>({len})))).map(p=>p.len);lens=[...s,s[0]==1?2:1].filter(x=>x<n)}
+ const gap=26,ws=lens.map(l=>Math.max(112,l*u)),box=rows(ws,W*(tall?.94:.74),gap),top=y+(tall?230:225),room=(tall?H-150:H-30)-top,rh=Math.min(130,room/box.lines);
+ const wood=l=>`<rect x="${-l*u/2+2}" y="${-hh/2}" width="${l*u-4}" height="${hh}" rx="9" fill="#d9a05b" stroke="#8f5a26" stroke-width="4"/>`+Array.from({length:l},(_,i)=>C((i-(l-1)/2)*u,0,Math.min(11,u*.15),'#8f5a26')+(i?L(`M${(i-l/2)*u} ${-hh/2+4}V${hh/2-4}`,'#8f5a26',4):'')).join('')+pads(Math.max(112,l*u),108);
+ const pile=lens.map((l,i)=>{const g=add(W*(tall?.5:.43)+box.at[i][0],top+rh*(box.at[i][1]+.5)+(room-rh*box.lines)/2,.01,wood(l));g.len=l;g.home={x:g.p.x,y:g.p.y};go(g,{s:1},300+i*40);return g});
+ let laid=[];const total=()=>laid.reduce((a,g)=>a+g.len,0),settle=()=>{let q=0;for(const g of laid){go(g,{x:x0+(q+g.len/2)*u,y:y+hh/2-4},220);q+=g.len}};
+ pile.forEach(g=>drag(g,(isTap,o)=>{if(construct.busy){go(g,o,200);return}const on=laid.includes(g),drop=isTap?!on:g.p.y<y+170;if(drop&&!on){if(total()+g.len>n+3){hm();go(g,g.home,300);return}laid.push(g);note(total())}else if(!drop&&on){laid=laid.filter(q=>q!=g);pop()}if(!laid.includes(g))go(g,g.home,300);settle()}));
+ const walk=button(tall?W/2:W-90,tall?H-68:H-80,ARROW,'#0d8a6a');cur.pile=pile;cur.n=n;walk.walk=1;let marks=null;
+ const step=async i=>{note(i);speak(t().num[i+1]);await go(me,{x:x0+(i+.5)*u},300,26);await wait(260)};
+ await construct(n,'bridge',walk,{async test(){const s=total();if(!s){tell(numText().none);await wait(900);return false}for(let i=0;i<Math.min(s,n);i++)await step(i);
+   if(s==n){await go(me,{x:goal.p.x,y:goal.p.y-(tall?10:20)},420,60);return true}
+   if(s<n){kick(me,'wig');tell(numText().short(s,n-s))}else{kick(laid.at(-1),'wig');tell(numText().long(s-n))}await wait(1500);await go(me,{x:start},700);await wait(700);return false},
+  async help(l){marks?.remove();const s=total();if(l==2){const a=Math.min(s,n),b=Math.max(s,n);marks=add(0,0,1,Array.from({length:b-a},(_,i)=>`<rect x="${x0+(a+i)*u+5}" y="${y-8}" width="${u-10}" height="${hh+12}" rx="10" fill="none" stroke="${s<n?'#fff':'#e8432e'}" stroke-width="6" stroke-dasharray="12 9"/>`).join(''));marks.style.pointerEvents='none';await wait(300);return}
+   let free=pile.filter(g=>!laid.includes(g)&&!g.off),need=s<n?fill(n-s,free):null;if(!need){laid.forEach(g=>go(g,g.home,300));laid=[];free=pile.filter(g=>!g.off);need=fill(n,free)}if(!need)return;free.filter(g=>!need.includes(g)).forEach(g=>{g.off=1;go(g,{s:0},300)});await wait(350);need.forEach(g=>kick(g,'pulse'))},
+  idle:()=>total()>=n?walk:pile.find(g=>!laid.includes(g)&&!g.off)});
+ marks?.remove();pile.forEach(g=>g.off=1);go(walk,{s:0},250);yay();tell(numText().sum(laid.map(g=>g.len),n));await wait(2600);for(const g of[me,goal])go(g,{x:g.p.x+W*.7},1000);await wait(1000)}
 
 /* mixed questions: count the plate, or find the plate for the digit */
 const digitCard=(n,i)=>C(0,0,132,'#fff')+`<g transform="scale(${n==10?.85:1.05})">${glyph(n,INK[i%6],24,'')}</g>`;
@@ -73,6 +99,6 @@ GAMES.push({id:'numbers',key:()=>'numbers',text:numText,keys:()=>[1,2,3,4,5,6,7,
  hero:n=>({art:A[n](),tall:TALL[n]-(n==7?190:n==8?90:0)}),
  twins:n=>({1:[7,4],2:[5,7],3:[8,5],4:[1,9],5:[2,3,6],6:[9,8,5],7:[1,2],8:[3,6],9:[6,8],10:[6,9]})[n],ask,
  rider:n=>`<g transform="scale(.4) translate(-200 -520)"><g transform="translate(200 ${n==5?500:452}) scale(${n==5?.74:.86})">${A[n]()}</g>${P('M22 372Q200 408 378 372Q364 520 300 530H100Q36 520 22 372z',HULL[n])+P('M22 372Q200 408 378 372L374 398Q200 434 26 398z','#fff')}</g>`,
- acts:[meet,give,find,trace,hide,soup,mixed,outside,party],
+ acts:[meet,give,find,trace,hide,soup,bridge,mixed,outside,party],
  mission:n=>numText().mission(n),grid:p=>p?[2,5]:[5,2],label:n=>numText().boat(n),tile:boat,cover:()=>boat(1),color:'#ffd978'});
 }

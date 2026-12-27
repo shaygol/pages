@@ -6,16 +6,21 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 /* games register here; G is the one being played */
 const GAMES=[];let G=null;
 
-let S={lang:'he',snd:true,vce:true,done:{},level:{},review:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('harbor')||'{}'))}catch{}
+let S={lang:'he',snd:true,vce:true,voice:'',active:'',profiles:{}};
+/* every child has a profile; settings and voice belong to the device. Progress from before profiles goes to the lion */
+const PROFILES=[['lion','#ffd15c',0],['panda','#86d0e8',2],['penguin','#cbb8f5',8],['fox','#f5a398',4]];
+try{const{done,level:l,review:v,...rest}=JSON.parse(localStorage.getItem('harbor')||'{}');Object.assign(S,rest);if(done&&!rest.profiles)S.profiles={lion:{done,level:l||{},review:v||{}}}}catch{}
+const prof=()=>S.profiles[S.active||'lion']??={done:{},level:{},review:{}};
 const save=()=>{try{localStorage.setItem('harbor',JSON.stringify(S))}catch{}};
-const doneList=(g=G)=>S.done[g.key()]??=[];
+const doneList=(g=G)=>prof().done[g.key()]??=[];
 const at=k=>G.keys().indexOf(k),after=k=>G.keys()[(at(k)+1)%G.keys().length];
 
 const TEXT={he:{
- title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',wipe:'איפוס הכוכבים',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
+ title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',whoPlays:'מי משחק?',wipe:n=>`איפוס הכוכבים של ${n}`,sure:'לחיצה נוספת תמחק',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
+ who:'קול ההקראה בעברית',device:'של המכשיר',own:n=>`ההקלטות שלנו (${n} מתוך ${PHRASES.length})`,mine:'להקליט קול משלנו',more:'להמשיך להקליט או לשנות',
  num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],effort:['התאמצת והגעת עד הסוף','עבדת לאט ובסבלנות, והצלחת','חשבת, בדקת והצלחת'],kept:['ניסית שוב עד שהצלחת','היה קשה, והמשכת לנסות','כל ניסיון עזר לך להבין'],mission:'משימה מחוץ למסך',talk:'לדבר על זה ביחד',did:'עשינו!',go:'קדימה',back:'חזרה',say:'לשמוע שוב',again:'עוד פעם',next:'הבא'},
-en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',wipe:'Clear the stars',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
+en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',whoPlays:'Who is playing?',wipe:n=>`Clear the stars of the ${n.toLowerCase()}`,sure:'Tap again to clear',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
+ who:'Hebrew voice',device:'This device',own:n=>`Our recordings (${n} of ${PHRASES.length})`,mine:'Record our own voice (page in Hebrew)',more:'Record more or change (page in Hebrew)',
  num:['zero','one','two','three','four','five','six','seven','eight','nine','ten'],effort:['You worked hard, right to the end','You took your time and got there','You checked and solved it'],kept:['You tried again until it worked','It was hard and you kept trying','Every try helped you learn'],mission:'Away from the screen',talk:'Talk about it together',did:'We did it!',go:'Go on',back:'Back',say:'Hear again',again:'Play again',next:'Next'}};
 const t=()=>TEXT[S.lang];
 
@@ -27,8 +32,11 @@ const sc=[262,294,330,392,440,523,587,659,784,880,1047];
 const note=i=>{tone(sc[i%11],0,.4,'triangle');tone(sc[i%11]*2,0,.25,'sine',.05)},pop=()=>tone(420,0,.12,'sine',.2,980),hm=()=>{tone(330,0,.16,'sine',.1);tone(392,.14,.2,'sine',.08)},yay=()=>[0,2,3,5,8].forEach((k,i)=>tone(sc[k],i*.11,.5,'triangle'));
 const synth=window.speechSynthesis;let voices=[];
 const lv=()=>{voices=synth?.getVoices()||[]};lv();synth?.addEventListener?.('voiceschanged',()=>{lv();self.labels?.()});
-const voice=()=>voices.find(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang));
-function speak(s){if(!synth||!S.vce||(voices.length&&!voice()))return;synth.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.88;u.pitch=1.15;synth.speak(u)}
+const rank=v=>/natural|neural|enhanced|premium/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
+const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0];
+/* the device's own voice: natural and online voices sound best, so they go first */
+const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(s);u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
+function speak(s){if(!S.vce)return;hush();recorded(s)||machine(s)}
 let line='';const tell=s=>{line=s;$('cap').textContent=s;speak(s)};
 
 /* centre lines in a 100x160 box, used for drawing and tracing: digits, Hebrew, English */
@@ -128,5 +136,5 @@ async function hide(n){clear(n);tell(G.text().hide(n));const q=SC[at(n)%3],s=tal
 
 /* party */
 async function party(n){clear(n);const who=G.hero(n),list=doneList();const yy=H*(tall?.74:.94);if(!list.includes(n)){list.push(n);save()}tell(pick(tally?t().kept:t().effort));yay();const s=Math.min(who.max||1.6,W/(who.wide||600),(yy-20)/who.tall),an=add(W/2,yy,.2,who.art);go(an,{s},500);tap(an,()=>{kick(an,'hop');pop()});
- $('nn').textContent=after(n);$('end').hidden=false;const r=run;(async()=>{for(let k=0;k<8;k++){if(stage.childElementCount<16){const b=add(rnd(.08,.92)*W,H+120,rnd(.85,1.2),C(0,0,80,'#ffffff59','stroke="#fff" stroke-width="6"')+E(-30,-42,17,10,'#fff',-35)+`<g transform="scale(${gw(n)>100?.5:.62})">${glyph(n,INK[k%6],22,'')}</g>`);let gone=0;tap(b,()=>{if(gone)return;gone=1;pop();b.remove()});if(calm)b.p.y=rnd(.25,.5)*H,put(b);else rise(b,r)}await wait(calm?1500:750)}})();for(let k=0;k<3;k++){await wait(1600);kick(an,'hop')}}
+ $('nn').textContent=after(n);$('end').hidden=false;const r=run;(async()=>{for(let k=0;k<8;k++){if(stage.childElementCount<16){const b=add(rnd(.08,.92)*W,H+120,rnd(.85,1.2),C(0,0,80,'#ffffff59','stroke="#fff" stroke-width="6"')+E(-30,-42,17,10,'#fff',-35)+(G.mark?.(n,INK[k%6])??`<g transform="scale(${gw(n)>100?.5:.62})">${glyph(n,INK[k%6],22,'')}</g>`));let gone=0;tap(b,()=>{if(gone)return;gone=1;pop();b.remove()});if(calm)b.p.y=rnd(.25,.5)*H,put(b);else rise(b,r)}await wait(calm?1500:750)}})();for(let k=0;k<3;k++){await wait(1600);kick(an,'hop')}}
 function rise(b,r){const v=rnd(1.6,2.8),x=b.p.x,f=rnd(0,6);let p=performance.now();const q=now=>{if(r!=run||!b.isConnected)return;b.p.y-=v*(now-p)/14;p=now;b.p.x=x+Math.sin(now/700+f)*26;put(b);b.p.y>-120?requestAnimationFrame(q):b.remove()};requestAnimationFrame(q)}
