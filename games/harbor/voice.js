@@ -19,7 +19,7 @@ async function loadPack(){const all=await readClips();clipsHere=all.length;pack=
 
 /* sentence -> clips by longest match, or null when a part was not recorded */
 function split(s,has=pack){const w=plain(s),out=[];for(let i=0;i<w.length;){let j=w.length;while(j>i&&!has.has(w.slice(i,j).join(' ')))j--;if(j==i)return null;out.push(w.slice(i,j).join(' '));i=j}return out}
-function hush(){turn++;synth?.cancel();for(const p of playing)try{p.stop()}catch{}playing=[]}
+function hush(){turn++;self.stopClips?.();synth?.cancel();for(const p of playing)try{p.stop()}catch{}playing=[]}
 /* true when the recorded voice takes the sentence */
 function recorded(s){if(!pack||S.lang!='he'||!ac)return false;const parts=split(s);if(!parts)return false;const mine=turn;
  (async()=>{try{const cs=parts.map(p=>pack.get(p));for(const c of cs)c.sound??=await ac.decodeAudioData(await c.blob.arrayBuffer());if(mine!=turn)return;let at=ac.currentTime+.03;

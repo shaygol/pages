@@ -1,5 +1,5 @@
-const CACHE = 'harbor-v5';
-const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'shapes.js', 'words.js', 'build.js', 'voice.js', 'main.js', 'manifest.webmanifest', 'record.html', 'words/', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
+const CACHE = 'harbor-v6';
+const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'shapes.js', 'words.js', 'build.js', 'voice.js', 'main.js', 'manifest.webmanifest', 'record.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(request.url);
   // audio is streamed in ranges, so it goes straight to the network
   if (request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/words/audio/')) return;
-  const key = request.mode === 'navigate' && !/record\.html|\/words\//.test(request.url) ? './' : request;
+  const key = request.mode === 'navigate' && !request.url.includes('record.html') ? './' : request;
   const fresh = fetch(request, { cache: 'no-cache' }).then(async res => {
     if (res.ok && !res.redirected) await (await caches.open(CACHE)).put(key, res.clone());
     return res;

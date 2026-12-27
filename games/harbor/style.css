@@ -95,3 +95,7 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 #nf label{font-weight:600;font-size:20px}
 #nin{min-height:52px;border-radius:16px;border:3px solid #f3dfb8;padding:0 16px;font:inherit;font-size:22px;background:#fff;color:var(--ink)}
 #nok{min-height:52px;border-radius:26px;background:var(--ink);color:#fff;font-weight:600}
+
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg3 span{grid-column:1/-1;font-size:16px}
+.seg3 button{min-height:48px;border-radius:16px;background:#f3dfb8}.seg3 button[aria-pressed=true]{background:var(--ink);color:#fff}
+#wp{display:grid;gap:8px}

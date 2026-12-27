@@ -37,7 +37,7 @@ const rank=v=>/natural|neural|enhanced|premium/i.test(v.name)?2:/google|online/i
 const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0];
 /* the device's own voice: natural and online voices sound best, so they go first */
 const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(s);u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
-function speak(s){if(!S.vce)return;hush();recorded(s)||machine(s)}
+function speak(s){if(!S.vce)return;hush();G?.speech?.(s)||recorded(s)||machine(s)}
 let line='';const tell=s=>{line=s;$('cap').textContent=s;speak(s)};
 
 /* centre lines in a 100x160 box, used for drawing and tracing: digits, Hebrew, English */
