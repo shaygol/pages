@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
-<title>שיט המספרים</title>
+<title>שייט המספרים</title>
 <meta name="description" content="משחק מספרים לילדים, 1 עד 10, בעברית ובאנגלית">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd978">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="שיט המספרים">
+<meta name="apple-mobile-web-app-title" content="שייט המספרים">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -40,7 +40,7 @@ h1{font-size:clamp(30px,6vmin,50px);line-height:1.05;font-weight:600;margin:0}
 @media(orientation:portrait){#river{grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
 </style>
 <main id="menu">
-  <header><h1 id="ttl">שיט המספרים</h1><button class="round" id="gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+  <header><h1 id="ttl">שייט המספרים</h1><button class="round" id="gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
   <div id="river"></div>
 </main>
 
@@ -68,7 +68,7 @@ h1{font-size:clamp(30px,6vmin,50px);line-height:1.05;font-weight:600;margin:0}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
 </style>
 <section id="play" hidden>
-  <svg id="stage" role="application" aria-label="שיט המספרים"></svg>
+  <svg id="stage" role="application" aria-label="שייט המספרים"></svg>
   <div id="bar"><button class="round" id="back" aria-label="חזרה לנהר"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><div id="cap" aria-live="polite" dir="auto"></div><button class="round" id="say" aria-label="לשמוע שוב"><svg viewBox="0 0 32 32"><path d="M5 12v8h5l7 6V6l-7 6zM22 12q3 4 0 8M26 8q6 8 0 16"/></svg></button></div>
   <div id="end" hidden><button class="round" id="again" aria-label="עוד פעם"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/></svg></button><button id="next" aria-label="הבא"><span id="nn"></span><svg viewBox="0 0 32 32"><path d="M5 16h21M17 7l9 9-9 9"/></svg></button></div>
 </section>
@@ -102,7 +102,7 @@ const save=()=>{try{localStorage.setItem('sail',JSON.stringify(S))}catch{}};
 /* text */
 const foods=['carrot','tomato','mushroom','onion','potato'];
 const T={he:{
- title:'שיט המספרים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',wipe:'איפוס הכוכבים',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
+ title:'שייט המספרים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',wipe:'איפוס הכוכבים',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
  num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],
  give:['','כובע אחד להיפופוטם','שני מגפיים לשועל','שלושה כדורי גלידה לפנדה','ארבעה פרחים לצפרדע','חמישה צעיפים לג׳ירפה','שישה פפיונים לאריה','שבעה בלונים לחזרזיר','שמונה כוכבים לינשוף','תשעה עלים לקואלה','עשרה כדורי שלג לפינגווין'],
  this:n=>`זאת הספרה ${T.he.num[n]}`,ten:'זה המספר עשר',find:n=>`איפה ${T.he.num[n]}? געו בכולן`,trace:n=>`מציירים ${T.he.num[n]}`,hide:n=>`איפה מתחבאת ${T.he.num[n]}?`,
