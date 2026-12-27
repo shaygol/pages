@@ -1,5 +1,6 @@
 /* shared by every game: saved choices, sound, speech, glyphs, stage and the common activities */
 const $=i=>document.getElementById(i),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pads_=(w,h)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -18,10 +19,10 @@ const at=k=>G.keys().indexOf(k),after=k=>G.keys()[(at(k)+1)%G.keys().length];
 const TEXT={he:{
  title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',whoPlays:'מי משחק?',wipe:n=>`איפוס הכוכבים של ${n}`,sure:'לחיצה נוספת תמחק',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
  who:'קול ההקראה בעברית',device:'של המכשיר',own:n=>`ההקלטות שלנו (${n} מתוך ${PHRASES.length})`,mine:'להקליט קול משלנו',more:'להמשיך להקליט או לשנות',
- num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],effort:['התאמצת והגעת עד הסוף','עבדת לאט ובסבלנות, והצלחת','חשבת, בדקת והצלחת'],kept:['ניסית שוב עד שהצלחת','היה קשה, והמשכת לנסות','כל ניסיון עזר לך להבין'],mission:'משימה מחוץ למסך',talk:'לדבר על זה ביחד',did:'עשינו!',go:'קדימה',back:'חזרה',say:'לשמוע שוב',again:'עוד פעם',next:'הבא'},
+ num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],effort:['התאמצת והגעת עד הסוף','עבדת לאט ובסבלנות, והצלחת','חשבת, בדקת והצלחת'],kept:['ניסית שוב עד שהצלחת','היה קשה, והמשכת לנסות','כל ניסיון עזר לך להבין'],mission:'משימה מחוץ למסך, ביחד',off_:'הולכים לעשות',skip:'לא עכשיו',back_:'חזרתם? סופרים ביחד',tapEach:'נוגעים כאן פעם אחת על כל אחד',ready:'סיימנו לספור',fresh:'לספור מחדש',adultAsks:'המבוגר שואל, הילד מסביר',childAsks:'הילד שואל, המבוגר עונה',talked:'דיברנו',another:'עוד שאלה',short:(a,d)=>`הגענו עד ${TEXT.he.num[a]}. ${d==1?'חסרה עוד אחת':`חסרות עוד ${TEXT.he.num[d]}`}`,enough:n=>`יש כבר ${TEXT.he.num[n]}, זה מספיק`,back:'חזרה',say:'לשמוע שוב',again:'עוד פעם',next:'הבא'},
 en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',whoPlays:'Who is playing?',wipe:n=>`Clear the stars of the ${n.toLowerCase()}`,sure:'Tap again to clear',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
  who:'Hebrew voice',device:'This device',own:n=>`Our recordings (${n} of ${PHRASES.length})`,mine:'Record our own voice (page in Hebrew)',more:'Record more or change (page in Hebrew)',
- num:['zero','one','two','three','four','five','six','seven','eight','nine','ten'],effort:['You worked hard, right to the end','You took your time and got there','You checked and solved it'],kept:['You tried again until it worked','It was hard and you kept trying','Every try helped you learn'],mission:'Away from the screen',talk:'Talk about it together',did:'We did it!',go:'Go on',back:'Back',say:'Hear again',again:'Play again',next:'Next'}};
+ num:['zero','one','two','three','four','five','six','seven','eight','nine','ten'],effort:['You worked hard, right to the end','You took your time and got there','You checked and solved it'],kept:['You tried again until it worked','It was hard and you kept trying','Every try helped you learn'],mission:'Away from the screen, together',off_:'Off we go',skip:'Not now',back_:'Back? Count together',tapEach:'Tap here once for each one',ready:'Done counting',fresh:'Count again',adultAsks:'Grown-up asks, child explains',childAsks:'Child asks, grown-up answers',talked:'We talked',another:'Another question',short:(a,d)=>`We reached ${TEXT.en.num[a]}. ${TEXT.en.num[d]} more to go`,enough:n=>`That is already ${TEXT.en.num[n]}`,back:'Back',say:'Hear again',again:'Play again',next:'Next'}};
 const t=()=>TEXT[S.lang];
 
 /* sound */
@@ -99,18 +100,30 @@ function clear(k){clearInterval(hintT);stage.innerHTML='';$('end').hidden=$('mis
  add(0,0,1,`<path d="M${-W} ${H*.72}Q${W*.2} ${H*.56} ${W*.55} ${H*.7}T${W*2} ${H*.62}V${H*2}H${-W}z" fill="#fff" opacity=".22"/><path d="M${-W} ${H*.9}Q${W*.3} ${H*.83} ${W*.6} ${H*.89}T${W*2} ${H*.86}V${H*2}H${-W}z" fill="#26304f" opacity=".14"/>`)}
 
 /* big round button on the stage */
-const button=(x,y,d,c)=>{const g=add(x,y,.01,C(0,0,58,c,'stroke="#fff" stroke-width="8"')+L(d,'#fff',12));g.ready=false;go(g,{s:1},350);return g};
+const button=(x,y,d,c)=>{const g=add(x,y,.01,C(0,0,58,c,'stroke="#fff" stroke-width="8"')+L(d,'#fff',12));g.ready=false;go(g,{s:BIG()},350);return g},BIG=()=>tall?1.3:1.4;
 const TICK='M-24 2L-8 20L26-18',ARROW='M-24 0H24M4-22L26 0L4 22';
 /* wait until the child moves on */
 const onward=(x,y)=>new Promise(k=>{const b=button(x,y,ARROW,'#f2553d');b.ready=true;tap(b,()=>{pop();k()});hint(()=>b)});
 
 /* something to do and talk about away from the screen */
-async function outside(k){clear(k);const m=G.mission(k);$('mh').textContent=t().mission;$('mt').textContent=m.act;$('qh').textContent=t().talk;$('qt').textContent=m.talk;$('did').textContent=t().did;$('cap').textContent='';line=m.act;speak(m.act);$('mission').hidden=false;
- await new Promise(done=>$('did').onclick=done);$('mission').hidden=true;pop()}
+async function outside(k){clear(k);const m=cur.mission=G.mission(k),q=t(),press=id=>new Promise(d=>$(id).onclick=d),show=(head,text,yes,no)=>{$('mh').textContent=head;$('mt').textContent=text;$('did').textContent=yes;$('more').textContent=no};
+ $('cap').textContent='';$('mission').hidden=false;$('tally').hidden=true;
+ /* 1. do it away from the screen */
+ show(q.mission,m.act,q.off_,q.skip);line=m.act;speak(m.act);if(await Promise.race([press('did').then(()=>0),press('more').then(()=>1)])){$('mission').hidden=true;return}pop();
+ /* 2. come back and count it here, one tap for each */
+ let n=0;const draw=()=>{$('tally').className=n<5?'big':'';$('tally').innerHTML=n?`<svg viewBox="-56 -56 112 112">${m.token}</svg>`.repeat(n):`<span>${q.tapEach}</span>`};
+ $('tally').hidden=false;show(m.role||q.back_,m.ask,q.ready,q.fresh);draw();line=q.tapEach;speak(q.tapEach);
+ $('tally').onclick=()=>{if(n>=12)return;n++;note(n-1);speak(q.num[n]||'');$('cap').textContent='';draw()};
+ for(;;){if(await Promise.race([press('did').then(()=>0),press('more').then(()=>1)])){n=0;$('cap').textContent='';draw();continue}
+  if(!n||(m.goal&&n<m.goal)){hm();tell(n?q.short(n,m.goal-n):q.tapEach);continue}if(m.goal&&n>m.goal){hm();tell(q.enough(m.goal));await wait(1600);n=0;draw();continue}break}
+ $('cap').textContent='';yay();$('tally').hidden=true;
+ /* 3. talk about it: the grown-up asks, the child explains */
+ for(let i=0;;i++){show(i%2?q.childAsks:q.adultAsks,m.talk[i%m.talk.length],q.talked,q.another);if(!await Promise.race([press('did').then(()=>0),press('more').then(()=>1)]))break;pop()}
+ $('mission').hidden=true;pop()}
 
 /* find every one */
 async function find(n){clear(n);tell(G.text().find(n));const good=tall?6:5,all=mix([...Array(good).fill(n),...rivals(n,Math.min(tall?6:5,3+Math.round(level('find'))),'find')]);
- const c=tall?3:5,rows=Math.ceil(all.length/c),y0=0,hh=H;let left=good,miss=0;const gs=all.map((v,i)=>{const g=add(W*(i%c+.5)/c+rnd(-10,10),-150,Math.min(1.5,W/c/(gw(v)+60),hh/rows/240),glyph(v,INK[i%6]),{r:rnd(-9,9),cls:'float'});g.v=v;g.i.style.animationDelay=-i*.5+'s';go(g,{y:y0+hh*((i/c|0)+.5)/rows+rnd(-10,10)},500+i*60);return g});
+ const c=tall?3:5,rows=Math.ceil(all.length/c),y0=0,hh=H;let left=good,miss=0;const gs=all.map((v,i)=>{const g=add(W*(i%c+.5)/c+rnd(-10,10),-150,Math.min(1.5,W/c/(gw(v)+60),hh/rows/240),pads_(gw(v)+40,180)+glyph(v,INK[i%6]),{r:rnd(-9,9),cls:'float'});g.v=v;g.i.style.animationDelay=-i*.5+'s';go(g,{y:y0+hh*((i/c|0)+.5)/rows+rnd(-10,10)},500+i*60);return g});
  await new Promise(done=>{gs.forEach(g=>tap(g,()=>{if(g.off)return;if(g.v!=n){miss++;hm();g.i.classList.remove('float');kick(g,'wig');if(miss==1)speak(G.name(g.v));else if(miss==2){speak(line);kick(gs.find(q=>q.v==n&&!q.off),'pulse')}else gs.filter(q=>q.v!=n&&!q.off).slice(0,2).forEach(q=>{q.off=1;go(q,{s:0},350)});return}g.off=1;note(good-left);speak(G.name(n));go(g,{s:0,r:180},350).then(()=>g.remove());if(!--left){gs.forEach(q=>q.off=1);score(n,'find',!miss);done()}}));hint(()=>gs.find(g=>g.v==n&&!g.off))});
  await wait(400);yay();gs.forEach(g=>g.v!=n&&go(g,{y:H+200},600));await wait(900)}
 
@@ -130,7 +143,7 @@ async function trace(n){clear(n);tell(G.text().trace(n));const s=Math.min(5.6,W*
 async function hide(n){clear(n);tell(G.text().hide(n));const q=SC[at(n)%3],s=tall?W*.96/1000:Math.min((W-250)/1000,(H-40)/700),x0=W/2-500*s+(tall?0:60),y0=tall?Math.max(150,H*.45-350*s):(H-700*s)/2,m=tall?105:Math.min(135,140*s);
  add(x0,y0,s,`<clipPath id="cl"><rect width="1000" height="700" rx="50"/></clipPath><g clip-path="url(#cl)"><rect width="1000" height="700" fill="${q.bg}"/>${q.base}</g>`);
  const ty=y0-90,tray=[0,1,2,3,4].map(i=>add(tall?W/2+(i-2)*m:x0-75,tall?ty:y0+350*s+(i-2)*m,gw(n)>100?m/290:m/215,glyph(n,'#26304f55',22,'#ffffff80')));let left=5;const ds=[];
- q.o.forEach(([x,y,art],i)=>{const h=q.s.find(z=>z[0]==i),g=add(x0+(x+h[1])*s,y0+(y+h[2])*s,s*(gw(n)>100?.62:.76),glyph(n,INK[(i*2+at(n))%6]),{r:h[3]});g.i.insertAdjacentHTML('afterbegin',`<circle r="80" fill="transparent"/>`);ds.push(g);const o=add(x0+x*s,y0+y*s,s,art);tap(o,()=>{kick(o,'wig');tone(300,0,.1,'triangle',.08)})});
+ q.o.forEach(([x,y,art],i)=>{const h=q.s.find(z=>z[0]==i),g=add(x0+(x+h[1])*s,y0+(y+h[2])*s,s*(gw(n)>100?.76:.94),glyph(n,INK[(i*2+at(n))%6]),{r:h[3]});g.i.insertAdjacentHTML('afterbegin',`<circle r="80" fill="transparent"/>`);ds.push(g);const o=add(x0+x*s,y0+y*s,s,art);tap(o,()=>{kick(o,'wig');tone(300,0,.1,'triangle',.08)})});
  await new Promise(done=>{ds.forEach(g=>tap(g,async()=>{if(g.off)return;g.off=1;const k=5-left--;note(k);speak(t().num[k+1]);stage.append(g);await go(g,{s:g.p.s*1.5,r:0},220);await go(g,{x:tray[k].p.x,y:tray[k].p.y,s:gw(n)>100?m/290:m/215},450);if(k==4)done()}));hint(()=>ds.find(g=>!g.off))});
  yay();burst(tray[2].p.x,tray[2].p.y,14);await wait(1500)}
 

@@ -1,12 +1,13 @@
 'use strict';
 /* Sail Mender: close the hole in the sail with patches. Shapes live on a grid whose cells are cut into four quarters, N E S W */
 {
+const SQ=P('M-38-38H38V38H-38z','#e8432e'),TR=P('M-40-40V40H40z','#2b8be0'),SIDE=L('M-36 0H36','#17a27c',16);
 const TXT={he:{name:'מתפרת המפרשים',names:['','ריבוע','מלבן','משולש','מקבילית','טרפז','יהלום','בית','דג','ריבוע גדול','משושה'],
  mend:n=>`תופרים ${TXT.he.names[n]} במפרש`,how:'נגיעה בטלאי מסובבת אותו',hole:'הרוח עוברת דרך החור',over:'יש טלאי שלא יושב במקום',sail:'המפרש שלם, אפשר להפליג',
- mission:()=>pick([{act:'למצוא בבית שלושה דברים מרובעים',talk:'איזו צורה יש לצלחת ואיזו לדלת?'},{act:'לקפל דף לשני משולשים',talk:'אילו עוד צורות אפשר לקפל מדף?'},{act:'לבנות צורה מכפיות על השולחן',talk:'מה קורה לצורה כשמסובבים אותה?'}])},
+ mission:()=>{const talk=['איזו צורה יש לצלחת ואיזו לדלת?','מה קורה לצורה כשמסובבים אותה?','אילו צורות אפשר לבנות משני משולשים?'];return pick([{act:'למצוא בבית שלושה דברים מרובעים',ask:'אומרים מה מצאתם, ונוגעים על כל אחד',token:SQ,goal:3,talk},{act:'לקפל דף לשני משולשים',ask:'כמה משולשים יצאו?',token:TR,goal:2,talk},{act:'לבנות צורה מכפיות על השולחן',ask:'כמה צלעות יש לצורה?',token:SIDE,talk}])}},
 en:{name:'Sail Mender',names:['','square','rectangle','triangle','parallelogram','trapezoid','diamond','house','fish','big square','hexagon'],
  mend:n=>`Sew a ${TXT.en.names[n]} into the sail`,how:'Tap a patch to turn it',hole:'The wind blows through the hole',over:'One patch is out of place',sail:'The sail is whole. Off we go',
- mission:()=>pick([{act:'Find three square things at home',talk:'What shape is a plate? And a door?'},{act:'Fold a sheet of paper into two triangles',talk:'What other shapes can you fold?'},{act:'Build a shape from spoons on the table',talk:'What happens to a shape when you turn it?'}])}};
+ mission:()=>{const talk=['What shape is a plate? And a door?','What happens to a shape when you turn it?','What can you build from two triangles?'];return pick([{act:'Find three square things at home',ask:'Say what you found and tap for each',token:SQ,goal:3,talk},{act:'Fold a sheet of paper into two triangles',ask:'How many triangles are there?',token:TR,goal:2,talk},{act:'Build a shape from spoons on the table',ask:'How many sides does it have?',token:SIDE,talk}])}}};
 const txt=()=>TXT[S.lang];
 /* T small triangle, Q square, B big triangle. turn 0-3: right angle at bottom-left, top-left, top-right, bottom-right */
 const CORNER=['SW','WN','NE','ES'],wide_=p=>p=='B'?2:1;
@@ -27,16 +28,16 @@ const HUE=['#e8432e','#ffd21f','#2b8be0','#17a27c','#e23f8c','#f28a1c','#8a3fc4'
 /* hull and sail around the middle of the sail, one cell = 100 */
 const SAIL='M-215-165Q0-200 215-165Q245 0 215 165Q0 190-215 165Q-190 0-215-165z',FULL='M-215-165Q20-215 235-165Q320 0 235 165Q20 205-215 165Q-150 0-215-165z';
 const hull=c=>P('M-245 215Q0 245 245 215Q225 315 165 320H-165Q-225 315-245 215z',c)+P('M-245 215Q0 245 245 215L240 236Q0 266-240 236z','#fff'),mast=L('M0 230V-205','#7a4a28',14);
-const ship=(n,done)=>mast+P(done?FULL:SAIL,'#fff')+shape(n,done?HUE[n%8]:'#c5c9d4')+hull(HUE[(n+2)%8]);
+const ship=(n,done)=>mast+P(done?FULL:SAIL,PAPER)+shape(n,done?HUE[n%8]:'#c5c9d4')+hull(HUE[(n+2)%8]);
 
 async function mend(k){clear(k);const due=review(k,1);for(const n of[k,...due])await one(n,k);yay();burst(W/2,H*.3,12);await wait(900)}
 async function one(n,k){stage.querySelectorAll('#stage>g:nth-child(n+2)').forEach(g=>g.remove());const lv=level('mend'),[w,h]=span(n),plan=PLAN[n],hole=new Set(holeOf(n));
  const v=tall?Math.min(1.72,H*.56/540,W*.94/520):Math.min(1.62,H*.95/545,W*.58/520),bx=tall?W/2:W*.02+260*v,by=tall?210*v+10:210*v+8,ox=bx-w*50*v,oy=by-h*50*v;
- const boat=add(-W*.4,by,v,mast+P(SAIL,'#fff')+`<g transform="translate(${-w*50} ${-h*50})">${area([...hole],'#26304f')}</g>`+hull(HUE[(n+2)%8]));tell(txt().mend(n));await go(boat,{x:bx},900,20);
+ const boat=add(-W*.4,by,v,mast+P(SAIL,PAPER)+`<g transform="translate(${-w*50} ${-h*50})">${area([...hole],'#26304f')}</g>`+hull(HUE[(n+2)%8]));tell(txt().mend(n));await go(boat,{x:bx},900,20);
  const extra_=['T','Q','T'].slice(0,Math.min(3,Math.round(lv))),kit=mix([...plan.map(p=>({p:p[0],r:p[3]})),...extra_.map(p=>({p,r:0,spare:1}))]);
- const area_=tall?{x:W*.04,y:by+345*v,w:W*.92,h:H-by-345*v-165}:{x:bx+275*v,y:10,w:W-bx-275*v-20,h:H-160},c=Math.max(2,Math.min(kit.length,Math.round(Math.sqrt(kit.length*area_.w/area_.h)))),r_=Math.ceil(kit.length/c);
+ const area_=tall?{x:W*.04,y:by+345*v,w:W*.92,h:H-by-345*v-178}:{x:bx+275*v,y:10,w:W-bx-275*v-20,h:H-185},c=Math.max(2,Math.min(kit.length,Math.round(Math.sqrt(kit.length*area_.w/area_.h)))),r_=Math.ceil(kit.length/c);
  const parts=kit.map((q,i)=>{const row=i/c|0,m=row==r_-1?kit.length-row*c:c,cw=area_.w/m,ch=area_.h/r_,small=Math.min(v,Math.min(area_.w/c,ch)/(wide_(q.p)*112));
-  const g=add(area_.x+cw*(i%c+.5),area_.y+ch*(row+.5),.01,`<path d="${patchPath(q.p)}" fill="${HUE[(i+n)%8]}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`+pads(100,100));
+  const g=add(area_.x+cw*(i%c+.5),area_.y+ch*(row+.5),.01,`<path d="${patchPath(q.p)}" fill="${HUE[(i+n)%8]}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`+pads_(100,100));
   Object.assign(g,{kind:q.p,turn:lv<1||q.p=='Q'?q.r:Math.random()*4|0,spare:q.spare,home:{x:g.p.x,y:g.p.y,s:small},cell:null});g.p.r=g.turn*90;go(g,{s:small},350);return g});
  const here=g=>cells(g.kind,g.cell[0],g.cell[1],g.turn),middle=(g,x,y)=>({x:ox+(x+wide_(g.kind)/2)*100*v,y:oy+(y+wide_(g.kind)/2)*100*v});
  parts.forEach(g=>drag(g,(isTap,o)=>{if(construct.busy){go(g,o,200);return}
@@ -44,7 +45,7 @@ async function one(n,k){stage.querySelectorAll('#stage>g:nth-child(n+2)').forEac
   const z=wide_(g.kind)/2,x=Math.round((g.p.x-ox)/(100*v)-z),y=Math.round((g.p.y-oy)/(100*v)-z);
   if(x<-1||y<-1||x+2*z>w+1||y+2*z>h+1){g.cell=null;go(g,g.home,300);return}g.cell=[x,y];note(x+y+3);go(g,{...middle(g,x,y),s:v},160)}));
  cur.plan=()=>plan.map(p=>({kind:p[0],turn:p[3],...middle({kind:p[0]},p[1],p[2])}));cur.parts=parts;
- const wind=button(tall?W/2:W-90,tall?H-66:H-76,'M-30-10H8Q22-10 20-22T4-28M-30 10H18Q32 10 30 24T14 30','#2b62d9');wind.wind=1;
+ const wind=button(tall?W/2:W-104,tall?H-86:H-94,'M-30-10H8Q22-10 20-22T4-28M-30 10H18Q32 10 30 24T14 30','#2b62d9');wind.wind=1;
  if(lv>=1)setTimeout(()=>line==txt().mend(n)&&parts[0].isConnected&&tell(txt().how),2600);
  let ghost=null;const place=async(g,p)=>{g.cell=[p[1],p[2]];g.turn=p[3];await go(g,{...middle(g,p[1],p[2]),s:v,r:p[3]*90},400,30)};
  const gust=async list=>{for(let i=0;i<3;i++){const q=list.length?list[i*7%list.length].match(/(-?\d+),(-?\d+)/):null,y=q?oy+(+q[2]+.5)*100*v:by+(i-1)*90*v,x=q?ox+(+q[1]+.5)*100*v:bx,a=add(-160,y,v,L('M-90 0Q-45-22 0 0T90 0','#2b62d9',9));a.style.pointerEvents='none';go(a,{x:list.length?x+W*.35:bx-150*v},700).then(()=>a.remove());await wait(150)}tone(200,0,.7,'sine',.05,420);await wait(650)};
