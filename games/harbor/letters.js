@@ -3,11 +3,11 @@
 {
 const LT={he:{name:'טיסת האותיות',tile:k=>`האות ${nameOf(k)}`,
  names:{א:'אָלֶף',ב:'בֵּית',ג:'גִּימֶל',ד:'דָּלֶת',ה:'הֵא',ו:'וָו',ז:'זַיִן',ח:'חֵית',ט:'טֵית',י:'יוֹד',כ:'כָּף',ל:'לָמֶד',מ:'מֵם',נ:'נוּן',ס:'סָמֶךְ',ע:'עַיִן',פ:'פֵּא',צ:'צָדִי',ק:'קוֹף',ר:'רֵישׁ',ש:'שִׁין',ת:'תָּו'},
- meet:(k,w)=>`${nameOf(k)}, כמו ${w}`,load:k=>`מה מתחיל באות ${nameOf(k)}?`,find:k=>`איפה ${nameOf(k)}? געו בכולן`,trace:k=>`כותבים ${nameOf(k)}`,hide:k=>`איפה מתחבאת ${nameOf(k)}?`,word:()=>'איזו אות חסרה?',mission:k=>pick([{act:`למצוא בבית משהו שמתחיל באות ${nameOf(k)}`,talk:`מי מהמשפחה או מהחברים מתחיל באות ${nameOf(k)}?`},{act:`לצייר ${nameOf(k)} גדולה באוויר עם כל היד`,talk:`על מה עוד בחדר כתובה האות ${nameOf(k)}?`},{act:`לכתוב ${nameOf(k)} באצבע על קמח או חול`,talk:`איזו מילה מצחיקה מתחילה באות ${nameOf(k)}?`}]),first:w=>`מה האות הראשונה של ${w}?`,
+ meet:(k,w)=>`${nameOf(k)}, כמו ${w}`,load:k=>`מה מתחיל באות ${nameOf(k)}?`,find:k=>`איפה ${nameOf(k)}? געו בכולן`,trace:k=>`כותבים ${nameOf(k)}`,hide:k=>`איפה מתחבאת ${nameOf(k)}?`,build:w=>`מרכיבים את המילה ${w}`,gap:'יש קרון ריק',shows:w=>`בתמונה יש ${w}`,mission:k=>pick([{act:`למצוא בבית משהו שמתחיל באות ${nameOf(k)}`,talk:`מי מהמשפחה או מהחברים מתחיל באות ${nameOf(k)}?`},{act:`לצייר ${nameOf(k)} גדולה באוויר עם כל היד`,talk:`על מה עוד בחדר כתובה האות ${nameOf(k)}?`},{act:`לכתוב ${nameOf(k)} באצבע על קמח או חול`,talk:`איזו מילה מצחיקה מתחילה באות ${nameOf(k)}?`}]),first:w=>`מה האות הראשונה של ${w}?`,
  look:['בכפנ','דר','החת','וזיג','סט','עצא','קר'],
  same:['אעה','בו','כחק','טת','סשצ']},
 en:{name:'Letter Flight',tile:k=>`Letter ${k}`,names:{},
- meet:(k,w)=>`${k} is for ${w}`,load:k=>`What starts with ${k}?`,find:k=>`Where is ${k}? Tap them all`,trace:k=>`Write the letter ${k}`,hide:k=>`Where is ${k} hiding?`,word:()=>'Which letter is missing?',mission:k=>pick([{act:`Find something at home that starts with ${k}`,talk:`Whose name starts with ${k}?`},{act:`Draw a giant ${k} in the air with your whole arm`,talk:`Where else in this room is there a ${k}?`},{act:`Write ${k} with a finger in flour or sand`,talk:`What silly word starts with ${k}?`}]),first:w=>`What does ${w} start with?`,
+ meet:(k,w)=>`${k} is for ${w}`,load:k=>`What starts with ${k}?`,find:k=>`Where is ${k}? Tap them all`,trace:k=>`Write the letter ${k}`,hide:k=>`Where is ${k} hiding?`,build:w=>`Build the word ${w}`,gap:'One car is still empty',shows:w=>`The picture shows ${w}`,mission:k=>pick([{act:`Find something at home that starts with ${k}`,talk:`Whose name starts with ${k}?`},{act:`Draw a giant ${k} in the air with your whole arm`,talk:`Where else in this room is there a ${k}?`},{act:`Write ${k} with a finger in flour or sand`,talk:`What silly word starts with ${k}?`}]),first:w=>`What does ${w} start with?`,
  look:['OQCG','MNW','EF','PRB','VWYU','IJLT','XKZ','DO','AH','SZ'],
  same:['CKQS','GJ','IY','SZX','VW']}};
 const txt=()=>LT[S.lang],nameOf=k=>txt().names[k]||k;
@@ -47,24 +47,36 @@ async function load(k){clear(k);const bs=tall?Math.min(H*.54/262,W*.62/180):Math
   cargo.insertAdjacentHTML('beforeend',`<g transform="translate(${[0,-25,25][r]} 78) scale(.44)">${x.art()}</g>`);kick(b,'hop');await wait(1300);gs.forEach(g=>g.remove())}
  yay();await wait(500);await go(b,{y:-500},1300)}
 
-/* put the first letter back into the word */
-async function word(k){clear(k);const list=mix(mine(k).filter(x=>/^\p{L}{2,9}$/u.test(x.w))).slice(0,3);
- for(const[r,x]of list.entries()){tell(txt().word());const n=x.w.length,u=Math.min(tall?170:165,W*.92/n),ltr=S.lang=='he'?-1:1,cx=tall?W/2:W*.5;
-  const all=[],pic=add(tall?W/2:W*.5,-200,tall?Math.min(2.3,H*.27/110):Math.min(2.3,H*.3/110),x.art());all.push(pic);tap(pic,()=>{speak(x.w);kick(pic,'hop')});go(pic,{y:H*(tall?.17:.19)},500);
-  const ty=H*(tall?.47:.53);[...x.w].forEach((c,i)=>{all.push(add(cx+(i-(n-1)/2)*u*ltr,ty,u/100,`<rect x="-46" y="-52" width="92" height="104" rx="18" fill="${i?'#fff':'#ffffff66'}"${i?'':` stroke="${K}" stroke-width="4" stroke-dasharray="9 8"`}/>`+(i?`<text y="24" font-size="72" fill="${K}">${S.lang=='he'?c:c.toUpperCase()}</text>`:'')))});
-  const hole=all[1],wrong=rivals(k,choices('spell')-1,'spell',c=>!alike(k).includes(c)),os=Math.min(1.25,H*.24/190),oy=H*(tall?.79:.84);
-  const gs=mix([k,...wrong]).map((c,i)=>{const g=add(W/2+(i-wrong.length/2)*Math.min(290,W*.3),H+200,os,C(0,0,96,'#fff')+`<g transform="scale(.84)">${glyph(c,INK[(i+r)%6],22,'')}</g>`);g.c=c;g.ok=c==k;all.push(g);go(g,{y:oy},450+i*80);return g});
-  const win=await quiz(gs,{k,skill:'spell',near:g=>Math.hypot(g.p.x-hole.p.x,g.p.y-hole.p.y)<170,clue:async g=>{speak(nameOf(g.c));await wait(900);speak(x.w);kick(pic,'hop');await wait(1000)}});
-  gs.forEach(g=>g!=win&&go(g,{y:H+260},350));await go(win,{x:hole.p.x,y:hole.p.y,s:u/200},420,60);win.remove();
-  hole.i.innerHTML=`<rect x="-46" y="-52" width="92" height="104" rx="18" fill="#fff"/><text y="24" font-size="72" fill="#d5301c">${k}</text>`;
-  yay();speak(x.w);all.forEach((g,i)=>i&&i<=n&&setTimeout(()=>kick(g,'hop'),i*70));kick(pic,'hop');await wait(2000);all.forEach(g=>go(g,{y:g.p.y-H},400).then(()=>g.remove()));await wait(420)}}
+/* build the word in the cars of a train. Easy levels leave one or two cars empty, hard ones most of the word */
+async function train(k){clear(k);const lv=level('build'),end=/[ךםןףץ]/,able=mine(k).filter(x=>/^\p{L}+$/u.test(x.w)&&!end.test(x.w)).sort((a,b)=>a.w.length-b.w.length),x=able[Math.min(able.length-1,Math.random()*(lv<1?1:2)|0)];
+ const w=[...x.w.toUpperCase()],n=w.length,dir=S.lang=='he'?-1:1,y=tall?H*.36:H*.42,u=Math.min(tall?165:200,W*.94/(n+1.75),(y-10)/2),x0=W/2-dir*(n+1.75)*u/2;
+ const empty=new Set([0,...mix(w.map((_,i)=>i).slice(1)).slice(0,Math.min(4,Math.round(lv)))]),wheels=(a,b)=>[a,b].map(q=>C(q,58,17,K)+C(q,58,7,'#fff')).join('');
+ const all=[],loco=add(x0+dir*.85*u,y,u/100,`<g transform="scale(${-dir} 1)">${P('M-78-30H-20V44H-78z','#2b62d9')+P('M-20-6H64V44H-20z','#e8432e')+P('M34-6V-40H54V-6z',K)+P('M-86-42H-12V-28H-86z',K)+P('M64 44L84 44L64 12z','#ffd21f')+wheels(-52,34)}</g>`);
+ const pic=add(loco.p.x,y-u*1.25,u/100*(tall?1.15:1.2),C(0,0,62,'#fff')+x.art());all.push(loco,pic);
+ const cars=w.map((c,i)=>{const g=add(x0+dir*(2.25+i)*u,y,u/100,L('M-50 34H50',K,6)+P('M-44-46H44V44H-44z',empty.has(i)?'#ffffff73':'#fff',`rx="14" stroke="${K}" stroke-width="4"${empty.has(i)?' stroke-dasharray="9 8"':''}`)+(empty.has(i)?'':`<g transform="scale(.46)">${glyph(c,K,22,'')}</g>`)+wheels(-24,24));g.want=c;g.open=empty.has(i);g.has=null;all.push(g);return g});
+ all.forEach(g=>{const to_=g.p.x;g.p.x-=dir*W;put(g);go(g,{x:to_},1000)});tap(pic,()=>{speak(x.w);kick(pic,'hop')});tell(txt().build(x.w));
+ const open=cars.filter(g=>g.open),pool=mix([...open.map(g=>g.want),...rivals(k,1+Math.round(lv/2),'build',c=>!w.some(q=>alike(q).includes(c)))]);
+ const r_=Math.min(1.05,H*.3/(tall?420:300)),grid=rows(pool.map(()=>210*r_),W*(tall?.94:.72),14),top=tall?H*.56:H*.62,room=(tall?H-150:H-10)-top,rh=room/grid.lines,q=Math.min(r_,rh/205);
+ const tiles=pool.map((c,i)=>{const g=add(W*(tall?.5:.43)+grid.at[i][0],top+rh*(grid.at[i][1]+.5),.01,C(0,0,96,'#fff')+`<g transform="scale(.84)">${glyph(c,INK[i%6],22,'')}</g>`);g.c=c;g.home={x:g.p.x,y:g.p.y,s:q};go(g,{s:q},350+i*50);return g});
+ const out=g=>{const car=cars.find(a=>a.has==g);if(car)car.has=null},into=(g,car)=>{out(g);if(car.has){const b=car.has;car.has=null;go(b,b.home,300)}car.has=g;speak(nameOf(g.c));note(cars.indexOf(car)+1);return go(g,{x:car.p.x,y,s:u/100*.5},260,30)};
+ tiles.forEach(g=>drag(g,(isTap,o)=>{if(construct.busy){go(g,o,200);return}const sits=cars.some(a=>a.has==g);if(isTap&&sits){out(g);pop();go(g,g.home,300);return}
+  const car=isTap?open.find(a=>!a.has):open.filter(a=>Math.hypot(a.p.x-g.p.x,a.p.y-g.p.y)<u*.95).sort((a,b)=>Math.abs(a.p.x-g.p.x)-Math.abs(b.p.x-g.p.x))[0];if(car)into(g,car);else{out(g);go(g,g.home,300)}}));
+ const go_=button(tall?W/2:W-90,tall?H-68:H-80,ARROW,'#0d8a6a');go_.train=1;cur.cars=cars;cur.tiles=tiles;
+ const moving=()=>[...all,...open.map(a=>a.has).filter(Boolean)],good=a=>a.has?.c==a.want;
+ await construct(k,'build',go_,{async test(){if(open.some(a=>!a.has)){tell(txt().gap);open.filter(a=>!a.has).forEach(a=>kick(a,'wig'));await wait(1300);return false}
+   for(const[i,a]of cars.entries()){kick(a,'hop');if(a.has)kick(a.has,'hop');note(i);speak(nameOf(a.has?.c||a.want));await wait(620)}
+   const bad=open.filter(a=>!good(a));if(!bad.length)return true;for(const a of bad){const b=a.has;a.has=null;kick(a,'wig');await go(b,{y:y+u*.8},250);go(b,b.home,350)}tell(txt().shows(x.w));kick(pic,'hop');await wait(1600);return false},
+  async help(l){const a=open.find(q=>!good(q));if(!a)return;if(l==2){a.i.querySelector('.tip')?.remove();a.i.insertAdjacentHTML('beforeend',`<g class="tip" transform="scale(.46)" opacity=".35">${glyph(a.want,K,14,'')}</g>`);await wait(300);return}
+   const need=open.filter(q=>!good(q)).map(q=>q.want);for(const g of tiles)if(!cars.some(q=>q.has==g)&&!g.off){const i=need.indexOf(g.c);if(i<0){g.off=1;go(g,{s:0},300)}else need.splice(i,1)}await wait(350);const g=tiles.find(b=>!b.off&&b.c==a.want&&!cars.some(q=>q.has==b));if(g)await into(g,a)},
+  idle:()=>{const a=open.find(q=>!q.has);return a?tiles.find(g=>g.c==a.want&&!cars.some(q=>q.has==g)):go_}});
+ tiles.forEach(g=>{g.off=1;cars.some(a=>a.has==g)||go(g,{s:0},250)});go(go_,{s:0},250);yay();speak(x.w);kick(pic,'hop');await wait(1300);for(const g of moving())go(g,{x:g.p.x-dir*W*1.4},1400);await wait(1400)}
 
 const flying=(k,color,cargo='')=>`<svg class="bal" viewBox="-104 -132 208 272" preserveAspectRatio="xMidYMid meet">${envelope(color,glyph(k,'#fff',24,''))}${cargo}${basket}</svg>`;
 GAMES.push({id:'letters',key:()=>'letters-'+S.lang,text:txt,keys,name:nameOf,hello:k=>txt().meet(k,mine(k)[0].w),bg:k=>SKY[at(k)%7],others:k=>keys().filter(x=>x!=k),
  hero:k=>({tall:325,max:3,wide:360,art:`<g transform="translate(0 -134)">${envelope(cloth(k),glyph(k,'#fff',24,''))}${mine(k).slice(0,3).map((x,i)=>`<g transform="translate(${[0,-25,25][i]} 78) scale(.44)">${x.art()}</g>`).join('')}${basket}</g>`}),
  twins:k=>keys().filter(x=>x!=k&&txt().look.some(s=>s.includes(k)&&s.includes(x))),ask,
  rider:k=>`<g transform="scale(.62) translate(0 -132)">${envelope(cloth(k),glyph(k,'#fff',24,''))}${basket}</g>`,
- acts:[meet,load,find,trace,hide,word,mixed,outside,party],
+ acts:[meet,load,find,trace,hide,train,mixed,outside,party],
  mission:k=>txt().mission(k),grid:p=>p?(S.lang=='he'?[4,6]:[5,6]):(S.lang=='he'?[8,3]:[9,3]),label:k=>txt().tile(k),sky:true,
  tile:(k,star)=>`<div class="lift" style="position:absolute;inset:3%;animation-delay:${-at(k)*.7}s">${flying(k,cloth(k),star?`<g transform="translate(66 104) scale(.62)">${P(starP,'#fff','stroke="#fff" stroke-width="16" stroke-linejoin="round"')+P(starP,'#f2553d')}</g>`:'')}</div>`,
  cover:()=>`<div class="lift" style="position:absolute;inset:0 0 5%">${flying(S.lang=='he'?'א':'A','#e8432e',`<g transform="translate(0 68) scale(.62)">${A[6]&&WORDS[0][2]()}</g>`)}</div>`,color:'#8ad3f4'});

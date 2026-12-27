@@ -72,3 +72,10 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 #set h3{margin:0;font-size:18px;font-weight:500}
 .pickv{display:grid;gap:8px}.pickv button{min-height:48px;border-radius:16px;background:#e9edf5;padding:0 16px}.pickv button[aria-pressed=true]{background:var(--ink);color:#fff}
 #vrec{color:var(--ink);font-size:17px;min-height:44px;display:flex;align-items:center}
+#who{background:#fff}#who .gear{background:#e9edf5}
+#kids{flex:1;min-height:0;display:grid;grid-template:1fr/repeat(4,minmax(0,1fr));gap:6px}
+#kids button{min-height:0;display:grid;place-items:center;overflow:hidden}#kids svg{width:min(78%,60vh);max-height:88%}
+#kids button:active svg{transform:scale(1.06)}
+.kid{overflow:hidden;padding:4px}.round.kid svg{width:46px;height:46px;stroke:none;stroke-width:initial}
+@media(orientation:portrait){#kids{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}#cards b{padding-top:10px}}
+@media(max-height:360px){.round.kid svg{width:38px;height:38px}}

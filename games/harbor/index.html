@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <title>נמל המשחקים</title>
-<meta name="description" content="משחקי לימוד לילדים: מספרים ואותיות, בעברית ובאנגלית">
+<meta name="description" content="משחקי לימוד לילדים: מספרים, אותיות וצורות, בעברית ובאנגלית">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd978">
@@ -12,12 +12,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<main id="hub" class="view">
-  <header><h1 id="hname">נמל המשחקים</h1><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+<main id="who" class="view" hidden>
+  <header><h1 id="wname"></h1><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+  <div id="kids"></div>
+</main>
+<main id="hub" class="view" hidden>
+  <header><h1 id="hname">נמל המשחקים</h1><button class="round kid" data-to="who"></button><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
   <div id="cards" class="grid"></div>
 </main>
 <main id="menu" class="view" hidden>
-  <header dir="ltr"><button class="round" id="up" aria-label="חזרה"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="ttl" style="text-align:center"></h1><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+  <header dir="ltr"><button class="round" id="up" aria-label="חזרה"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="ttl" style="text-align:center"></h1><button class="round kid" data-to="who"></button><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
   <div id="river" class="grid"></div>
 </main>
 <section id="play" hidden>
@@ -34,8 +38,10 @@
 <script src="core.js"></script>
 <script src="learn.js"></script>
 <script src="art.js"></script>
+<script src="build.js"></script>
 <script src="numbers.js"></script>
 <script src="letters.js"></script>
+<script src="shapes.js"></script>
 <script src="voice.js"></script>
 <script src="main.js"></script>
 </body></html>

@@ -5,14 +5,14 @@
 /* level 0-4 for each game and skill. Steps of +0.15 and -0.85 settle where 85% of first tries are right */
 const UP=.15,DOWN=.85,MAX=4;
 let soft=0,tally=0;
-const skillKey=s=>G.key()+':'+s,rawLevel=s=>S.level[skillKey(s)]??1;
+const skillKey=s=>G.key()+':'+s,rawLevel=s=>prof().level[skillKey(s)]??1;
 const level=s=>Math.max(0,rawLevel(s)-(soft>0?1.5:0));
 const choices=s=>level(s)<.7?2:3;
 
 /* review dates: every first-try success moves an item to a longer gap */
 const MIN=6e4,DAY=864e5,GAP=[MIN,10*MIN,DAY,3*DAY,7*DAY,21*DAY];
-const book=(g=G)=>S.review[g.key()]??={};
-function score(k,s,ok){S.level[skillKey(s)]=Math.min(MAX,Math.max(0,rawLevel(s)+(ok?UP:-DOWN)));
+const book=(g=G)=>prof().review[g.key()]??={};
+function score(k,s,ok){prof().level[skillKey(s)]=Math.min(MAX,Math.max(0,rawLevel(s)+(ok?UP:-DOWN)));
  const b=book()[k]||{step:0,due:0};b.step=ok?Math.min(GAP.length-1,b.step+1):Math.max(0,b.step-1);b.due=Date.now()+GAP[b.step];book()[k]=b;if(!ok)tally++;if(soft>0)soft--;save()}
 /* finished items other than k, the longest overdue first */
 const review=(k,n)=>doneList().filter(x=>x!==k).map(x=>[x,book()[x]?.due||0]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0]);
