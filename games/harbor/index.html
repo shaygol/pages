@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>נמל המשחקים</title>
+<meta name="description" content="משחקי לימוד לילדים: מספרים ואותיות, בעברית ובאנגלית">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd978">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="נמל המשחקים">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="hub" class="view">
+  <header><h1 id="hname">נמל המשחקים</h1><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+  <div id="cards" class="grid"></div>
+</main>
+<main id="menu" class="view" hidden>
+  <header dir="ltr"><button class="round" id="up" aria-label="חזרה"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="ttl" style="text-align:center"></h1><button class="round gear" aria-label="הגדרות"><svg viewBox="0 0 32 32"><path d="M4 9h13M25 9h3M4 23h3M15 23h13"/><circle cx="21" cy="9" r="4"/><circle cx="11" cy="23" r="4"/></svg></button></header>
+  <div id="river" class="grid"></div>
+</main>
+<section id="play" hidden>
+  <svg id="stage" role="application" aria-label="משחק"></svg>
+  <div id="bar"><button class="round" id="back" aria-label="חזרה"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><div id="cap" aria-live="polite" dir="auto"></div><button class="round" id="say" aria-label="לשמוע שוב"><svg viewBox="0 0 32 32"><path d="M5 12v8h5l7 6V6l-7 6zM22 12q3 4 0 8M26 8q6 8 0 16"/></svg></button></div>
+  <div id="mission" hidden><div><h2 id="mh"></h2><p id="mt"></p><h2 id="qh"></h2><p id="qt"></p><button id="did"></button></div></div>
+  <div id="end" hidden><button class="round" id="again" aria-label="עוד פעם"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/></svg></button><button id="next" aria-label="הבא"><span id="nn"></span><svg viewBox="0 0 32 32"><path d="M5 16h21M17 7l9 9-9 9"/></svg></button></div>
+</section>
+<div id="set" hidden><form role="dialog" aria-modal="true" aria-labelledby="st"><h2 id="st"></h2>
+<div class="seg"><button type="button" id="he" lang="he">עברית</button><button type="button" id="en" lang="en">English</button></div>
+<div class="seg"><button type="button" id="snd"></button><button type="button" id="vce"></button></div>
+<p id="vn"></p><button type="button" id="inst" hidden></button><button type="button" id="wipe"></button><button type="button" id="shut"></button></form></div>
+<script src="core.js"></script>
+<script src="learn.js"></script>
+<script src="art.js"></script>
+<script src="numbers.js"></script>
+<script src="letters.js"></script>
+<script src="main.js"></script>
+</body></html>
