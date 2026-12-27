@@ -7,7 +7,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 /* games register here; G is the one being played */
 const GAMES=[];let G=null;
 
-let S={lang:'he',snd:true,vce:true,voice:'',active:'',profiles:{}};
+let S={lang:'he',snd:true,vce:true,voice:'',active:'',profiles:{},names:{}};
 /* every child has a profile; settings and voice belong to the device. Progress from before profiles goes to the lion */
 const PROFILES=[['lion','#ffd15c',0],['panda','#86d0e8',2],['penguin','#cbb8f5',8],['fox','#f5a398',4]];
 try{const{done,level:l,review:v,...rest}=JSON.parse(localStorage.getItem('harbor')||'{}');Object.assign(S,rest);if(done&&!rest.profiles)S.profiles={lion:{done,level:l||{},review:v||{}}}}catch{}
@@ -17,10 +17,10 @@ const doneList=(g=G)=>prof().done[g.key()]??=[];
 const at=k=>G.keys().indexOf(k),after=k=>G.keys()[(at(k)+1)%G.keys().length];
 
 const TEXT={he:{
- title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',whoPlays:'מי משחק?',wipe:n=>`איפוס הכוכבים של ${n}`,sure:'לחיצה נוספת תמחק',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
+ title:'נמל המשחקים',set:'הגדרות',snd:'צלילים',vce:'קריינות',on:'פועל',off:'כבוי',inst:'התקנה במכשיר',whoPlays:'מי משחק?',nameIt:'שם או כינוי',nameOk:'שמירה',wipe:n=>`איפוס הכוכבים של ${n}`,sure:'לחיצה נוספת תמחק',shut:'סגירה',noVoice:'במכשיר הזה לא נמצא קול בעברית. ההוראות מופיעות ככיתוב למעלה.',
  who:'קול ההקראה בעברית',device:'של המכשיר',own:n=>`ההקלטות שלנו (${n} מתוך ${PHRASES.length})`,mine:'להקליט קול משלנו',more:'להמשיך להקליט או לשנות',
  num:['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],effort:['התאמצת והגעת עד הסוף','עבדת לאט ובסבלנות, והצלחת','חשבת, בדקת והצלחת'],kept:['ניסית שוב עד שהצלחת','היה קשה, והמשכת לנסות','כל ניסיון עזר לך להבין'],mission:'משימה מחוץ למסך, ביחד',off_:'הולכים לעשות',skip:'לא עכשיו',back_:'חזרתם? סופרים ביחד',tapEach:'נוגעים כאן פעם אחת על כל אחד',ready:'סיימנו לספור',fresh:'לספור מחדש',adultAsks:'המבוגר שואל, הילד מסביר',childAsks:'הילד שואל, המבוגר עונה',talked:'דיברנו',another:'עוד שאלה',short:(a,d)=>`הגענו עד ${TEXT.he.num[a]}. ${d==1?'חסרה עוד אחת':`חסרות עוד ${TEXT.he.num[d]}`}`,enough:n=>`יש כבר ${TEXT.he.num[n]}, זה מספיק`,back:'חזרה',say:'לשמוע שוב',again:'עוד פעם',next:'הבא'},
-en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',whoPlays:'Who is playing?',wipe:n=>`Clear the stars of the ${n.toLowerCase()}`,sure:'Tap again to clear',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
+en:{title:'Game Harbor',set:'Settings',snd:'Sounds',vce:'Voice',on:'on',off:'off',inst:'Install on this device',whoPlays:'Who is playing?',nameIt:'Name or nickname',nameOk:'Save',wipe:n=>`Clear the stars of the ${n.toLowerCase()}`,sure:'Tap again to clear',shut:'Close',noVoice:'This device has no English voice. Instructions appear as text at the top.',
  who:'Hebrew voice',device:'This device',own:n=>`Our recordings (${n} of ${PHRASES.length})`,mine:'Record our own voice (page in Hebrew)',more:'Record more or change (page in Hebrew)',
  num:['zero','one','two','three','four','five','six','seven','eight','nine','ten'],effort:['You worked hard, right to the end','You took your time and got there','You checked and solved it'],kept:['You tried again until it worked','It was hard and you kept trying','Every try helped you learn'],mission:'Away from the screen, together',off_:'Off we go',skip:'Not now',back_:'Back? Count together',tapEach:'Tap here once for each one',ready:'Done counting',fresh:'Count again',adultAsks:'Grown-up asks, child explains',childAsks:'Child asks, grown-up answers',talked:'We talked',another:'Another question',short:(a,d)=>`We reached ${TEXT.en.num[a]}. ${TEXT.en.num[d]} more to go`,enough:n=>`That is already ${TEXT.en.num[n]}`,back:'Back',say:'Hear again',again:'Play again',next:'Next'}};
 const t=()=>TEXT[S.lang];
