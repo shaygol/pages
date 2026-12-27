@@ -12,12 +12,14 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 | [tools/bit-register-analyzer.html](tools/bit-register-analyzer.html) | Tool | Bit register toggler with hex and decimal input, signed and unsigned modes, shifts, rotates, invert and byte swap |
 | [learning/network-arp-switching-sim.html](learning/network-arp-switching-sim.html) | Learning | Hebrew step-by-step simulations of ARP, flooding and MAC learning in one LAN, and of routing between two LANs, with the ARP, MAC and routing tables at every step. Addresses are invented. |
 | [learning/face2voice-guide/index.html](learning/face2voice-guide/index.html) | Learning | Hebrew study guide for a face-to-voice generative project: pipeline explorer, flow matching and classifier-free guidance simulation with computed answers, metric definitions, presentation Q&A. Includes `flow-matching-sim.html`, a standalone version of the simulation. |
+| [games/number-sail/index.html](games/number-sail/index.html) | Game | Hebrew and English counting game for small children, numbers 1 to 10. An installable PWA that works offline, so its manifest, service worker, icons and fonts sit beside the page. |
 
 ## Layout
 
 - `index.html`: landing page that links every page, grouped by topic.
 - `learning/`: explainers.
 - `tools/`: interactive utilities.
+- `games/`: games. Each one is an installable PWA in its own folder.
 - `examples/`: demos and prototypes. Created when the first one arrives.
 - `reference/`: cheat sheets. Created when the first one arrives.
 - `scripts/leak-check.sh`: the check CI runs on every push and pull request; `scripts/test-leak-check.sh` tests it.
