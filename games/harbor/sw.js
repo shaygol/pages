@@ -1,5 +1,5 @@
-const CACHE = 'harbor-v1';
-const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'main.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
+const CACHE = 'harbor-v2';
+const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'voice.js', 'main.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  const key = request.mode === 'navigate' ? './' : request;
+  const key = request.mode === 'navigate' && !request.url.includes('record.html') ? './' : request;
   const fresh = fetch(request, { cache: 'no-cache' }).then(async res => {
     if (res.ok && !res.redirected) await (await caches.open(CACHE)).put(key, res.clone());
     return res;

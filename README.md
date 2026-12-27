@@ -20,7 +20,8 @@ Live site (after GitHub Pages is enabled): https://shaygol.github.io/pages/
 - `learning/`: explainers.
 - `tools/`: interactive utilities.
 - `games/`: games. Each app is an installable PWA in its own folder.
-  - `games/harbor/`: `core.js` holds the stage, sound and common activities, `learn.js` the difficulty, hints and review dates, `art.js` the drawings, and each game has its own file. To add a game, write a file that calls `GAMES.push({...})` like `numbers.js`, then list it in `index.html` and in `FILES` in `sw.js`.
+  - `games/harbor/`: `core.js` holds the stage, sound and common activities, `learn.js` the difficulty, hints and review dates, `art.js` the drawings, `voice.js` recorded Hebrew speech, and each game has its own file. To add a game, write a file that calls `GAMES.push({...})` like `numbers.js`, then list it in `index.html` and in `FILES` in `sw.js`.
+  - `record.html` records a voice pack. An unlocked pack is loaded from a file in the settings. A locked one, saved as `voice/family.voice`, is offered in the settings and needs its password; never commit an unlocked pack.
 - `examples/`: demos and prototypes. Created when the first one arrives.
 - `reference/`: cheat sheets. Created when the first one arrives.
 - `scripts/leak-check.sh`: the check CI runs on every push and pull request; `scripts/test-leak-check.sh` tests it.
