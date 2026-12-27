@@ -1,0 +1,4 @@
+/* Words in three languages: a separate page in words/, so this entry is a card that opens it */
+GAMES.push({id:'words',href:'words/',text:()=>({name:S.lang=='he'?'מילים בשלוש שפות':'Words in three languages'}),
+ cover:()=>`<svg viewBox="0 0 400 510" preserveAspectRatio="xMidYMax meet"><g font-weight="600" font-style="normal" text-anchor="middle"><circle cx="110" cy="330" r="92" fill="#e8432e"/><text x="110" y="368" font-size="108" fill="#fff">א</text><circle cx="290" cy="270" r="84" fill="#2b8fd6"/><text x="290" y="306" font-size="100" fill="#fff">A</text><circle cx="200" cy="140" r="74" fill="#ffd23f"/><text x="200" y="174" font-size="92" fill="#26304f">Я</text></g><g fill="#fff" opacity=".55"><circle cx="76" cy="296" r="12"/><circle cx="262" cy="240" r="11"/><circle cx="176" cy="114" r="10"/></g></svg>`,
+ color:'#c9f0dd'});

@@ -4,7 +4,7 @@ const beast=id=>PROFILES.find(p=>p[0]==id)||PROFILES[0],beastName=id=>WORDS[beas
 const face=id=>`<svg viewBox="-60 -58 120 116">${WORDS[beast(id)[2]][2]()}</svg>`;
 function who(){$('wname').textContent=document.title=t().whoPlays;$('kids').innerHTML=PROFILES.map(([id,c])=>`<button data-kid="${id}" aria-label="${beastName(id)}" style="background:${c}">${face(id)}</button>`).join('')}
 function faces(){for(const b of document.querySelectorAll('.kid')){b.innerHTML=face(S.active);b.style.background=beast(S.active)[1];b.ariaLabel=t().whoPlays}}
-function hub(){faces();$('cards').style.setProperty(wide()?'--cols':'--rows',GAMES.length);$('cards').style.setProperty(wide()?'--rows':'--cols',1);$('hname').textContent=t().title;$('cards').innerHTML=GAMES.map(g=>`<button data-to="${g.id}" style="background:${g.color}"><b>${g.text().name}</b><i>${g.cover()}</i></button>`).join('');document.title=t().title}
+function hub(){faces();$('cards').style.setProperty(wide()?'--cols':'--rows',GAMES.length);$('cards').style.setProperty(wide()?'--rows':'--cols',1);$('hname').textContent=t().title;$('cards').innerHTML=GAMES.map(g=>`<button ${g.href?`data-href="${g.href}"`:`data-to="${g.id}"`} style="background:${g.color}"><b>${g.text().name}</b><i>${g.cover()}</i></button>`).join('');document.title=t().title}
 function menu(){faces();const p=!wide(),[c,r]=G.grid(p),m=$('river');$('ttl').textContent=document.title=G.text().name;$('menu').className='view'+(G.sky||G.calm?' sky':'');$('menu').style.background=G.calm||'';m.dir=G.sky&&S.lang=='he'?'rtl':'ltr';m.style.setProperty('--cols',c);m.style.setProperty('--rows',r);
  const d=doneList();m.innerHTML=G.keys().map((k,i)=>`<button data-to="${G.id}-${i+1}" aria-label="${G.label(k)}">${G.tile(k,d.includes(k))}</button>`).join('')}
 function stop(){run++;offs.forEach(f=>f());offs=[];clearInterval(hintT);hush();cur=null;stage.innerHTML=''}
@@ -12,7 +12,7 @@ async function sail(k,step=0){stop();tally=0;const r=run;size();for(let i=step;i
 function route(){stop();const[id,i]=location.hash.slice(1).split('-');G=GAMES.find(g=>g.id==id)||null;const k=G&&i?G.keys()[i-1]:null,ask=!G&&(id!='home'||!S.active);
  $('who').hidden=!ask;$('hub').hidden=!!G||ask;$('menu').hidden=!G||k!=null;$('play').hidden=k==null;if(ask)who();else if(!G)hub();else if(k==null)menu();else sail(k)}
 const to=(h,swap)=>swap?location.replace('#'+h):location.hash=h;
-document.addEventListener('click',e=>{const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();to('home');speak(beastName(S.active));return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
+document.addEventListener('click',e=>{const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();to('home');speak(beastName(S.active));return}const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
 $('up').onclick=()=>to('home',1);$('back').onclick=()=>to(G.id,1);$('say').onclick=()=>speak(line);$('again').onclick=()=>sail(cur.k);$('next').onclick=()=>to(`${G.id}-${at(after(cur.k))+1}`,1);
 addEventListener('hashchange',route);
 
