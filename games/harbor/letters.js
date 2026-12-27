@@ -2,7 +2,7 @@
 /* Letter Flight: a hot-air balloon for every letter, Hebrew or English by the chosen language */
 {
 const LT={he:{name:'טיסת האותיות',tile:k=>`האות ${nameOf(k)}`,
- names:{א:'אלף',ב:'בית',ג:'גימל',ד:'דלת',ה:'הא',ו:'וו',ז:'זין',ח:'חית',ט:'טית',י:'יוד',כ:'כף',ל:'למד',מ:'מם',נ:'נון',ס:'סמך',ע:'עין',פ:'פא',צ:'צדי',ק:'קוף',ר:'ריש',ש:'שין',ת:'תו'},
+ names:{א:'אָלֶף',ב:'בֵּית',ג:'גִּימֶל',ד:'דָּלֶת',ה:'הֵא',ו:'וָו',ז:'זַיִן',ח:'חֵית',ט:'טֵית',י:'יוֹד',כ:'כָּף',ל:'לָמֶד',מ:'מֵם',נ:'נוּן',ס:'סָמֶךְ',ע:'עַיִן',פ:'פֵּא',צ:'צָדִי',ק:'קוֹף',ר:'רֵישׁ',ש:'שִׁין',ת:'תָּו'},
  meet:(k,w)=>`${nameOf(k)}, כמו ${w}`,load:k=>`מה מתחיל באות ${nameOf(k)}?`,find:k=>`איפה ${nameOf(k)}? געו בכולן`,trace:k=>`כותבים ${nameOf(k)}`,hide:k=>`איפה מתחבאת ${nameOf(k)}?`,word:()=>'איזו אות חסרה?',mission:k=>pick([{act:`למצוא בבית משהו שמתחיל באות ${nameOf(k)}`,talk:`מי מהמשפחה או מהחברים מתחיל באות ${nameOf(k)}?`},{act:`לצייר ${nameOf(k)} גדולה באוויר עם כל היד`,talk:`על מה עוד בחדר כתובה האות ${nameOf(k)}?`},{act:`לכתוב ${nameOf(k)} באצבע על קמח או חול`,talk:`איזו מילה מצחיקה מתחילה באות ${nameOf(k)}?`}]),first:w=>`מה האות הראשונה של ${w}?`,
  look:['בכפנ','דר','החת','וזיג','סט','עצא','קר'],
  same:['אעה','בו','כחק','טת','סשצ']},
@@ -60,7 +60,7 @@ async function word(k){clear(k);const list=mix(mine(k).filter(x=>/^\p{L}{2,9}$/u
   yay();speak(x.w);all.forEach((g,i)=>i&&i<=n&&setTimeout(()=>kick(g,'hop'),i*70));kick(pic,'hop');await wait(2000);all.forEach(g=>go(g,{y:g.p.y-H},400).then(()=>g.remove()));await wait(420)}}
 
 const flying=(k,color,cargo='')=>`<svg class="bal" viewBox="-104 -132 208 272" preserveAspectRatio="xMidYMid meet">${envelope(color,glyph(k,'#fff',24,''))}${cargo}${basket}</svg>`;
-GAMES.push({id:'letters',key:()=>'letters-'+S.lang,text:txt,keys,name:nameOf,bg:k=>SKY[at(k)%7],others:k=>keys().filter(x=>x!=k),
+GAMES.push({id:'letters',key:()=>'letters-'+S.lang,text:txt,keys,name:nameOf,hello:k=>txt().meet(k,mine(k)[0].w),bg:k=>SKY[at(k)%7],others:k=>keys().filter(x=>x!=k),
  hero:k=>({tall:325,max:3,wide:360,art:`<g transform="translate(0 -134)">${envelope(cloth(k),glyph(k,'#fff',24,''))}${mine(k).slice(0,3).map((x,i)=>`<g transform="translate(${[0,-25,25][i]} 78) scale(.44)">${x.art()}</g>`).join('')}${basket}</g>`}),
  twins:k=>keys().filter(x=>x!=k&&txt().look.some(s=>s.includes(k)&&s.includes(x))),ask,
  rider:k=>`<g transform="scale(.62) translate(0 -132)">${envelope(cloth(k),glyph(k,'#fff',24,''))}${basket}</g>`,
