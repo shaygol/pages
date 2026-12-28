@@ -77,7 +77,7 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 @media(max-height:360px){#mission>div{gap:8px;padding:10px 18px}#tally{min-height:78px}#tally svg,#tally.big svg{width:44px;height:44px}.acts button{min-height:50px}}
 #set h3{margin:0;font-size:18px;font-weight:500}
 .pickv{display:grid;gap:8px}.pickv button{min-height:48px;border-radius:16px;background:#f3dfb8;padding:0 16px}.pickv button[aria-pressed=true]{background:var(--ink);color:#fff}
-#vrec{color:var(--ink);font-size:17px;min-height:44px;display:flex;align-items:center}
+#vrec,#rrec{color:var(--ink);font-size:17px;min-height:44px;display:flex;align-items:center}
 #who{background:var(--page)}
 #kids{flex:1;min-height:0;display:grid;grid-template:1fr/repeat(4,minmax(0,1fr));gap:6px}
 #kids button{min-height:0;display:grid;place-items:center;overflow:hidden}#kids svg{width:min(78%,60vh);max-height:88%}
