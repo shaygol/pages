@@ -760,12 +760,15 @@
     height: 20px;
     border-radius: 6px;
     background: var(--surface-2);
-    color: var(--muted);
-    font-size: 0.74rem;
+    color: var(--text);
+    font-size: 0.82rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .tab-btn[aria-selected="true"] .tab-num { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+  .story { margin: 8px 0 12px; max-width: 68ch; font-size: 1.02rem; }
+  details.math > summary { color: var(--muted); }
 
   /* Math */
   .m {
@@ -1072,6 +1075,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>The pipeline, end to end</h2>
+        <p class="story">Have you ever seen a photo of someone and imagined how they sound? That is what this system does. It does not know the person's real voice; it proposes a voice that fits the face.</p>
         <p class="muted small">Click a stage to see what goes in, what comes out and what is trained, then jump to the tab that explains it in depth.</p>
       </div>
 
@@ -1182,7 +1186,7 @@
         <li><button type="button" class="route-step" data-jump="preprocessing"><span class="route-num">1</span><span><strong>Data and encoding</strong><span class="route-sub">How a face and a voice become two 512-D vectors</span></span></button></li>
         <li><button type="button" class="route-step" data-jump="stage1"><span class="route-num">2</span><span><strong>Stage 1: face to voice</strong><span class="route-sub">Why regression is not enough, how Flow Matching learns, and a simulation</span></span></button></li>
         <li><button type="button" class="route-step" data-jump="stage23"><span class="route-num">3</span><span><strong>Stages 2–3: speech</strong><span class="route-sub">How YourTTS speaks in the sampled voice, and how it learns Hebrew</span></span></button></li>
-        <li><button type="button" class="route-step" data-jump="evaluation"><span class="route-num">4</span><span><strong>Evaluation and questions</strong><span class="route-sub">What is measured, against what, and questions worth being able to answer</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="evaluation"><span class="route-num">4</span><span><strong>Evaluation and questions</strong><span class="route-sub">What is measured, against what, and questions that come up</span></span></button></li>
       </ol>
     </div>
   </section>
@@ -1192,6 +1196,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>Preparing the data: from a video to two vectors</h2>
+        <p class="story">A computer does not learn from "a face" and "a voice" directly. Each is first turned into a list of 512 numbers, a kind of numeric calling card: one for the face and one for the voice.</p>
         <p class="muted small">Every face and voice vector is computed once and saved to disk. Stage 1 then trains on 512-D vectors, not on video and audio, and a full run takes minutes.</p>
       </div>
 
@@ -1264,8 +1269,7 @@
           <tbody>
             <tr><td data-label="Dataset">VoxCeleb2</td><td data-label="What is used">5,994 dev speakers, up to 10 clips each (one per video). The official 118 test speakers are kept for testing.</td><td data-label="Role">Face–voice pairs for training Stage 1 and for evaluating on unseen people. The official source no longer distributes it.</td></tr>
             <tr><td data-label="Dataset">LibriTTS-R</td><td data-label="What is used"><span class="nowrap">train-clean-100</span> only: 247 speakers. (The whole dataset's speaker file lists 2,484.)</td><td data-label="Role">A multi-speaker English anchor in the Stage 3 mixed batches, and English test sentences.</td></tr>
-            <tr><td data-label="Dataset">SASPEECH</td><td data-label="What is used">One speaker, 44.1 kHz converted to 16 kHz. About 4 hours with hand-checked transcripts, and about 26 more with automatic Whisper transcripts.</td><td data-label="Role">Teaching Hebrew and measuring CER. Training starts from the hand-checked part, because automatic transcription errors mix with G2P errors.</td></tr>
-            <tr><td data-label="Dataset">LRS3-TED</td><td data-label="What is used">May not be included: its official distribution is gone too.</td><td data-label="Role">Planned for a cross-dataset check. Without it, any comparison with Face-TTS's numbers is across datasets.</td></tr>
+            <tr><td data-label="Dataset">SASPEECH</td><td data-label="What is used">One speaker, 44.1 kHz converted to 16 kHz. About 4 hours with hand-checked transcripts, and about 26 more with automatic Whisper transcripts.</td><td data-label="Role">Teaching Hebrew and measuring CER. The final model was trained on the hand-checked part only, because automatic transcription errors mix with G2P errors.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1290,6 +1294,7 @@
     <div class="section-block">
       <div class="section-header">
         <h2>Why a generative model and not regression?</h2>
+        <p class="story">Suppose, as an illustration, that the same face could go with a high voice or a low one. A guesser asked for "the voice" who answers with the middle gives an answer that fits neither. So we do not want an average; we want to pick one of the options each time.</p>
         <p class="muted small">
           Several different voices fit the same face. Regression returns their average, which is nobody's voice. A generative model samples one of them each time.
           Switch between the three models and see where the samples land. This is a 2-D picture of a 512-D space.
@@ -1335,6 +1340,8 @@
             <button type="button" id="resampleBtn" class="action-btn">Sample 8 new voices</button>
             <button type="button" id="togglePathsBtn" class="action-btn" aria-pressed="true">Hide paths</button>
           </div>
+
+          <p id="regNote" class="small muted" hidden>Regression has nothing to resample and no path: the answer is always the same point, so both buttons are off.</p>
 
           <div id="modelExplain" class="panel-box" aria-live="polite"></div>
 
@@ -1412,8 +1419,8 @@
 
           <label class="sim-range-label" id="fmGammaWrap">
             <span class="sim-range-top"><span>CFG scale <span class="m">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
-            <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0">
-            <span class="small muted"><span class="m">w̃ = (1 + γ)·w(x, t | c) − γ·w(x, t | ∅)</span></span>
+            <input id="fmGamma" aria-describedby="fmGammaHint" type="range" min="0" max="8" step="0.5" value="0">
+            <span id="fmGammaHint" class="small muted"></span>
             <span class="small muted">Convention here: <span class="m">γ = 0</span> is a plain conditional model.</span>
           </label>
 
@@ -1435,7 +1442,7 @@
         <div class="panel-box">
           <h3>Metrics on the current samples</h3>
           <dl id="fmStats" class="sim-stats-dl" aria-live="polite"></dl>
-          <p class="small muted">"Coverage" is how many of the requested moon's 10 components (or all 20 without conditioning) got at least one sample. It is a simple measure of variety. Even perfect sampling from a 2-D Gaussian lands beyond 3 standard deviations about 1% of the time (<span class="m">e<sup>−4.5</sup> ≈ 1.1%</span>), so "off the data" never reaches zero.</p>
+          <p class="small muted">"Coverage" is how many of the requested moon's 10 components (or all 20 without conditioning) got at least one sample. It is a simple measure of variety. Even perfect sampling from a 2-D Gaussian lands beyond 3 standard deviations about 1% of the time, so "off the data" never reaches zero.</p>
         </div>
 
         <div class="panel-box">
@@ -1477,8 +1484,160 @@
         <p class="muted small">Three models take the same face vector <span class="m">c</span> and return a voice vector <span class="m">ê</span>. They share one network of the same size, so the only difference between them is how they learn.</p>
       </div>
 
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The main model: OT-CFM</h3>
+          <span class="badge badge-train">5–10 steps</span>
+        </div>
+        <p class="story">Picture a leaf dropped into a river: it does not jump to its destination, the current carries it there. Here the "leaf" is random noise, the destination is a voice, and the network learns the current. A different face makes a different current, and a different starting point leads to a different voice.</p>
+        <p class="concept-lead">Learn a velocity field that moves a point of noise to a voice vector, given a face. Training only ever sees straight lines between noise and voice. Sampling follows the field in a few steps.</p>
+
+        <ol class="steps" aria-label="One training step">
+          <li><strong>Draw</strong>a face with its voice, a point of noise and a random moment on the way between them</li>
+          <li><strong>Compute</strong>where that moment falls on the straight line from noise to voice</li>
+          <li><strong>The network predicts</strong>which way and how fast to move from there, while seeing the face</li>
+          <li><strong>Compare</strong>with the line's direction and correct the network</li>
+        </ol>
+
+        <p class="small"><strong>When a voice is requested:</strong> start from noise, take 5–10 small steps as the network directs, and arrive at a voice vector.</p>
+
+        <details class="math">
+          <summary>For the mathematically curious: the path, the loss and sampling</summary>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">The path from noise to voice</span>
+            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">The loss</span>
+            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
+          </div>
+        </div>
+        <p class="small">The target <span class="m">e − (1 − σ<sub>min</sub>)z</span> is simply the path's derivative with respect to <span class="m">τ</span>: the direction and speed of the straight line from <span class="m">z</span> to <span class="m">e</span>. It is constant along the whole line.</p>
+
+        <p class="small"><strong>Sampling:</strong> start from <span class="m">z</span>, take 5–10 Euler steps from <span class="m">τ = 0</span> to <span class="m">τ = 1</span>, and normalize: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
+
+        <div class="facts">
+          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
+          <div><span class="fact-k">Scaling of <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> before training</span></div>
+          <div><span class="fact-k">Minimum network width</span><span class="fact-v">512</span></div>
+        </div>
+        </details>
+
+        <details>
+          <summary>Why is the voice vector scaled up before training?</summary>
+          <p>A unit vector in 512 dimensions has coordinates of about 0.044, while the noise's coordinates are about 1. Without scaling, the voice is almost drowned in noise for most of the path. Scaling gives voice and noise the same size, and the normalization at the end of sampling undoes it. This is the project's choice, not the paper's. The DDPM uses it too.</p>
+        </details>
+        <details>
+          <summary>Why can the network not be narrow?</summary>
+          <p>The velocity contains <span class="m">−z</span>, a full 512-D copy of the input. A narrower network cannot pass it through, and training longer does not fix that. So the code refuses widths below 512, which limits the trade-off between depth and width within the 14M-parameter budget.</p>
+        </details>
+        <details>
+          <summary>Training used straight lines, so why are the sampling paths curved, and why is one step the same as regression?</summary>
+          <p>The field the network learns at a point <span class="m">x</span> is the average of the velocities of all the lines that pass through it at time <span class="m">τ</span>. Where many lines cross, the average points somewhere in between, so the path bends. The path would be straight only if each face had a single voice.</p>
+          <p>At <span class="m">τ = 0</span> the point is noise that does not depend on the voice, so the velocity is <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, and one Euler step lands on <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: the conditional mean. That is exactly what regression learns. So the number of steps is a trade-off between run time and the ability to move away from the mean. You can see both in the simulation above, with one step and with the velocity field shown.</p>
+        </details>
+        <details>
+          <summary>What does OT mean here, and what does it not mean?</summary>
+          <p>It means the conditional Optimal Transport path of Lipman et al.: for each pair <span class="m">(z, e)</span> the path is a straight line, and the mean and standard deviation change linearly in time. It is not the minibatch OT coupling of Tong et al., where noise is matched to voices inside a batch by solving a transport plan. Here pairs are drawn independently; the smarter coupling could be future work.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The comparison model: DDPM with DDIM sampling</h3>
+          <span class="badge badge-ft">20 or 50 steps</span>
+        </div>
+        <p class="story">Picture a photo slowly covered in TV "snow" until nothing is left. If you learn to remove a little snow at a time, you can start from snow alone and arrive at a new picture. Here the same is done with a voice.</p>
+        <p class="concept-lead">Add noise to the voice gradually on a fixed schedule, and train a network to undo it. To sample, start from pure noise and walk backwards.</p>
+
+        <details class="math">
+          <summary>For the mathematically curious: adding noise and what the network predicts</summary>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">Adding noise at time <span class="m">t</span></span>
+            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">What the network predicts</span>
+            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
+          </div>
+        </div>
+        <p class="small">The voice is recovered from the prediction: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. The schedule is the cosine schedule of Nichol and Dhariwal (2021) with <span class="m">T = 1000</span>. Sampling is DDIM with no added noise, so it is deterministic: the same starting noise always gives the same voice.</p>
+
+        <div class="callout-note">
+          <strong>Why predict <span class="m">v</span> and not the noise <span class="m">ε</span>?</strong> Predicting <span class="m">v</span> was proposed by Salimans and Ho (2022). Recovering the voice from <span class="m">ε̂</span> divides by <span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, and at the end of the cosine schedule <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. There, any prediction error is magnified about 20,000 times, exactly at the stage where the face has to decide which voice comes out. With <span class="m">v</span> there is no such division.
+        </div>
+        </details>
+
+        <details>
+          <summary>How does denoising relate to the score?</summary>
+          <p>The score is <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: the direction in which the density of noisy voices rises fastest. By Tweedie's formula, the best prediction of the noise is <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. So a network that learns to denoise is learning the score, up to scale, and <span class="m">v</span> is a linear combination of the same quantities. The Flow Matching velocity field is also tied to the score by a closed formula; the identity is in "How the simulation is computed" above.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>The shared network: a residual MLP with FiLM</h3>
+          <span class="badge badge-io">About 14M parameters</span>
+        </div>
+        <p class="story">Think of the face as a set of tuning knobs: it does not go in as raw material, it changes how every layer of the network behaves.</p>
+        <p class="concept-lead">All three models use the same network, at almost the same size, so the comparison between them is fair. The face and the time do not enter as plain inputs; they modulate every block from the inside.</p>
+        <details class="math">
+          <summary>For the mathematically curious: the structure of the network</summary>
+<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
+cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
+6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
+      scale, shift = Linear(cond)
+out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
+        <div class="facts">
+          <div><span class="fact-k">Depth</span><span class="fact-v">6 blocks</span></div>
+          <div><span class="fact-k">Width</span><span class="fact-v">603 (CFM, DDPM), 614 (regression)</span></div>
+          <div><span class="fact-k">Parameters</span><span class="fact-v">13,989,395 vs 13,995,142</span></div>
+          <div><span class="fact-k">Time embedding</span><span class="fact-v">256: 128 frequencies × sin/cos</span></div>
+        </div>
+        <ul class="plain">
+          <li><strong>FiLM:</strong> the face and time produce a <span class="mono">scale</span> and a <span class="mono">shift</span> for every block. That projection and each block's last layer start at zero, so at the start of training every block is the identity.</li>
+          <li><strong>Matched size:</strong> regression has no time network and no "no face" vector, so its width is solved again to reach the same parameter count. The difference is 0.04%.</li>
+          <li><strong>Regression:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, with <span class="m">c</span> as both the input and the condition. The loss is squared Euclidean distance plus cosine distance. For two unit vectors <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, so the whole loss is <span class="m">3(1 − cos)</span>: one objective, not two.</li>
+        </ul>
+        </details>
+
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>Conditioning and Classifier-Free Guidance</h3>
+          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
+        </div>
+        <p class="story">It is like turning up the difference between "some voice" and "a voice that fits this face". Turn it up a little and the voice fits the face better. Turn it up too far and all the voices become alike.</p>
+        <p class="concept-lead">The same network learns both with a face and without one. At sampling time the difference between the two is exaggerated, so the face has more influence on the voice.</p>
+        <ul class="plain">
+          <li><strong>In training:</strong> one time in ten, the face is replaced by a learned "no face" vector. So one network learns both a conditional and an unconditional field. The DDPM uses the same mechanism, applied to the network's output.</li>
+          <li><strong>The cost:</strong> two network evaluations per step, and less variety as <span class="m">γ</span> grows. The sweep over <span class="m">γ</span> measures the trade-off between fitting the face and variety. The final evaluation uses <span class="m">γ = 0</span> and <span class="m">γ = 1</span>, at 10 steps for OT-CFM and 50 for DDPM.</li>
+          <li><strong>Convention:</strong> here <span class="m">γ = 0</span> is a plain conditional model. Some papers write <span class="m">w = 1 + γ</span>, where the matching value is 1.</li>
+        </ul>
+        <details class="math">
+          <summary>For the mathematically curious: the formula</summary>
+        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
+        </details>
+
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>How the weights are chosen</h3>
+          <span class="badge badge-io">By the samples, not by the loss</span>
+        </div>
+        <p class="concept-lead">In a generative model, a low loss does not mean good voices. Early in training the loss falls because the network learns the average flow from noise to voice, while its voices still ignore the face.</p>
+        <ul class="plain">
+          <li>At every evaluation one voice is sampled per validation clip, and the <span class="mono">margin</span> is computed: the cosine to the true voice minus the mean cosine to the other validation speakers' voices.</li>
+          <li>Any answer that ignores the face, the average voice included, scores a margin of zero. So it measures how much the face actually steers the voice.</li>
+          <li>The step with the highest margin on the validation speakers is kept, and results are reported on the test speakers. Averaged over speakers, it is exactly the "SECS gain over a random face" metric in tab 4.</li>
+        </ul>
+      </article>
       <details class="notation">
-        <summary>Notation</summary>
+        <summary>For the mathematically curious: notation</summary>
         <div class="table-wrap" role="region" tabindex="0" aria-label="Notation (scrollable)">
           <table class="ref">
             <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Note</th></tr></thead>
@@ -1498,138 +1657,6 @@
         </div>
       </details>
 
-      <article class="concept">
-        <div class="concept-head">
-          <h3>The main model: OT-CFM</h3>
-          <span class="badge badge-train">5–10 steps</span>
-        </div>
-        <p class="concept-lead">Learn a velocity field that moves a point of noise to a voice vector, given a face. Training only ever sees straight lines between noise and voice. Sampling follows the field in a few steps.</p>
-
-        <div class="eq-grid">
-          <div class="eq-item">
-            <span class="eq-label">The path from noise to voice</span>
-            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
-          </div>
-          <div class="eq-item">
-            <span class="eq-label">The loss</span>
-            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
-          </div>
-        </div>
-        <p class="small">The target <span class="m">e − (1 − σ<sub>min</sub>)z</span> is simply the path's derivative with respect to <span class="m">τ</span>: the direction and speed of the straight line from <span class="m">z</span> to <span class="m">e</span>. It is constant along the whole line.</p>
-
-        <ol class="steps" aria-label="One training step">
-          <li><strong>Draw</strong>a pair <span class="m">(c, e)</span>, noise <span class="m">z</span> and a time <span class="m">τ ~ U[0, 1]</span></li>
-          <li><strong>Compute</strong>the point <span class="m">e<sub>τ</sub></span> on the line</li>
-          <li><strong>The network predicts</strong>a velocity at <span class="m">e<sub>τ</sub></span>, given <span class="m">c</span></li>
-          <li><strong>Compare</strong>with the line's velocity and update the weights</li>
-        </ol>
-
-        <p class="small"><strong>Sampling:</strong> start from <span class="m">z</span>, take 5–10 Euler steps from <span class="m">τ = 0</span> to <span class="m">τ = 1</span>, and normalize: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
-
-        <div class="facts">
-          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
-          <div><span class="fact-k">Scaling of <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> before training</span></div>
-          <div><span class="fact-k">Minimum network width</span><span class="fact-v">512</span></div>
-        </div>
-
-        <details>
-          <summary>Why multiply <span class="m">e</span> by <span class="m">√512</span>?</summary>
-          <p>A unit vector in 512 dimensions has coordinates of about 0.044, while the noise's coordinates are about 1. Without scaling, the voice is almost drowned in noise for most of the path. Scaling gives voice and noise the same size, and the normalization at the end of sampling undoes it. This is the project's choice, not the paper's. The DDPM uses it too.</p>
-        </details>
-        <details>
-          <summary>Why must the network be at least 512 wide?</summary>
-          <p>The velocity contains <span class="m">−z</span>, a full 512-D copy of the input. A narrower network cannot pass it through, and training longer does not fix that. So the code refuses widths below 512, which limits the trade-off between depth and width within the 14M-parameter budget.</p>
-        </details>
-        <details>
-          <summary>Training used straight lines, so why are the sampling paths curved, and why is one step the same as regression?</summary>
-          <p>The field the network learns at a point <span class="m">x</span> is the average of the velocities of all the lines that pass through it at time <span class="m">τ</span>. Where many lines cross, the average points somewhere in between, so the path bends. The path would be straight only if each face had a single voice.</p>
-          <p>At <span class="m">τ = 0</span> the point is noise that does not depend on the voice, so the velocity is <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, and one Euler step lands on <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: the conditional mean. That is exactly what regression learns. So the number of steps is a trade-off between run time and the ability to move away from the mean. You can see both in the simulation above, with one step and with the velocity field shown.</p>
-        </details>
-        <details>
-          <summary>What does OT mean here, and what does it not mean?</summary>
-          <p>It means the conditional Optimal Transport path of Lipman et al.: for each pair <span class="m">(z, e)</span> the path is a straight line, and the mean and standard deviation change linearly in time. It is not the minibatch OT coupling of Tong et al., where noise is matched to voices inside a batch by solving a transport plan. Here pairs are drawn independently; the smarter coupling could be future work.</p>
-        </details>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>The comparison model: DDPM with DDIM sampling</h3>
-          <span class="badge badge-ft">20 or 50 steps</span>
-        </div>
-        <p class="concept-lead">Add noise to the voice gradually on a fixed schedule, and train a network to undo it. To sample, start from pure noise and walk backwards.</p>
-
-        <div class="eq-grid">
-          <div class="eq-item">
-            <span class="eq-label">Adding noise at time <span class="m">t</span></span>
-            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
-          </div>
-          <div class="eq-item">
-            <span class="eq-label">What the network predicts</span>
-            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
-          </div>
-        </div>
-        <p class="small">The voice is recovered from the prediction: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. The schedule is the cosine schedule of Nichol and Dhariwal (2021) with <span class="m">T = 1000</span>. Sampling is DDIM with no added noise, so it is deterministic: the same starting noise always gives the same voice.</p>
-
-        <div class="callout-warn">
-          <strong>A change from the preliminary report:</strong> the report describes a network that predicts the noise <span class="m">ε</span>. The project moved to predicting <span class="m">v</span> (Salimans and Ho, 2022). Recovering the voice from <span class="m">ε̂</span> divides by <span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, and at the end of the cosine schedule <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. There, any prediction error is magnified about 20,000 times, exactly at the stage where the face has to decide which voice comes out. With <span class="m">v</span> there is no such division.
-        </div>
-
-        <details>
-          <summary>How does denoising relate to the score?</summary>
-          <p>The score is <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: the direction in which the density of noisy voices rises fastest. By Tweedie's formula, the best prediction of the noise is <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. So a network that learns to denoise is learning the score, up to scale, and <span class="m">v</span> is a linear combination of the same quantities. The Flow Matching velocity field is also tied to the score by a closed formula; the identity is in "How the simulation is computed" above.</p>
-        </details>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>The shared network: a residual MLP with FiLM</h3>
-          <span class="badge badge-io">About 14M parameters</span>
-        </div>
-        <p class="concept-lead">All three models use the same network, at almost the same size, so the comparison between them is fair. The face and the time do not enter as plain inputs; they modulate every block from the inside.</p>
-<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
-cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
-6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
-      scale, shift = Linear(cond)
-out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
-        <div class="facts">
-          <div><span class="fact-k">Depth</span><span class="fact-v">6 blocks</span></div>
-          <div><span class="fact-k">Width</span><span class="fact-v">603 (CFM, DDPM), 614 (regression)</span></div>
-          <div><span class="fact-k">Parameters</span><span class="fact-v">13,989,395 vs 13,995,142</span></div>
-          <div><span class="fact-k">Time embedding</span><span class="fact-v">256: 128 frequencies × sin/cos</span></div>
-        </div>
-        <ul class="plain">
-          <li><strong>FiLM:</strong> the face and time produce a <span class="mono">scale</span> and a <span class="mono">shift</span> for every block. That projection and each block's last layer start at zero, so at the start of training every block is the identity.</li>
-          <li><strong>Matched size:</strong> regression has no time network and no "no face" vector, so its width is solved again to reach the same parameter count. The difference is 0.04%.</li>
-          <li><strong>Regression:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, with <span class="m">c</span> as both the input and the condition. The loss is squared Euclidean distance plus cosine distance. For two unit vectors <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, so the whole loss is <span class="m">3(1 − cos)</span>: one objective, not two.</li>
-        </ul>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>Conditioning and Classifier-Free Guidance</h3>
-          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
-        </div>
-        <p class="concept-lead">The same network learns both with a face and without one. At sampling time the difference between the two is exaggerated, so the face has more influence on the voice.</p>
-        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
-        <ul class="plain">
-          <li><strong>In training:</strong> with probability 0.1, <span class="m">c</span> is replaced by a learned "no face" vector. So one network learns both a conditional and an unconditional field. The DDPM uses the same mechanism, applied to the network's output.</li>
-          <li><strong>The cost:</strong> two network evaluations per step, and less variety as <span class="m">γ</span> grows. The sweep over <span class="m">γ</span> measures the trade-off between fitting the face and variety.</li>
-          <li><strong>Convention:</strong> here <span class="m">γ = 0</span> is a plain conditional model. Some papers write <span class="m">w = 1 + γ</span>, where the matching value is 1.</li>
-        </ul>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>How the weights are chosen</h3>
-          <span class="badge badge-io">By the samples, not by the loss</span>
-        </div>
-        <p class="concept-lead">In a generative model, a low loss does not mean good voices. Early in training the loss falls because the network learns the average flow from noise to voice, while its voices still ignore the face.</p>
-        <ul class="plain">
-          <li>At every evaluation one voice is sampled per validation clip, and the <span class="mono">margin</span> is computed: the cosine to the true voice minus the mean cosine to the other validation speakers' voices.</li>
-          <li>Any answer that ignores the face, the average voice included, scores a margin of zero. So it measures how much the face actually steers the voice.</li>
-          <li>The step with the highest margin on the validation speakers is kept, and results are reported on the test speakers. Averaged over speakers, it is exactly the "SECS gain over a random face" metric in tab 4.</li>
-        </ul>
-      </article>
     </div>
   </section>
   <!-- ==================== TAB 3: STAGES 2-3 ==================== -->
@@ -1637,6 +1664,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     <div class="section-block">
       <div class="section-header">
         <h2>Stages 2–3: how YourTTS speaks in the sampled voice, Hebrew included</h2>
+        <p class="story">How do you teach Hebrew from a dataset with a single speaker without everyone starting to sound like them? By letting the model change only what belongs to the language, not what belongs to the voice.</p>
         <p class="muted small">
           YourTTS takes text and a speaker vector and returns speech in that vector's voice. In English it is used as is. In Hebrew, SASPEECH has a single speaker, so only the language-related parts are trained, and everything tied to speaker identity stays frozen.
           Switch language to see what gets updated.
@@ -1672,26 +1700,36 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
         <div class="concept-head">
           <h3>VITS as a conditional VAE</h3>
         </div>
+        <p class="story">Think of two people describing the same recording: one heard it, the other only got the text. Training pushes the two descriptions to match, so that at run time the text alone is enough to produce speech.</p>
         <p class="concept-lead">In training, two encoders have to meet in the same latent space: one sees the recording, the other sees only the text. The decoder learns to turn that space into a waveform.</p>
+        <details class="math">
+          <summary>For the mathematically curious: the training objective and its three parts</summary>
         <div class="eq"><span class="m">log p(x | text) ≥ 𝔼<sub>q(z|x)</sub>[log p(x | z)] − KL( q(z | x) ‖ p(z | text) )</span></div>
         <ul class="plain">
           <li><strong><span class="m">q(z | x)</span>:</strong> the posterior encoder encodes the spectrogram of a real recording.</li>
           <li><strong><span class="m">p(x | z)</span>:</strong> the decoder, HiFi-GAN, turns <span class="m">z</span> into a waveform. It was originally trained with a reconstruction loss and an adversarial loss.</li>
           <li><strong><span class="m">p(z | text)</span>:</strong> the prior. The text encoder gives a Gaussian per symbol, the flow makes it more flexible, and the duration predictor decides how many frames each symbol takes.</li>
         </ul>
-        <p class="small"><strong>What this means for Hebrew:</strong> the decoder and the posterior encoder are frozen, so the reconstruction and adversarial losses have nothing to train and are switched off. What is left is the KL loss and the duration loss, which train only the text side. In other words: the decoder already knows how to turn <span class="m">z</span> into any speaker's voice, and only the text side is taught to reach the right <span class="m">z</span> when the text is Hebrew.</p>
+        </details>
+
+        <p class="small"><strong>What this means for Hebrew:</strong> the decoder and the posterior encoder are frozen, so the reconstruction and adversarial losses have nothing to train and are switched off. What is left is the KL loss and the duration loss, which train only the text side. In other words: the decoder already knows how to turn that representation into any speaker's voice, and only the text side is taught to reach the right representation when the text is Hebrew.</p>
       </article>
 
       <article class="concept">
         <div class="concept-head">
           <h3>Normalizing flows, and how they relate to Flow Matching</h3>
         </div>
+        <p class="story">It is a transformation you can run forwards and backwards without losing information, like a paper fold you can open again.</p>
         <p class="concept-lead">A flow is an invertible function. If you know the density on one side, you can compute it exactly on the other.</p>
+        <details class="math">
+          <summary>For the mathematically curious: the formula and the link to Stage 1</summary>
         <div class="eq"><span class="m">z<sub>p</sub> = f(z), &nbsp; log q(z) = log p(z<sub>p</sub>) + log |det ∂f/∂z|</span></div>
         <ul class="plain">
           <li>In VITS, <span class="m">f</span> is built from invertible layers, and lets the simple text prior (a Gaussian per symbol) describe a more complicated distribution. At inference it runs in reverse: from a sample of the prior to the space the decoder understands.</li>
           <li>Stage 1's Flow Matching also builds an invertible map from noise to data, but in continuous time: a velocity is learned by plain regression, with no determinant to compute and no restriction to invertible layers. Invertibility comes from solving the differential equation.</li>
         </ul>
+        </details>
+
       </article>
 
       <article class="concept">
@@ -1699,7 +1737,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
           <h3>Hebrew IPA symbols</h3>
           <span class="badge badge-ft">7 new rows</span>
         </div>
-        <p class="concept-lead">Hebrew text uses 31 IPA symbols. 23 already exist in YourTTS, and seven get a new embedding row, initialized from the closest trained symbol so that training does not start from scratch.</p>
+        <p class="concept-lead">Hebrew text uses 31 IPA symbols. That count includes punctuation marks. 23 already exist in YourTTS, one (<span class="ipa">j</span>) is rewritten as <span class="mono">y</span>, and seven get a new embedding row, initialized from the closest trained symbol so that training does not start from scratch.</p>
         <div class="table-wrap" role="region" tabindex="0" aria-label="New IPA symbols (scrollable)">
           <table class="ref">
             <thead><tr><th scope="col">Symbol</th><th scope="col">Initialized from</th><th scope="col">Why</th></tr></thead>
@@ -1735,45 +1773,8 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
   <section id="panel-evaluation" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-evaluation" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>Quantitative targets per stage</h2>
-        <p class="muted small">The targets set in the preliminary report for each stage.</p>
-      </div>
-
-      <div class="grid-3">
-        <article class="panel-box">
-          <h3>Stage 1: face to voice</h3>
-          <ul>
-            <li>Gender agreement between face and voice: at least <span class="mono">90%</span>.</li>
-            <li>Speaker similarity (SECS) at least <span class="mono">0.12</span> higher than with a random face.</li>
-            <li>5-way face–voice matching: at least <span class="mono">35%</span> (chance is <span class="mono">20%</span>).</li>
-            <li>The main model is more diverse than regression, and at least on par with DDIM, at 10 ODE steps or fewer.</li>
-          </ul>
-        </article>
-
-        <article class="panel-box">
-          <h3>Stage 2: English speech</h3>
-          <ul>
-            <li>YourTTS runs fully frozen on the sampled voice vectors.</li>
-            <li>Naturalness (UTMOS) of at least <span class="mono">3.5</span>.</li>
-            <li>Word error rate (Whisper WER) of at most <span class="mono">6%</span> on LibriTTS-R test sentences.</li>
-          </ul>
-        </article>
-
-        <article class="panel-box">
-          <h3>Stage 3: Hebrew and identity</h3>
-          <ul>
-            <li>Hebrew character error rate (SASPEECH CER) of at most <span class="mono">12%</span>.</li>
-            <li>English naturalness (UTMOS) drops by at most <span class="mono">0.15</span> after the joint training.</li>
-            <li>Speaker identity kept between English and Hebrew for the same voice vector (EN–HE SECS): at least <span class="mono">0.72</span>.</li>
-            <li>Gender agreement in Hebrew within <span class="mono">5%</span> of English.</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-
-    <div class="section-block">
-      <div class="section-header">
         <h2>How each metric is computed</h2>
+        <p class="story">How do you grade a guess that has no single right answer? Each metric asks a different question: how close the voice is to the real one, how much the face mattered, how varied the voices are and how clear the speech is.</p>
         <p class="muted small">Stage 1 metrics are computed directly on the vector <span class="m">ê</span>, before any speech is synthesized, so they are cheap and can run on every model and every sampler setting. Every score is computed per speaker first and then averaged over speakers, so a speaker with many clips does not weigh more.</p>
       </div>
 
@@ -1782,46 +1783,31 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
           <thead><tr><th scope="col">Metric</th><th scope="col">How it is computed</th><th scope="col">Chance / reference</th></tr></thead>
           <tbody>
             <tr><td data-label="Metric">SECS</td><td data-label="How it is computed">Cosine between <span class="m">ê</span> and the speaker's true voice vector.</td><td data-label="Chance / reference">An average voice alone already scores high, so this number is never reported on its own.</td></tr>
-            <tr><td data-label="Metric">Gain over a random face</td><td data-label="How it is computed">SECS minus the SECS of the voices the model produces for other people's faces, against the same true voice. Averaged over all other speakers, with no random draw.</td><td data-label="Chance / reference">0 for any answer that ignores the face. Target: at least 0.12.</td></tr>
+            <tr><td data-label="Metric">Gain over a random face</td><td data-label="How it is computed">SECS minus the SECS of the voices the model produces for other people's faces, against the same true voice. Averaged over all other speakers, with no random draw.</td><td data-label="Chance / reference">0 for any answer that ignores the face.</td></tr>
             <tr><td data-label="Metric">Same, within gender</td><td data-label="How it is computed">As above, but only against speakers of the same gender. The project's addition: does the model know more about the voice than its gender?</td><td data-label="Chance / reference">0</td></tr>
             <tr><td data-label="Metric">Top-1 / Top-5</td><td data-label="How it is computed">Rank all true voices in the split by closeness to <span class="m">ê</span>. A hit: the right voice is among the <span class="m">k</span> closest.</td><td data-label="Chance / reference"><span class="m">k / S</span>, with <span class="m">S</span> the number of speakers in the split</td></tr>
-            <tr><td data-label="Metric">5-way matching</td><td data-label="How it is computed">The right voice plus 4 random voices of other speakers: the probability that <span class="m">ê</span> is closest to the right one. Computed exactly from the rank, without drawing.</td><td data-label="Chance / reference">20%. Target: at least 35%.</td></tr>
+            <tr><td data-label="Metric">5-way matching</td><td data-label="How it is computed">The right voice plus 4 random voices of other speakers: the probability that <span class="m">ê</span> is closest to the right one. Computed exactly from the rank, without drawing.</td><td data-label="Chance / reference">20% by random guessing</td></tr>
             <tr><td data-label="Metric">Diversity</td><td data-label="How it is computed">Sample 8 voices per face: 1 minus the mean cosine between two different samples. Swept over <span class="m">γ ∈ {0, 1, 2, 4}</span> and plotted together with fit.</td><td data-label="Chance / reference">0 for regression. Scale: the diversity between real voices of different speakers.</td></tr>
-            <tr><td data-label="Metric">Gender agreement</td><td data-label="How it is computed">On audio: a gender classifier on the synthesized speech, against the gender of the face's owner. Reported separately by gender and age.</td><td data-label="Chance / reference">Target: at least 90%. In Hebrew: no more than 5% below English.</td></tr>
-            <tr><td data-label="Metric">WER / CER</td><td data-label="How it is computed">Whisper transcribes the synthesized speech, compared with the text. In Hebrew, errors caused by G2P are separated from acoustic errors.</td><td data-label="Chance / reference">WER at most 6% in English, CER at most 12% in Hebrew</td></tr>
-            <tr><td data-label="Metric">UTMOS</td><td data-label="How it is computed">A model that predicts a naturalness score (MOS). Not a human listening test.</td><td data-label="Chance / reference">At least 3.5 in English, and a drop of at most 0.15 after Hebrew fine-tuning</td></tr>
-            <tr><td data-label="Metric">EN–HE SECS</td><td data-label="How it is computed">Cosine between an English and a Hebrew sentence generated from the same <span class="m">ê</span>.</td><td data-label="Chance / reference">At least 0.72. This shows whether Hebrew kept the speaker or collapsed to the single speaker.</td></tr>
+            <tr><td data-label="Metric">Gender agreement</td><td data-label="How it is computed">On audio: a gender classifier on the synthesized speech, against the gender of the face's owner. Reported separately by gender and age.</td><td data-label="Chance / reference">About 50% by random guessing</td></tr>
+            <tr><td data-label="Metric">WER / CER</td><td data-label="How it is computed">Whisper transcribes the synthesized speech, compared with the text. In Hebrew, errors caused by G2P are separated from acoustic errors.</td><td data-label="Chance / reference">0% means every word or character was recognized correctly</td></tr>
+            <tr><td data-label="Metric">UTMOS</td><td data-label="How it is computed">A model that predicts a naturalness score (MOS). Not a human listening test.</td><td data-label="Chance / reference">A score on a scale of 1 to 5</td></tr>
+            <tr><td data-label="Metric">EN–HE SECS</td><td data-label="How it is computed">Cosine between an English and a Hebrew sentence generated from the same <span class="m">ê</span>.</td><td data-label="Chance / reference">This shows whether Hebrew kept the speaker or collapsed to the single speaker.</td></tr>
             <tr><td data-label="Metric">Listening test</td><td data-label="How it is computed">At least 8 listeners rate fit to age and gender, collapse to one voice, Hebrew stress and vowel errors, and accent leakage. It compares OT-CFM, regression, and YourTTS given the speaker's real voice.</td><td data-label="Chance / reference">The real voice is the reference ceiling</td></tr>
           </tbody>
         </table>
       </div>
 
-      <details>
-        <summary>Why 5-way matching cannot be compared with Face-TTS</summary>
-        <p>Face-TTS (Lee et al., ICASSP 2023) reports in its Table 2 38.0% in the row "Face-TTS, Face" and 48.6% in the row "Mel.+HiFi-GAN (Upper bound)", against 20% chance. Its test differs from ours in four ways, so the numbers do not belong side by side:</p>
-        <div class="table-wrap" role="region" tabindex="0" aria-label="Matching tests compared (scrollable)">
-          <table class="ref">
-            <thead><tr><th scope="col"></th><th scope="col">Face-TTS</th><th scope="col">This project</th></tr></thead>
-            <tbody>
-              <tr><td data-label="">Direction</td><td data-label="Face-TTS">One voice, five faces</td><td data-label="This project">One face, five voices</td></tr>
-              <tr><td data-label="">Input</td><td data-label="Face-TTS">Synthesized speech</td><td data-label="This project">The vector <span class="m">ê</span></td></tr>
-              <tr><td data-label="">Who chooses</td><td data-label="Face-TTS">A separate biometric model (Nagrani et al., 2018)</td><td data-label="This project">Cosine</td></tr>
-              <tr><td data-label="">Dataset</td><td data-label="Face-TTS">LRS3</td><td data-label="This project">VoxCeleb2</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
     </div>
 
     <div class="section-block">
       <div class="section-header">
-        <h2>Questions worth being able to answer</h2>
+        <h2>Questions that come up</h2>
         <p class="muted small">Design decisions and weak spots. Questions about OT, the curved paths and CFG are in tab 2, next to the explanation itself.</p>
       </div>
 
       <details>
         <summary>Why train Stage 1 in <span class="m">ℝ<sup>512</sup></span> and normalize to the sphere only at the end?</summary>
-        <p>Euclidean training in <span class="m">ℝ<sup>512</sup></span> with a final normalization (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) is simple and stable. The more exact alternative is Riemannian Flow Matching directly on the sphere. It is worth presenting the normalization as a deliberate engineering choice, and the Riemannian version as future work. The normalization also changes nothing downstream: YourTTS normalizes every speaker vector to length 1 itself.</p>
+        <p>Euclidean training in <span class="m">ℝ<sup>512</sup></span> with a final normalization (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) is simple and stable. The more exact alternative is Riemannian Flow Matching directly on the sphere. Normalizing at the end is an engineering compromise in favour of simplicity. The normalization also changes nothing downstream: YourTTS normalizes every speaker vector to length 1 itself.</p>
       </details>
 
       <details>
@@ -1839,24 +1825,20 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
         <p>The task is framed as sampling a plausible voice, not "recovering the real voice"; metrics are broken down by gender and age against a random baseline; weights are not released; images are deleted after running; and every output carries an AudioSeal watermark.</p>
       </details>
 
-      <details>
-        <summary>What if CFM does not beat DDIM or regression?</summary>
-        <p>The plan is to compare the three models and analyze the errors, even when the result is not the expected one. If the transfer to Hebrew shows accent leakage or speaker drift, each safeguard (freezing, mixed batches) is ablated on its own. It is worth stating in advance what would count as failure and which plot would show it.</p>
-      </details>
 
       <details>
         <summary>What is the gap between noisy interview audio and what YourTTS expects?</summary>
-        <p>Stage 1's targets come from H/ASP vectors of voices recorded with noise and on different channels, while YourTTS was trained on clean speech. The planned mitigations: silence trimming, averaging over recordings, normalization and, if needed, adding noise in training. Before the stages are chained, the produced vector is checked against the official code to be exactly what synthesis expects (norm, dimension, how it is extracted). The norm is already checked: YourTTS normalizes every speaker vector to length 1 itself, so a unit vector is a valid input and its scale does not matter (verified by synthesis).</p>
+        <p>Stage 1's targets come from H/ASP vectors of voices recorded with noise and on different channels, while YourTTS was trained on clean speech. What we do: silence trimming, averaging over recordings and normalization. No noise is added in training. Before the stages were chained, the produced vector was checked against the official code to be exactly what synthesis expects (norm, dimension, how it is extracted). On the norm: YourTTS normalizes every speaker vector to length 1 itself, so a unit vector is a valid input and its scale does not matter (verified by synthesis).</p>
       </details>
 
       <details>
-        <summary>The course rule in the project guidelines says no GANs. How does HiFi-GAN fit?</summary>
-        <p>The trained core is a generative model from the course (CFM, DDPM), and HiFi-GAN is a pretrained, frozen decoder at the end of the pipeline. Hebrew fine-tuning trains no discriminator and computes no adversarial loss, only KL and duration. The rule applies to the model being trained, not to a frozen pretrained decoder.</p>
+        <summary>HiFi-GAN has "GAN" in its name. Is a GAN trained here?</summary>
+        <p>No. The models that are trained are Flow Matching and diffusion. HiFi-GAN is a pretrained decoder that stays frozen at the end of the pipeline and turns the representation into a waveform. Hebrew fine-tuning trains no discriminator and computes no adversarial loss.</p>
       </details>
 
       <details>
         <summary>How do you make sure nothing leaks between training and test?</summary>
-        <p>The split is by speaker, not by sentence: test speakers never appear in training, and evaluation is on unseen speakers. The <span class="mono">speaker_id</span> field makes this possible, and the project's code checks that no speaker is in both training and test. Testing uses VoxCeleb2's official 118 test speakers. A subtle point: YourTTS's H/ASP voice encoder was itself trained on VoxCeleb2 dev, so it has "heard" the Stage 1 training speakers, but not the test speakers. If there is a cross-dataset test on LRS3, speaker overlap between it and VoxCeleb2 must be checked too.</p>
+        <p>The split is by speaker, not by sentence: test speakers never appear in training, and evaluation is on unseen speakers. The <span class="mono">speaker_id</span> field makes this possible, and the project's code checks that no speaker is in both training and test. Testing uses VoxCeleb2's official 118 test speakers. A subtle point: YourTTS's H/ASP voice encoder was itself trained on VoxCeleb2 dev, so it has "heard" the Stage 1 training speakers, but not the test speakers.</p>
       </details>
     </div>
   </section>
@@ -2148,6 +2130,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     const isReg = currentModel === "regression";
     togglePathsBtn.disabled = isReg;
     resampleBtn.disabled = isReg;
+    document.getElementById("regNote").hidden = !isReg;
 
     if (isReg) {
       ctx.beginPath();
@@ -2513,6 +2496,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     fm$("fmEta").disabled = p.sampler !== "sde";
     fm$("fmGammaWrap").style.opacity = p.cls === null ? 0.5 : 1;
     fm$("fmGamma").disabled = p.cls === null;
+    fm$("fmGammaHint").textContent = p.cls === null ? "To enable, first choose moon A or B under conditioning." : "0 means no boost. The higher it goes, the harder samples are pulled to the chosen moon.";
   }
 
   function fmRerun() { fmSyncLabels(); fmSimulate(); drawFlowSim(); }
@@ -2525,12 +2509,15 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     if (reduceMotion) { fm$("fmTview").value = 1; fmSyncLabels(); drawFlowSim(); return; }
     if (fmPlaying) return;
     fmPlaying = true;
+    const playBtn = fm$("fmPlay"), playLabel = playBtn.textContent;
+    playBtn.textContent = "Playing..."; playBtn.disabled = true;
     const t0 = performance.now(), D = 2500;
     const tick = now => {
       const r = Math.min(1, (now - t0) / D);
       fm$("fmTview").value = r.toFixed(2);
       fmSyncLabels(); drawFlowSim();
-      if (r < 1) requestAnimationFrame(tick); else fmPlaying = false;
+      if (r < 1) requestAnimationFrame(tick);
+      else { fmPlaying = false; playBtn.textContent = playLabel; playBtn.disabled = false; }
     };
     requestAnimationFrame(tick);
   });

@@ -17,6 +17,9 @@
     --primary-solid: #2563eb;
     --primary-soft: #eff6ff;
     --primary-border: #93c5fd;
+    --danger-bg: #fef2f2;
+    --danger-border: #dc2626;
+    --danger-text: #991b1b;
     --primary-text: #1e40af;
     --frozen-bg: #f0f9ff;
     --frozen-border: #0284c7;
@@ -52,6 +55,9 @@
       --primary-solid: #2563eb;
       --primary-soft: #172554;
       --primary-border: #3b82f6;
+      --danger-bg: #2d1215;
+      --danger-border: #f87171;
+      --danger-text: #fecaca;
       --primary-text: #dbeafe;
       --frozen-bg: #0c263b;
       --frozen-border: #38bdf8;
@@ -86,6 +92,9 @@
     --primary-solid: #2563eb;
     --primary-soft: #172554;
     --primary-border: #3b82f6;
+    --danger-bg: #2d1215;
+    --danger-border: #f87171;
+    --danger-text: #fecaca;
     --primary-text: #dbeafe;
     --frozen-bg: #0c263b;
     --frozen-border: #38bdf8;
@@ -454,7 +463,6 @@
 
   canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
 
-  .lab-controls { display: flex; flex-direction: column; gap: 14px; }
 
   .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -498,14 +506,9 @@
     border-radius: 10px;
   }
 
-  .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
 
   input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
 
-  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .stat-item { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; }
-  .stat-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
-  .stat-val { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* Embedded Flow Matching Sim */
   .sim-grid {
@@ -529,6 +532,7 @@
     background: var(--canvas-bg);
     border: 1px solid var(--border);
     margin: 0 auto;
+    max-width: 100%;
   }
 
   .sim-bar {
@@ -748,24 +752,33 @@
     text-decoration: none;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .lang-link:hover { border-color: var(--primary); background: var(--surface-2); }
+  .lang-link.is-off { gap: 7px; cursor: default; background: transparent; border-style: dashed; }
+  .lang-blur { filter: blur(1.6px); opacity: 0.6; user-select: none; }
+  .lang-soon { font-size: 0.78rem; color: var(--muted); }
+  .lang-link:not(.is-off):hover { border-color: var(--primary); background: var(--surface-2); }
   .kicker { font-size: 0.82rem; font-weight: 700; color: var(--primary); letter-spacing: 0.02em; }
   .ltr-title { direction: ltr; text-align: right; }
   .lede { color: var(--muted); font-size: 1.02rem; max-width: 62ch; margin: 0; }
 
-  .tab-num {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    color: var(--muted);
-    font-size: 0.74rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .tab-btn[aria-selected="true"] .tab-num { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+  .story { margin: 8px 0 12px; max-width: 68ch; font-size: 1.02rem; }
+  details.math > summary { color: var(--muted); }
+
+  /* From face to speech: the four representations */
+  .journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 44px; }
+  .journey li { position: relative; display: grid; grid-template-rows: 210px auto; gap: 10px; text-align: center; }
+  .journey li:not(:last-child)::after { content: "←"; position: absolute; top: 92px; inset-inline-end: -33px; font-size: 1.3rem; color: var(--muted); }
+  .journey-pic { display: grid; place-items: center; direction: ltr; }
+  .journey-pic svg { width: 100%; height: 100%; }
+  .journey-voice { color: var(--chart-2); }
+  .vec-row { display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr; }
+  .vec { display: grid; gap: 2px; padding: 4px 12px; position: relative; font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; line-height: 1.45; text-align: end; white-space: pre; }
+  .vec::before, .vec::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; border: 1.6px solid currentColor; }
+  .vec::before { left: 0; border-right: 0; }
+  .vec::after { right: 0; border-left: 0; }
+  .vec .dots { text-align: center; }
+  .vec-lab { display: grid; grid-template-columns: auto minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .vec-lab svg { width: 100%; height: auto; }
 
   /* Math */
   .m {
@@ -899,10 +912,9 @@
     white-space: nowrap;
   }
   ol.chain li:not(:last-child)::after { content: "←"; margin-inline-start: 8px; color: var(--muted); }
-  ol.chain li { display: inline-flex; align-items: center; }
 
   /* Reading route on the overview */
-  ol.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  ol.route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .route-step {
     width: 100%;
     height: 100%;
@@ -918,19 +930,7 @@
   }
   .route-step:hover { border-color: var(--primary); background: var(--surface-2); }
   .route-step strong { display: block; font-size: 0.94rem; }
-  .route-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; line-height: 1.45; }
-  .route-num {
-    flex: 0 0 auto;
-    display: inline-grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: var(--primary-soft);
-    color: var(--primary-text);
-    font-weight: 700;
-    font-size: 0.85rem;
-  }
+  .route-sub { display: block; font-size: 0.92rem; font-weight: 400; color: var(--muted); margin-top: 4px; line-height: 1.6; }
 
   /* Pipeline arrows */
   .pipe-arrow {
@@ -974,11 +974,6 @@
   .tts-side { display: flex; flex-direction: column; gap: 10px; }
 
   /* Canvas legend */
-  .legend-canvas { margin-top: 10px; justify-content: center; }
-  .dot-noise { background: #64748b; width: 8px; height: 8px; }
-  .dot-sample { background: #16a34a; }
-  .dot-mode { background: rgba(37, 99, 235, 0.12); border: 1.5px dashed rgba(37, 99, 235, 0.6); }
-  .dot-mean { background: #ef4444; }
 
   details.notation { background: var(--surface); }
   details.notation .table-wrap { margin-top: 10px; background: var(--bg); }
@@ -1006,11 +1001,17 @@
   }
 
   @media (max-width: 780px) {
-    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4, .eq-grid { grid-template-columns: 1fr; }
+    .lab-grid, .sim-grid, .detail-panel, .grid-2, .grid-3, .grid-4, .eq-grid { grid-template-columns: minmax(0, 1fr); }
     .pipeline-track { flex-direction: column; gap: 4px; }
     .pipeline-track .pipe-node { flex: 0 0 auto; flex-direction: row; align-items: center; }
     .pipe-arrow { align-self: flex-start; margin-inline-start: 22px; }
     .pipe-arrow::before { content: "↓"; }
+    .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; }
+    .journey li:nth-child(2)::after { content: none; }
+    .journey li:not(:last-child)::after { inset-inline-end: -31px; }
+    .vec-lab { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+    .vec-lab-text { grid-column: 1 / -1; }
+    .vec-lab svg text { font-size: 34px; }
   }
 
   @media (max-width: 600px) {
@@ -1025,8 +1026,190 @@
     .concept { padding: 16px; }
   }
 
+  /* Voice sphere (Stage 1) */
+  .vs {
+    --v1: #0f8f83; --v2: #b45309; --v3: #c0365a; --v4: #2563eb; --v5: #5b7c10; --v6: #8a3fb8;
+    --vs-noise: #64748b; --vs-ink: 15, 23, 42; --vs-glow: 37, 99, 235;
+    display: grid;
+    grid-template-columns: 292px minmax(0, 1fr);
+    grid-template-areas: "ctrl stage" "ctrl time" "ctrl res";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 28px;
+    row-gap: 12px;
+  }
+  :root[data-theme="dark"] .vs {
+    --v1: #4fd6c3; --v2: #f7b35c; --v3: #ff8fa6; --v4: #86b2ff; --v5: #bddb62; --v6: #d6a2f5;
+    --vs-noise: #94a3b8; --vs-ink: 203, 213, 225; --vs-glow: 96, 165, 250;
+  }
+  .vs-stage { grid-area: stage; min-width: 0; border-radius: var(--radius); }
+  .vs-stage:has(canvas:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .vs-stage canvas { display: block; width: 100%; height: 500px; touch-action: pan-y; cursor: grab; border-radius: var(--radius);
+    mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+  .vs-stage canvas:active { cursor: grabbing; }
+  .vs-ctrl { grid-area: ctrl; display: flex; flex-direction: column; gap: 20px; padding-top: 8px; }
+  .vs-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .vs-label { font-size: 0.88rem; font-weight: 600; margin: 0; }
+  .vs-hint { font-size: 0.84rem; color: var(--muted); margin: 0; line-height: 1.55; }
+  .vs-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .vs-face {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 4px 6px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 0.82rem; font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vs-face svg { width: 58px; height: 68px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .vs-face svg .mesh { opacity: 0.45; stroke-width: 1; }
+  .vs-face svg circle { fill: currentColor; stroke: none; }
+  .vs-face:hover { border-color: var(--primary); }
+  .vs-face[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); box-shadow: inset 0 0 0 1px var(--primary); }
+  .vs .seg-btn { flex: 1 1 auto; }
+  .vs-time { grid-area: time; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+  .vs-play { min-width: 128px; min-height: 44px; }
+  .vs-ends { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+  .vs-res { grid-area: res; display: flex; flex-direction: column; gap: 10px; }
+  .vs-say { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.5; min-height: 3em; text-wrap: pretty; }
+  .vs-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .vs-bars li { display: grid; grid-template-columns: 116px minmax(0, 1fr) 132px; gap: 12px; align-items: center; font-size: 0.86rem; }
+  .vs-name { display: flex; align-items: center; gap: 8px; }
+  .vs-dot { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.76rem; font-weight: 700; color: var(--bg); background: var(--c); }
+  .vs-dot.none { background: transparent; border: 1.5px dashed var(--vs-noise); }
+  .vs-track { position: relative; height: 10px; border-radius: 5px; background: var(--surface-2); }
+  .vs-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 5px; background: var(--c); }
+  .vs-goal { position: absolute; inset-block: -4px; width: 2px; background: var(--text); }
+  .vs-num { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .vs-num b { color: var(--text); }
+  @media (max-width: 960px) {
+    .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "time" "ctrl" "res"; grid-template-rows: none; }
+    .vs-ctrl { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .vs-stage canvas { height: min(100vw, 440px); }
+  }
+  @media (max-width: 480px) {
+    .vs-bars li { grid-template-columns: 108px minmax(0, 1fr) 44px; gap: 8px; }
+    .vs-num .goal-text { display: none; }
+    .vs-play { min-width: 96px; }
+  }
+  @media (pointer: coarse) { .vs-time input[type="range"] { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .vs-face { transition: none; } }
+
+  /* ---------- Infrastructure section (tab 5) ---------- */
+  .infra .concept > h3 { margin: 0; font-size: 1.12rem; }
+  .infra .mono { font-size: max(0.9em, 0.78rem); overflow-wrap: anywhere; }
+  .infra details h4 { margin: 16px 0 6px; font-size: 0.96rem; }
+  .infra details > ul.plain, .infra details > pre.code, .infra details > .table-wrap { margin-top: 10px; }
+  .infra details .table-wrap { background: var(--surface); }
+  .infra table.ref td:first-child { white-space: normal; }
+  .infra pre.code { direction: ltr; }
+  .infra pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .status-msg { margin: 0; max-width: none; padding: 10px 12px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.92rem; }
+  .status-msg[data-tone="ok"] { background: var(--train-bg); border-color: var(--train-border); color: var(--train-text); }
+  .status-msg[data-tone="warn"] { background: var(--ft-bg); border-color: var(--ft-border); color: var(--ft-text); }
+  .status-msg[data-tone="bad"] { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .badge-bad { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .term-label { margin: 0 0 4px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+  .infra .action-btn.btn-primary { background: var(--primary-solid); border-color: var(--primary-solid); color: #ffffff; }
+
+  /* Cluster map */
+  .map { display: flex; flex-direction: column; gap: 12px; }
+  .map-row-nodes { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .map-node {
+    flex: 1 1 180px;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    text-align: start;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .map-node:hover { border-color: var(--primary); }
+  .map-node[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+  .map-detail { background: var(--bg); }
+  .map-row-nodes .map-detail { flex: 1 1 100%; }
+
+  /* Job script, line by line */
+  .annot-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 14px; align-items: start; }
+  .annot-lines { list-style: none; margin: 0; padding: 6px; direction: ltr; background: var(--bg); border: 1px solid var(--border-soft); border-radius: 10px; }
+  .annot-lines button {
+    display: grid;
+    grid-template-columns: 1.9em minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    padding: 4px 8px;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .annot-lines button:hover { border-color: var(--border); }
+  .annot-lines button[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); font-weight: 700; }
+  .annot-lines .ln { color: var(--muted); font-weight: 400; }
+  .annot-lines .code-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .annot-info { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 10px; }
+  .annot-info p { margin: 0; font-size: 0.92rem; }
+  .annot-lines .annot-info { margin: 4px 0 8px; }
+
+  /* Queue simulator */
+  .qsim { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+  .qsim > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .qsim fieldset { border: 1px solid var(--border-soft); border-radius: 10px; margin: 0; min-width: 0; padding: 8px 14px 10px; background: var(--bg); font-size: 0.9rem; }
+  .qsim legend { font-size: 0.82rem; font-weight: 700; color: var(--muted); padding: 0 4px; }
+
+  /* Chained rounds */
+  .run-chain { display: flex; flex-direction: column; gap: 12px; }
+  .run-chain progress { width: min(260px, 100%); height: 14px; accent-color: var(--primary); }
+  .run-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.88rem; font-weight: 600; }
+  .run-rounds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .run-rounds:empty, .run-log:empty { display: none; }
+  .run-rounds li { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; }
+
+  /* Storage budget */
+  .budget, .budget-rows { display: flex; flex-direction: column; gap: 14px; }
+  .budget-row { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) minmax(0, 11em); align-items: center; gap: 4px 14px; }
+  .budget-row p { margin: 0; font-size: 0.9rem; }
+  .budget-row .budget-parts { grid-column: 2 / -1; font-size: 0.82rem; color: var(--muted); }
+  .budget-row .budget-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .budget-track { position: relative; display: flex; height: 20px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; }
+  .budget-track i { display: block; height: 100%; }
+  .seg-arch { background: var(--chart-2); }
+  .seg-data { background: var(--chart-1); }
+  .seg-env { background: var(--muted); }
+  .budget-track .budget-quota { position: absolute; top: -5px; height: 28px; inset-inline-start: calc(50 / 90 * 100%); width: 3px; background: var(--text); }
+  .legend-item > i { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
+  .legend-item > .budget-mark { width: 3px; height: 15px; background: var(--text); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 780px) {
+    .annot-grid, .qsim { grid-template-columns: minmax(0, 1fr); }
+    .map-node { flex-basis: 100%; }
+    .budget-row { grid-template-columns: minmax(0, 1fr); }
+    .budget-row .budget-parts { grid-column: auto; }
+  }
+  /* 44 px tap targets on touch screens and at phone width */
+  @media (max-width: 780px), (pointer: coarse) {
+    .annot-lines button, .infra .action-btn, .infra .seg-btn, .infra .sim-radio { min-height: 44px; }
+    .infra summary { min-height: 44px; padding-block: 8px; }
+  }
+
+  .limits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .limits li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .limits li > strong { font-size: 1.02rem; }
+  .limits li > span { font-size: 0.92rem; line-height: 1.55; color: var(--muted); }
+  ol.route li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (min-width: 601px) and (max-width: 900px) { .tabs-nav { gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tab-btn { flex: 0 0 auto; padding-inline: 7px; font-size: 0.84rem; gap: 5px; } }
+  @media (max-width: 960px) { .limits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .limits { grid-template-columns: minmax(0, 1fr); } }
+
   @media (prefers-reduced-motion: reduce) {
-    .pipe-node, .theme-toggle, .lang-link, .seg-btn, .action-btn, .tab-btn, .route-step { transition: none; }
+    .pipe-node, .theme-toggle, .lang-link, .seg-btn, .action-btn, .tab-btn, .route-step, .map-node, .annot-lines button { transition: none; }
   }
 </style>
 </head>
@@ -1037,10 +1220,11 @@
       <div class="header-text">
         <span class="kicker">מדריך לימוד</span>
         <h1 class="ltr-title">face2voice</h1>
-        <p class="lede">תמונת פנים וטקסט נכנסים, ודיבור יוצא באנגלית או בעברית בקול שמתאים לפנים. הדף מסביר איך כל חלק בנוי ולמה, עם סימולציה שאפשר לשחק בה.</p>
+        <p class="lede">תמונת פנים וטקסט נכנסים, ודיבור יוצא באנגלית או בעברית בקול שמתאים לפנים. הדף מסביר איך כל חלק בנוי ולמה, עם סימולציות שאפשר לשחק בהן.</p>
       </div>
       <div class="header-actions">
-        <a class="lang-link" href="en.html" lang="en" hreflang="en">English</a>
+        <!-- On hold until en.html catches up. Restore: <a class="lang-link" href="en.html" lang="en" hreflang="en">English</a> -->
+        <span class="lang-link is-off"><span class="lang-blur" lang="en">English</span><span class="lang-soon">בקרוב</span></span>
         <button type="button" id="themeToggle" class="theme-toggle" aria-label="החלף מצב תצוגה">
           <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
           <span id="themeLabel">מצב בהיר</span>
@@ -1052,19 +1236,22 @@
   <!-- 5-Tab Navigation -->
   <nav class="tabs-nav" role="tablist" aria-label="חלקי המדריך לפי שלבי הצנרת">
     <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
-      <span class="tab-num">0</span><span>מפת-על</span>
+      <span>מפת-על</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-preprocessing" aria-controls="panel-preprocessing" aria-selected="false" data-tab="preprocessing">
-      <span class="tab-num">1</span><span>נתונים וקידוד</span>
+      <span>הכנה: נתונים וקידוד</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage1" aria-controls="panel-stage1" aria-selected="false" data-tab="stage1">
-      <span class="tab-num">2</span><span>שלב 1: פנים לקול</span>
+      <span>שלב 1: פנים לקול</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-stage23" aria-controls="panel-stage23" aria-selected="false" data-tab="stage23">
-      <span class="tab-num">3</span><span>שלבים 2–3: דיבור</span>
+      <span>שלבים 2–3: דיבור</span>
     </button>
     <button type="button" class="tab-btn" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" data-tab="evaluation">
-      <span class="tab-num">4</span><span>הערכה ושאלות</span>
+      <span>הערכה ושאלות</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-infra" aria-controls="panel-infra" aria-selected="false" data-tab="infra">
+      <span>תשתית</span>
     </button>
   </nav>
 
@@ -1073,8 +1260,16 @@
     <div class="section-block">
       <div class="section-header">
         <h2>הצנרת המלאה מקצה לקצה</h2>
-        <p class="muted small">לחצו על שלב כדי לראות מה נכנס, מה יוצא ומה מאומן, ומשם עברו לטאב שמסביר אותו לעומק.</p>
+        <p class="story">ראיתם פעם תמונה של אדם ודמיינתם איך הקול שלו נשמע? זה מה שהמערכת כאן עושה. היא לא יודעת איך האדם באמת נשמע. היא לומדת <strong>התפלגות</strong> של קולות שמתאימים לפנים, ודוגמת מתוכה קול אחד.</p>
       </div>
+
+      <ol class="journey" aria-label="הייצוגים בדרך מפנים לדיבור">
+        <li><div class="journey-pic" id="jFace"></div><p class="small"><strong>תמונת פנים</strong><br>אדם בדוי</p></li>
+        <li><div class="journey-pic"><div class="vec-row" id="jC"></div></div><p class="small"><strong>וקטור פנים <span class="m">c</span></strong><br><span class="ltr">ArcFace</span> מקודד את התמונה</p></li>
+        <li><div class="journey-pic"><div class="vec-row" id="jE"></div></div><p class="small"><strong>וקטור קול <span class="m">ê</span></strong><br>נדגם בשלב 1, בהינתן <span class="m">c</span></p></li>
+        <li><div class="journey-pic journey-voice" id="jWave"></div><p class="small"><strong>גל קול</strong><br><span class="ltr">YourTTS</span> משמיע טקסט בקול <span class="m">ê</span></p></li>
+      </ol>
+      <p class="small muted">ערכי הווקטורים וגל הקול הם להמחשה. לכל שלב בצנרת: מה נכנס, מה יוצא ומה מאומן.</p>
 
       <div class="pipeline-track" role="group" aria-label="שלבי הצנרת">
         <button type="button" class="pipe-node" data-node="input" aria-pressed="false">
@@ -1136,7 +1331,7 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>ארבעה סוגי מודלים, בלי נוסחאות</h2>
+        <h2>ארבעה סוגי מודלים</h2>
         <p class="muted small">ארבע משפחות המודלים שמופיעות בפרויקט, ומה התפקיד של כל אחת.</p>
       </div>
 
@@ -1181,14 +1376,15 @@
 
     <div class="section-block">
       <div class="section-header">
-        <h2>סדר קריאה מומלץ</h2>
-        <p class="muted small">כל טאב בנוי על הקודם. מי שמכיר כבר מודלים גנרטיביים יכול לקפוץ ישר לטאב 2.</p>
+        <h2>הסיפור בקצרה</h2>
+        <p class="muted small">ההכנה באה לפני הכול: בלי הווקטורים שהיא מפיקה אין על מה לאמן. שלב 1 בוחר קול, ושלבים 2–3 מדברים בו, באנגלית ובעברית.</p>
       </div>
       <ol class="route">
-        <li><button type="button" class="route-step" data-jump="preprocessing"><span class="route-num">1</span><span><strong>נתונים וקידוד</strong><span class="route-sub">איך פנים וקול הופכים לשני וקטורים באורך 512</span></span></button></li>
-        <li><button type="button" class="route-step" data-jump="stage1"><span class="route-num">2</span><span><strong>שלב 1: פנים לקול</strong><span class="route-sub">למה רגרסיה לא מספיקה, איך <span class="ltr">Flow Matching</span> לומד, וסימולציה</span></span></button></li>
-        <li><button type="button" class="route-step" data-jump="stage23"><span class="route-num">3</span><span><strong>שלבים 2–3: דיבור</strong><span class="route-sub">איך <span class="ltr">YourTTS</span> מדבר בקול שנדגם, ואיך מלמדים אותו עברית</span></span></button></li>
-        <li><button type="button" class="route-step" data-jump="evaluation"><span class="route-num">4</span><span><strong>הערכה ושאלות</strong><span class="route-sub">מה מודדים, מול מה משווים, ושאלות שכדאי לדעת לענות עליהן</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="preprocessing" aria-labelledby="rt-preprocessing" aria-describedby="rs-preprocessing"><span><strong id="rt-preprocessing">הכנה: נתונים וקידוד</strong><span class="route-sub" id="rs-preprocessing">מסרטונים של אלפי דוברים בוחרים פריימים חזיתיים. רשתות קפואות מקודדות את הפנים לווקטור <span class="m">c</span> ואת הקול לווקטור <span class="m">e</span>. החלוקה לאימון ולבדיקה היא לפי דובר, כך שהמודל נבדק רק על אנשים שלא ראה.</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage1" aria-labelledby="rt-stage1" aria-describedby="rs-stage1"><span><strong id="rt-stage1">שלב 1: פנים לקול</strong><span class="route-sub" id="rs-stage1">לאותן פנים מתאימים כמה קולות, ורגרסיה מחזירה את הממוצע שלהם. <span class="ltr">OT-CFM</span> לומד במקום זה שדה מהירויות שמוביל רעש אל וקטור קול, בהינתן הפנים. משווים אותו ל-<span class="ltr">DDPM</span> ולרגרסיה על אותה רשת, ו-<span class="ltr">CFG</span> קובע כמה הפנים משפיעות.</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="stage23" aria-labelledby="rt-stage23" aria-describedby="rs-stage23"><span><strong id="rt-stage23">שלבים 2–3: דיבור</strong><span class="route-sub" id="rs-stage23"><span class="ltr">YourTTS</span> מקבל את <span class="m">ê</span> וטקסט ומפיק דיבור. באנגלית הוא קפוא. בעברית <span class="ltr">Phonikud</span> ממיר את הטקסט לפונמות, ומאמנים רק את החלקים שקשורים לשפה, כדי שהקולות לא יקרסו לדובר העברי היחיד. בסוף מוטבעת חותמת מים.</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="evaluation" aria-labelledby="rt-evaluation" aria-describedby="rs-evaluation"><span><strong id="rt-evaluation">הערכה ושאלות</strong><span class="route-sub" id="rs-evaluation">אין קול אחד נכון, ולכן שואלים כמה שאלות: האם הקול קרוב לאמיתי יותר מאשר קול שנוצר לפנים אחרות, כמה הדגימות מגוונות, והאם הדיבור מובן. כל מדד מוצג מול ערך ייחוס, כמו ניחוש מקרי.</span></span></button></li>
+        <li><button type="button" class="route-step" data-jump="infra" aria-labelledby="rt-infra" aria-describedby="rs-infra"><span><strong id="rt-infra">תשתית</strong><span class="route-sub" id="rs-infra">האימון רץ על אשכול מחשבים משותף: משימה אחת בכל פעם, 4 שעות לכל היותר ומקום מוגבל בדיסק. המגבלות האלה קבעו אילו נתונים נכנסו, ולמה עבודה ארוכה חייבת לדעת להמשיך מהמקום שבו נעצרה.</span></span></button></li>
       </ol>
     </div>
   </section>
@@ -1198,7 +1394,25 @@
     <div class="section-block">
       <div class="section-header">
         <h2>הכנת נתונים: מסרטון לשני וקטורים</h2>
+        <p class="story">מחשב לא משווה פנים או קולות ישירות. רשת מקודדת ממפה כל אחד מהם ל<strong>וקטור</strong> של 512 מספרים, שנקרא <span class="ltr">embedding</span>: <span class="m">c</span> לפנים ו-<span class="m">e</span> לקול. במרחב הזה דמיון הופך למשהו שאפשר למדוד, הזווית בין שני וקטורים.</p>
         <p class="muted small">כל וקטורי הפנים והקול מחושבים פעם אחת ונשמרים על הדיסק. כך שלב 1 מתאמן על וקטורים באורך 512 ולא על וידאו ואודיו, וריצה שלמה לוקחת דקות.</p>
+      </div>
+
+      <div class="panel-box">
+        <div class="vec-lab">
+          <div class="vec-row" id="vecCol"></div>
+          <svg id="vecCircle" viewBox="0 0 300 300" role="img" aria-label="שני וקטורים על מעגל היחידה, והזווית ביניהם"></svg>
+          <div class="vec-lab-text">
+            <h3>מה וקטור כזה אומר</h3>
+            <p class="small">לרכיב בודד אין בדרך כלל משמעות שאפשר לקרוא. המידע נמצא בכיוון של הווקטור כולו: שתי תמונות של אותו אדם אמורות לתת זווית קטנה, ותמונות של אנשים שונים זווית גדולה.</p>
+            <p class="small">את הקרבה מודדים ב<strong>קוסינוס</strong> של הזווית: 1 לאותו כיוון, 0 לכיוונים מאונכים. כל הווקטורים כאן באורך 1, ולכן רק הכיוון קובע.</p>
+            <label class="sim-range-label">
+              <span class="sim-range-top"><span>הזווית בין שני הווקטורים</span><span id="vecOut" class="mono" dir="ltr"></span></span>
+              <input id="vecAngle" type="range" min="0" max="180" step="1" value="25" class="ltr">
+            </label>
+            <p class="small muted">הציור בשני ממדים. במרחב של 512 ממדים, שני כיוונים אקראיים כמעט תמיד קרובים למאונכים.</p>
+          </div>
+        </div>
       </div>
 
       <div class="grid-3">
@@ -1252,7 +1466,7 @@
           <ul>
             <li>באנגלית אין המרה: ה-<span class="ltr">checkpoint</span> של <span class="ltr">YourTTS</span> קורא תווים גולמיים.</li>
             <li>התמלולים של <span class="ltr">SASPEECH</span> מגיעים עם ניקוד אוטומטי (<span class="ltr">Nakdimon</span>). מסירים אותו ו-<span class="ltr">Phonikud</span> מנקד מחדש, כי ההדגמה מקבלת עברית בלי ניקוד, ואימון והרצה צריכים לקבל אותו סוג קלט.</li>
-            <li>סימני <span class="ltr">IPA</span> שאין ב-<span class="ltr">YourTTS</span> מקבלים שורת הטמעה חדשה, שמאותחלת מהסמל המאומן הקרוב ביותר. הפירוט בטאב 3.</li>
+            <li>סימני <span class="ltr">IPA</span> שאין ב-<span class="ltr">YourTTS</span> מקבלים שורת הטמעה חדשה, שמאותחלת מהסמל המאומן הקרוב ביותר. הפירוט בטאב "שלבים 2–3: דיבור".</li>
           </ul>
         </article>
       </div>
@@ -1270,8 +1484,7 @@
           <tbody>
             <tr><td data-label="מאגר"><span class="ltr">VoxCeleb2</span></td><td data-label="מה בשימוש">5,994 דוברי <span class="ltr">dev</span>, עד 10 קליפים לכל דובר (אחד מכל סרטון). 118 דוברי <span class="ltr">test</span> הרשמיים נשארים לבדיקה.</td><td data-label="תפקיד">זוגות פנים-קול לאימון שלב 1 ולהערכה על אנשים שלא נראו. המקור הרשמי כבר לא מפיץ את המאגר.</td></tr>
             <tr><td data-label="מאגר"><span class="ltr">LibriTTS-R</span></td><td data-label="מה בשימוש">רק <span class="ltr nowrap">train-clean-100</span>: ‏247 דוברים. (בקובץ הדוברים של המאגר כולו רשומים 2,484.)</td><td data-label="תפקיד">עוגן אנגלי מרובה דוברים בבאצ'ים המעורבים של שלב 3, ומשפטי בדיקה לאנגלית.</td></tr>
-            <tr><td data-label="מאגר"><span class="ltr">SASPEECH</span></td><td data-label="מה בשימוש">דובר יחיד, <span class="ltr">44.1 kHz</span> שמומרים ל-<span class="ltr">16 kHz</span>. כ-4 שעות בתמלול שנבדק ידנית, ועוד כ-26 שעות בתמלול אוטומטי של <span class="ltr">Whisper</span>.</td><td data-label="תפקיד">לימוד עברית ובדיקת <span class="ltr">CER</span>. מתחילים מהחלק הידני, כי שגיאות תמלול אוטומטי מתערבבות בשגיאות ה-<span class="ltr">G2P</span>.</td></tr>
-            <tr><td data-label="מאגר"><span class="ltr">LRS3-TED</span></td><td data-label="מה בשימוש">ייתכן שלא ייכלל: גם ההפצה הרשמית שלו ירדה.</td><td data-label="תפקיד">תוכנן לבדיקה צולבת. בלעדיו, כל השוואה למספרים של <span class="ltr nowrap">Face-TTS</span> היא בין מאגרים שונים.</td></tr>
+            <tr><td data-label="מאגר"><span class="ltr">SASPEECH</span></td><td data-label="מה בשימוש">דובר יחיד, <span class="ltr">44.1 kHz</span> שמומרים ל-<span class="ltr">16 kHz</span>. כ-4 שעות בתמלול שנבדק ידנית, ועוד כ-26 שעות בתמלול אוטומטי של <span class="ltr">Whisper</span>.</td><td data-label="תפקיד">לימוד עברית ובדיקת <span class="ltr">CER</span>. המודל הסופי אומן רק על החלק שנבדק ידנית, כי שגיאות תמלול אוטומטי מתערבבות בשגיאות ה-<span class="ltr">G2P</span>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1294,69 +1507,68 @@
 
   <!-- ==================== TAB 3: STAGE 1 ==================== -->
   <section id="panel-stage1" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-stage1" hidden>
-    <div class="section-block">
+    <div class="section-block" id="voice-sphere">
       <div class="section-header">
         <h2>למה מודל גנרטיבי ולא רגרסיה?</h2>
-        <p class="muted small">
-          לאותה תמונת פנים מתאימים כמה קולות שונים. רגרסיה מחזירה את הממוצע שלהם, שהוא לא קול של אף אחד. מודל גנרטיבי דוגם קול אחד מתוכם בכל פעם.
-          החליפו בין שלושת המודלים וראו לאן הדגימות נוחתות. זו המחשה דו-ממדית של מרחב בן 512 ממדים.
-        </p>
-        <p class="callout-note">
-          ההמחשה הזו צוירה ביד כדי להסביר את הרעיון, והיא לא פלט של מודל. הסימולציה שמתחתיה מחושבת במדויק.
-        </p>
+        <p class="story">נניח, לשם ההמחשה, שאותן פנים יכולות להתאים גם לקול גבוה וגם לקול נמוך. מי שמתבקש לנחש "את הקול" ומחזיר את האמצע, נותן תשובה שלא מתאימה לאף אחד משניהם. לכן לא רוצים ממוצע, אלא לבחור בכל פעם אחת מהאפשרויות.</p>
+        <p class="muted">בחרו פנים ומודל, וראו לאן מגיעות מאות הגרלות. כל נקודה על הכדור היא וקטור קול, ואזור צבוע הוא קבוצה של קולות דומים.</p>
       </div>
-
-      <div class="lab-grid">
-        <div class="canvas-frame">
-          <canvas id="stage1Canvas" width="600" height="390" role="img" aria-label="הדמיה דו-ממדית של דגימת וקטורי קול מתוך מרחב קולות אפשריים עבור תמונת פנים אחת"></canvas>
-          <div class="legend legend-canvas" role="group" aria-label="מקרא ההמחשה">
-            <span class="legend-item"><span class="dot dot-noise" aria-hidden="true"></span>נקודת התחלה ברעש</span>
-            <span class="legend-item"><span class="dot dot-sample" aria-hidden="true"></span>קול שנדגם</span>
-            <span class="legend-item"><span class="dot dot-mode" aria-hidden="true"></span>אזור של קול אמיתי</span>
-            <span class="legend-item"><span class="dot dot-mean" aria-hidden="true"></span>הממוצע</span>
+      <div class="vs">
+        <div class="vs-stage"><canvas id="vsCv" tabindex="0" role="img" aria-label="ספירת הקולות. גררו כדי לסובב, או השתמשו בחצים במקלדת. התוצאה כתובה מתחת לציור."></canvas></div>
+        <div class="vs-time">
+          <button type="button" class="action-btn vs-play" id="vsPlay">הפעלה</button>
+          <div>
+            <input type="range" id="vsT" min="0" max="1000" value="1000" aria-label="התקדמות מהרעש אל הקול">
+            <div class="vs-ends" aria-hidden="true"><span>רעש</span><span>קול</span></div>
           </div>
         </div>
-
-        <div class="lab-controls">
-          <div class="seg-group" role="group" aria-label="בחירת מודל בשלב 1">
-            <button type="button" class="seg-btn" data-model="regression" aria-pressed="false">רגרסיה (<span class="ltr">MLP</span>)</button>
-            <button type="button" class="seg-btn" data-model="ddim" aria-pressed="false">דיפוזיה (<span class="ltr">DDIM</span>)</button>
-            <button type="button" class="seg-btn" data-model="cfm" aria-pressed="true"><span class="ltr">OT-CFM + CFG</span></button>
+        <div class="vs-ctrl">
+          <div class="vs-group" role="group" aria-labelledby="vsFacesL">
+            <p class="vs-label" id="vsFacesL">בחרו פנים</p>
+            <div class="vs-faces">
+              <button type="button" class="vs-face" data-vs-face="0" aria-pressed="true"><svg viewBox="0 0 58 68" aria-hidden="true"><path d="M29 5C43 5 50 16 49 31C48 48 39 62 29 62C19 62 10 48 9 31C8 16 15 5 29 5Z"/><path class="mesh" d="M20 28L38 28L29 39ZM29 39L22 49L36 49Z"/><circle cx="20" cy="28" r="2.1"/><circle cx="38" cy="28" r="2.1"/><circle cx="29" cy="39" r="2.1"/><circle cx="22" cy="49" r="2.1"/><circle cx="36" cy="49" r="2.1"/></svg><span>פנים א</span></button>
+              <button type="button" class="vs-face" data-vs-face="1" aria-pressed="false"><svg viewBox="0 0 58 68" aria-hidden="true"><path d="M29 7C45 7 53 18 52 32C51 50 42 60 29 60C16 60 7 50 6 32C5 18 13 7 29 7Z"/><path class="mesh" d="M18 30L40 30L29 40ZM29 40L20 47L38 47Z"/><circle cx="18" cy="30" r="2.1"/><circle cx="40" cy="30" r="2.1"/><circle cx="29" cy="40" r="2.1"/><circle cx="20" cy="47" r="2.1"/><circle cx="38" cy="47" r="2.1"/></svg><span>פנים ב</span></button>
+              <button type="button" class="vs-face" data-vs-face="2" aria-pressed="false"><svg viewBox="0 0 58 68" aria-hidden="true"><path d="M29 4C41 4 47 14 47 28C47 40 45 48 40 54C36 60 33 64 29 64C25 64 22 60 18 54C13 48 11 40 11 28C11 14 17 4 29 4Z"/><path class="mesh" d="M21 27L37 27L29 41ZM29 41L24 51L34 51Z"/><circle cx="21" cy="27" r="2.1"/><circle cx="37" cy="27" r="2.1"/><circle cx="29" cy="41" r="2.1"/><circle cx="24" cy="51" r="2.1"/><circle cx="34" cy="51" r="2.1"/></svg><span>פנים ג</span></button>
+            </div>
           </div>
-
-          <div id="cfgControl" class="control-box">
-            <div class="control-top">
-              <span id="cfgLabel">עוצמת הכוונה (<span class="ltr">CFG</span>, <span class="m">γ</span>)</span>
-              <span id="cfgOut" class="mono">1.0</span>
+          <div class="vs-group" role="group" aria-labelledby="vsModelL">
+            <p class="vs-label" id="vsModelL">איך מגיעים לקול</p>
+            <div class="seg-group">
+              <button type="button" class="seg-btn" data-vs-model="reg" aria-pressed="false">רגרסיה</button>
+              <button type="button" class="seg-btn" data-vs-model="ddim" aria-pressed="false"><span class="ltr">DDIM</span></button>
+              <button type="button" class="seg-btn" data-vs-model="cfm" aria-pressed="true"><span class="ltr">OT-CFM</span></button>
             </div>
-            <div class="seg-group" role="group" aria-labelledby="cfgLabel">
-              <button type="button" class="seg-btn mono" data-cfg="0" aria-pressed="false">0</button>
-              <button type="button" class="seg-btn mono" data-cfg="1" aria-pressed="true">1</button>
-              <button type="button" class="seg-btn mono" data-cfg="2" aria-pressed="false">2</button>
-              <button type="button" class="seg-btn mono" data-cfg="4" aria-pressed="false">4</button>
-            </div>
-            <div class="small muted">ערכים נמוכים נותנים יותר גיוון בין הקולות. ערכים גבוהים מושכים את הדגימות לקול שהכי מתאים לפנים. אלה הערכים של סריקת ה-<span class="ltr">CFG</span> בפרויקט: 0, 1, 2, 4.</div>
+            <p class="vs-hint" id="vsModelHint"></p>
           </div>
-
-          <div class="action-row">
-            <button type="button" id="resampleBtn" class="action-btn">דגום 8 קולות חדשים</button>
-            <button type="button" id="togglePathsBtn" class="action-btn" aria-pressed="true">הסתר מסלולים</button>
+          <div class="vs-group" role="group" aria-labelledby="vsGammaL">
+            <p class="vs-label" id="vsGammaL">עוצמת ההכוונה של הפנים (<span class="ltr">CFG, γ</span>)</p>
+            <div class="seg-group">
+              <button type="button" class="seg-btn mono" data-vs-gamma="0" aria-pressed="true">0</button>
+              <button type="button" class="seg-btn mono" data-vs-gamma="1" aria-pressed="false">1</button>
+              <button type="button" class="seg-btn mono" data-vs-gamma="2" aria-pressed="false">2</button>
+              <button type="button" class="seg-btn mono" data-vs-gamma="4" aria-pressed="false">4</button>
+            </div>
           </div>
-
-          <div id="modelExplain" class="panel-box" aria-live="polite"></div>
-
-          <div class="stat-row" aria-live="polite">
-            <div class="stat-item">
-              <span class="stat-label">צעדי דגימה בפרויקט</span>
-              <span id="statSteps" class="stat-val">5–10 צעדי Euler</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">גיוון בין 8 הדגימות</span>
-              <span id="statDiv" class="stat-val">מאוזן</span>
-            </div>
+          <div class="vs-group" role="group" aria-labelledby="vsStepsL">
+            <p class="vs-label" id="vsStepsL">מספר צעדים</p>
+            <div class="seg-group" id="vsSteps"></div>
           </div>
         </div>
+        <div class="vs-res">
+          <p class="vs-say" id="vsSay" aria-live="polite"></p>
+          <ul class="vs-bars" id="vsBars"></ul>
+          <div><button type="button" class="action-btn" id="vsAgain">הגרלה חדשה</button></div>
+        </div>
       </div>
+      <details>
+        <summary>מה בדיוק רואים כאן, ומה לא</summary>
+        <ul class="plain">
+          <li>כל נקודה היא הגרלה אחת. הנקודה עם הטבעת היא ההגרלה שהייתה הופכת לדיבור. בפסים, הקו האנכי מסמן את הסיכוי האמיתי של כל קול.</li>
+          <li>החישוב אמיתי ונעשה בדפדפן: להתפלגות פשוטה כזו יש נוסחה מדויקת לתחזית של המודל, ולכן אין כאן רשת מאומנת ואין מסלולים מצוירים מראש. הדגימה וההכוונה (<span class="ltr">CFG</span>) הן אותן נוסחאות כמו בקוד הפרויקט.</li>
+          <li>הפנים, ששת הקולות והסיכויים שלהם הומצאו לצורך ההסבר. בפרויקט הווקטורים הם באורך <span class="ltr">512</span> ולא <span class="ltr">3</span>, והקולות לא מסודרים בשישה אזורים נפרדים.</li>
+          <li>נסו <span class="ltr">OT-CFM</span> בצעד אחד: כל ההגרלות נופלות על אותה נקודה, בדיוק התשובה של הרגרסיה.</li>
+        </ul>
+      </details>
     </div>
 
     <div class="section-block" id="flow-sim-section">
@@ -1419,8 +1631,8 @@
 
           <label class="sim-range-label" id="fmGammaWrap">
             <span class="sim-range-top"><span>סקאלת CFG <span class="m">γ</span></span><span id="fmGammaOut" class="mono">0.0</span></span>
-            <input id="fmGamma" type="range" min="0" max="8" step="0.5" value="0" class="ltr">
-            <span class="small muted mono" style="text-align:left;">w̃ = (1+γ)·w(x,t|c) − γ·w(x,t|∅)</span>
+            <input id="fmGamma" aria-describedby="fmGammaHint" type="range" min="0" max="8" step="0.5" value="0" class="ltr">
+            <span id="fmGammaHint" class="small muted"></span>
             <span class="small muted">המוסכמה כאן: <span class="m">γ=0</span> הוא מודל מותנה רגיל.</span>
           </label>
 
@@ -1442,7 +1654,7 @@
         <div class="panel-box">
           <h3>מדדים על הדגימות הנוכחיות</h3>
           <dl id="fmStats" class="sim-stats-dl" aria-live="polite"></dl>
-          <p class="small muted">"כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת. זה מדד פשוט לגיוון. גם דגימה מושלמת מגאוסיאן דו-ממדי נמצאת מעל 3 סטיות תקן בכ-1% מהמקרים (<span class="m">e<sup>−4.5</sup> ≈ 1.1%</span>), ולכן "מחוץ לדאטה" לא יגיע לאפס.</p>
+          <p class="small muted">"כיסוי" הוא כמה מתוך 10 הרכיבים של הירח המבוקש (או 20 בלי התניה) קיבלו לפחות דגימה אחת. זה מדד פשוט לגיוון. גם דגימה מושלמת מגאוסיאן דו-ממדי נמצאת מעל 3 סטיות תקן בכ-1% מהמקרים, ולכן "מחוץ לדאטה" לא יגיע לאפס.</p>
         </div>
 
         <div class="panel-box">
@@ -1484,6 +1696,158 @@
         <p class="muted small">שלושה מודלים שמקבלים את אותו וקטור פנים <span class="m">c</span> ומחזירים וקטור קול <span class="m">ê</span>. הם חולקים רשת אחת באותו גודל, כך שההבדל ביניהם הוא רק שיטת הלמידה.</p>
       </div>
 
+      <article class="concept">
+        <div class="concept-head">
+          <h3>המודל הראשי: <span class="ltr">OT-CFM</span></h3>
+          <span class="badge badge-train">5–10 צעדים</span>
+        </div>
+        <p class="story">דמיינו עלה שנזרק לנהר: בכל נקודה הזרם אומר לו לאן לזוז ובאיזו מהירות. זה <strong>שדה מהירויות</strong>, והוא מה שהרשת לומדת. העלה הוא וקטור רעש אקראי, והזרם נושא אותו אל וקטור קול. וקטור הפנים <span class="m">c</span> קובע את הזרם: פנים אחרות יוצרות שדה אחר, ורעש התחלתי אחר מגיע לקול אחר.</p>
+        <p class="concept-lead">לומדים שדה מהירויות שמזיז נקודת רעש אל וקטור קול, בהינתן פנים. באימון רואים רק קווים ישרים בין רעש לקול. בדגימה הולכים לאורך השדה בכמה צעדים.</p>
+
+        <ol class="steps" aria-label="צעד אימון אחד">
+          <li><strong>מגרילים</strong>פנים עם הקול שלהן, נקודת רעש ורגע אקראי בדרך ביניהן</li>
+          <li><strong>מחשבים</strong>איפה נמצאים ברגע הזה על הקו הישר מהרעש לקול</li>
+          <li><strong>הרשת מנבאת</strong>לאן ובאיזו מהירות לזוז משם, כשהיא רואה את הפנים</li>
+          <li><strong>משווים</strong>לכיוון הקו ומתקנים את הרשת</li>
+        </ol>
+
+        <p class="small"><strong>כשמבקשים קול:</strong> מתחילים מרעש, הולכים 5–10 צעדים קטנים לפי מה שהרשת אומרת, ומגיעים לווקטור קול.</p>
+
+        <details class="math">
+          <summary>הנתיב, ההפסד והדגימה</summary>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">הנתיב בין רעש לקול</span>
+            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">ההפסד</span>
+            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
+          </div>
+        </div>
+        <p class="small">המטרה <span class="m">e − (1 − σ<sub>min</sub>)z</span> היא פשוט הנגזרת של הנתיב לפי <span class="m">τ</span>: הכיוון והמהירות של הקו הישר מ-<span class="m">z</span> אל <span class="m">e</span>. היא קבועה לאורך כל הקו.</p>
+
+        <p class="small"><strong>דגימה:</strong> מתחילים מ-<span class="m">z</span>, עושים 5–10 צעדי <span class="ltr">Euler</span> מ-<span class="m">τ = 0</span> עד <span class="m">τ = 1</span>, ומנרמלים: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
+
+        <div class="facts">
+          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
+          <div><span class="fact-k">הכפלת <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> לפני האימון</span></div>
+          <div><span class="fact-k">רוחב רשת מינימלי</span><span class="fact-v">512</span></div>
+        </div>
+        </details>
+
+        <details>
+          <summary>למה מגדילים את וקטור הקול לפני האימון?</summary>
+          <p>לווקטור יחידה ב-512 ממדים יש קואורדינטות של כ-0.044, ולרעש קואורדינטות בסדר גודל של 1. בלי הכפלה, הקול כמעט נבלע ברעש לאורך רוב הנתיב. ההכפלה נותנת לקול ולרעש אותו קנה מידה, והנרמול בסוף הדגימה מבטל אותה. זו בחירה של הפרויקט, לא של המאמר. היא משמשת גם ב-<span class="ltr">DDPM</span>.</p>
+        </details>
+        <details>
+          <summary>למה הרשת לא יכולה להיות צרה?</summary>
+          <p>המהירות כוללת את <span class="m">−z</span>, עותק מלא של הקלט באורך 512. רשת צרה יותר לא יכולה להעביר אותו דרכה, וזה לא נפתר באימון ארוך יותר. לכן הקוד מסרב לרוחב קטן מ-512, וזה מגביל את הבחירה בין עומק לרוחב בתקציב של 14 מיליון פרמטרים.</p>
+        </details>
+        <details>
+          <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
+          <p>השדה שהרשת לומדת בנקודה <span class="m">x</span> הוא הממוצע של המהירויות של כל הקווים שעוברים דרכה בזמן <span class="m">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. המסלול היה ישר רק אילו לכל פנים היה קול אחד.</p>
+          <p>ב-<span class="m">τ = 0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, וצעד <span class="ltr">Euler</span> אחד נוחת על <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: הממוצע המותנה. זה בדיוק מה שרגרסיה לומדת. לכן מספר הצעדים הוא פשרה בין זמן ריצה ליכולת להתרחק מהממוצע. רואים את שניהם בסימולציה למעלה, בצעד אחד ובשדה המהירות.</p>
+        </details>
+        <details>
+          <summary>מה פירוש <span class="ltr">OT</span> כאן, ומה הוא לא?</summary>
+          <p>הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של <span class="ltr">Lipman</span> ועמיתיו: לכל זוג <span class="m">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן. זה לא ה-<span class="ltr">minibatch OT coupling</span> של <span class="ltr">Tong</span> ועמיתיו, שבו מזווגים רעש לקולות בתוך באץ' לפי תכנון תחבורה. כאן הזוגות נבחרים בלי תלות, והזיווג החכם יכול להיות הרחבה עתידית.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>מודל ההשוואה: <span class="ltr">DDPM</span> עם דגימת <span class="ltr">DDIM</span></h3>
+          <span class="badge badge-ft">20 או 50 צעדים</span>
+        </div>
+        <p class="story">דמיינו תמונה שמכסים בהדרגה ב"שלג" של טלוויזיה עד שלא נשאר ממנה כלום. ה"שלג" הוא <strong>רעש גאוסי</strong>, והכיסוי ההדרגתי הוא התהליך הקדמי. הרשת לומדת את הכיוון ההפוך: להסיר קצת רעש בכל צעד. כאן עושים את זה לווקטור קול ולא לתמונה.</p>
+        <p class="concept-lead">מוסיפים לקול רעש בהדרגה לפי לוח זמנים קבוע, ומלמדים רשת לבטל אותו. בדגימה מתחילים מרעש טהור והולכים אחורה.</p>
+
+        <details class="math">
+          <summary>הוספת הרעש ומה הרשת מנבאת</summary>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <span class="eq-label">הוספת רעש בזמן <span class="m">t</span></span>
+            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
+          </div>
+          <div class="eq-item">
+            <span class="eq-label">מה הרשת מנבאת</span>
+            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
+          </div>
+        </div>
+        <p class="small">מהניבוי משחזרים את הקול: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. לוח הזמנים הוא <span class="ltr">cosine</span> של <span class="ltr">Nichol</span> ו-<span class="ltr">Dhariwal</span> (2021) עם <span class="m">T = 1000</span>. הדגימה היא <span class="ltr">DDIM</span> בלי רעש נוסף, כלומר דטרמיניסטית: אותו רעש התחלתי נותן תמיד אותו קול.</p>
+
+        <div class="callout-note">
+          <strong>למה לנבא <span class="m">v</span> ולא את הרעש <span class="m">ε</span>?</strong> ניבוי <span class="m">v</span> הוצע על ידי <span class="ltr">Salimans</span> ו-<span class="ltr">Ho</span> (2022). שחזור הקול מ-<span class="m">ε̂</span> מחלק ב-<span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, ובסוף לוח ה-<span class="ltr">cosine</span> <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. שם כל שגיאה בניבוי מוגדלת פי כ-20,000, בדיוק בשלב שבו הפנים צריכות לקבוע איזה קול ייצא. עם <span class="m">v</span> אין חלוקה כזו.
+        </div>
+        </details>
+
+        <details>
+          <summary>מה הקשר בין ניקוי רעש ל-<span class="ltr">score</span>?</summary>
+          <p>ה-<span class="ltr">score</span> הוא <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: הכיוון שבו הצפיפות של הקולות הרועשים עולה הכי מהר. לפי נוסחת <span class="ltr">Tweedie</span>, הניבוי הטוב ביותר של הרעש הוא <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. כלומר רשת שלומדת לנקות רעש לומדת בעצם את ה-<span class="ltr">score</span>, עד כדי סקאלה, ו-<span class="m">v</span> הוא צירוף ליניארי של אותם גדלים. גם שדה המהירות של <span class="ltr">Flow Matching</span> קשור ל-<span class="ltr">score</span> בנוסחה סגורה. הזהות מופיעה ב"איך הסימולציה מחושבת" למעלה.</p>
+        </details>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>הרשת המשותפת: <span class="ltr">Residual MLP</span> עם <span class="ltr">FiLM</span></h3>
+          <span class="badge badge-io">כ-14 מיליון פרמטרים</span>
+        </div>
+        <p class="story">הפנים מכווננות את הרשת מבפנים. מווקטור הפנים ומהזמן מחושבים בכל בלוק שני וקטורים, <strong>הגברה</strong> (<span class="ltr">scale</span>) ו<strong>הזזה</strong> (<span class="ltr">shift</span>), שמשנים את הערכים שעוברים בו. לשיטה הזו קוראים <span class="ltr">FiLM</span>.</p>
+        <p class="concept-lead">שלושת המודלים משתמשים באותה רשת, בגודל כמעט זהה, כדי שההשוואה ביניהם תהיה הוגנת. הפנים והזמן לא נכנסים כקלט רגיל אלא משנים כל בלוק מבפנים.</p>
+        <details class="math">
+          <summary>מבנה הרשת</summary>
+<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
+cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
+6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
+      scale, shift = Linear(cond)
+out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
+        <div class="facts">
+          <div><span class="fact-k">עומק</span><span class="fact-v">6 בלוקים</span></div>
+          <div><span class="fact-k">רוחב</span><span class="fact-v">603 (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), 614 (רגרסיה)</span></div>
+          <div><span class="fact-k">פרמטרים</span><span class="fact-v">13,989,395 מול 13,995,142</span></div>
+          <div><span class="fact-k">הטמעת זמן</span><span class="fact-v">256: ‏128 תדרים × <span class="ltr">sin/cos</span></span></div>
+        </div>
+        <ul class="plain">
+          <li><strong><span class="ltr">FiLM</span>:</strong> מהפנים והזמן מחושבים <span class="mono">scale</span> ו-<span class="mono">shift</span> לכל בלוק. ההטלה הזו והשכבה האחרונה של כל בלוק מאותחלות באפס, כך שבתחילת האימון כל בלוק הוא פונקציית הזהות.</li>
+          <li><strong>התאמת גודל:</strong> לרגרסיה אין רשת זמן ואין וקטור "אין פנים", אז הרוחב שלה מחושב מחדש כדי להגיע לאותו מספר פרמטרים. ההפרש הוא 0.04%.</li>
+          <li><strong>הרגרסיה:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, כש-<span class="m">c</span> הוא גם הקלט וגם ההתניה. ההפסד הוא מרחק אוקלידי בריבוע ועוד מרחק קוסינוס. לשני וקטורי יחידה <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, אז ההפסד כולו הוא <span class="m">3(1 − cos)</span>: מטרה אחת, לא שתיים.</li>
+        </ul>
+        </details>
+
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
+          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
+        </div>
+        <p class="story">הרשת נותנת שני חיזויים: אחד <strong>מותנה</strong> בפנים, "קול שמתאים לפנים האלה", ואחד <strong>לא מותנה</strong>, "קול כלשהו". ההבדל ביניהם הוא ההשפעה של הפנים, ו-<span class="m">γ</span> קובע כמה להגביר אותו. קצת הגברה מחזקת את ההתאמה לפנים, ויותר מדי גורמת לקולות להידמות זה לזה.</p>
+        <p class="concept-lead">אותה רשת לומדת גם עם פנים וגם בלעדיהן. בדגימה מגזימים את ההבדל בין השניים, כדי שהפנים ישפיעו יותר על הקול.</p>
+        <ul class="plain">
+          <li><strong>באימון:</strong> באחת מכל עשר פעמים מחליפים את הפנים בווקטור נלמד שמשמעותו "אין פנים". כך רשת אחת לומדת גם שדה מותנה וגם שדה לא מותנה. אותו מנגנון משמש גם ב-<span class="ltr">DDPM</span>, על פלט הרשת.</li>
+          <li><strong>המחיר:</strong> שתי הערכות רשת לכל צעד, וירידה בגיוון ככל ש-<span class="m">γ</span> גדל. הסריקה על <span class="m">γ</span> מודדת את הפשרה בין התאמה לפנים לבין גיוון. בהערכה הסופית משתמשים ב-<span class="m">γ = 0</span> וב-<span class="m">γ = 1</span>, עם 10 צעדים ל-<span class="ltr">OT-CFM</span> ו-50 ל-<span class="ltr">DDPM</span>.</li>
+          <li><strong>מוסכמה:</strong> כאן <span class="m">γ = 0</span> הוא מודל מותנה רגיל. בחלק מהספרות כותבים <span class="m">w = 1 + γ</span>, ואז הערך המקביל הוא 1.</li>
+        </ul>
+        <details class="math">
+          <summary>איך משלבים את שני החיזויים</summary>
+        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
+        </details>
+
+      </article>
+
+      <article class="concept">
+        <div class="concept-head">
+          <h3>איך בוחרים את המשקולות</h3>
+          <span class="badge badge-io">לפי הדגימות, לא לפי ההפסד</span>
+        </div>
+        <p class="concept-lead">במודל גנרטיבי, הפסד נמוך לא אומר שהקולות טובים. בתחילת האימון ההפסד יורד כי הרשת לומדת את הזרימה הממוצעת מרעש לקול, והקולות עדיין מתעלמים מהפנים.</p>
+        <ul class="plain">
+          <li>בכל הערכה דוגמים קול אחד לכל קליפ אימות, ומחשבים <span class="mono">margin</span>: הקוסינוס לקול הנכון, פחות הקוסינוס הממוצע לקולות של שאר דוברי האימות.</li>
+          <li>תשובה שמתעלמת מהפנים, כולל הקול הממוצע, מקבלת <span class="mono">margin</span> אפס. לכן הוא מודד כמה הפנים באמת מכוונות את הקול.</li>
+          <li>שומרים את הצעד עם ה-<span class="mono">margin</span> הגבוה ביותר על דוברי האימות, ומדווחים על דוברי הבדיקה. ממוצע על דוברים, זה בדיוק מדד ה-<span class="ltr">SECS</span> מעל פנים אקראיות שבטאב "הערכה ושאלות".</li>
+        </ul>
+      </article>
       <details class="notation">
         <summary>טבלת סימונים</summary>
         <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סימונים (ניתנת לגלילה)">
@@ -1505,138 +1869,6 @@
         </div>
       </details>
 
-      <article class="concept">
-        <div class="concept-head">
-          <h3>המודל הראשי: <span class="ltr">OT-CFM</span></h3>
-          <span class="badge badge-train">5–10 צעדים</span>
-        </div>
-        <p class="concept-lead">לומדים שדה מהירויות שמזיז נקודת רעש אל וקטור קול, בהינתן פנים. באימון רואים רק קווים ישרים בין רעש לקול. בדגימה הולכים לאורך השדה בכמה צעדים.</p>
-
-        <div class="eq-grid">
-          <div class="eq-item">
-            <span class="eq-label">הנתיב בין רעש לקול</span>
-            <div class="eq"><span class="m">e<sub>τ</sub> = (1 − (1 − σ<sub>min</sub>)τ)·z + τ·e</span></div>
-          </div>
-          <div class="eq-item">
-            <span class="eq-label">ההפסד</span>
-            <div class="eq"><span class="m">ℒ = 𝔼 ‖ w<sub>ψ</sub>(e<sub>τ</sub>, τ | c) − (e − (1 − σ<sub>min</sub>)z) ‖<sup>2</sup></span></div>
-          </div>
-        </div>
-        <p class="small">המטרה <span class="m">e − (1 − σ<sub>min</sub>)z</span> היא פשוט הנגזרת של הנתיב לפי <span class="m">τ</span>: הכיוון והמהירות של הקו הישר מ-<span class="m">z</span> אל <span class="m">e</span>. היא קבועה לאורך כל הקו.</p>
-
-        <ol class="steps" aria-label="צעד אימון אחד">
-          <li><strong>מגרילים</strong>זוג <span class="m">(c, e)</span>, רעש <span class="m">z</span> וזמן <span class="m">τ ~ U[0, 1]</span></li>
-          <li><strong>מחשבים</strong>את הנקודה <span class="m">e<sub>τ</sub></span> על הקו</li>
-          <li><strong>הרשת מנבאת</strong>מהירות ב-<span class="m">e<sub>τ</sub></span>, בהינתן <span class="m">c</span></li>
-          <li><strong>משווים</strong>למהירות הקו ומעדכנים את המשקולות</li>
-        </ol>
-
-        <p class="small"><strong>דגימה:</strong> מתחילים מ-<span class="m">z</span>, עושים 5–10 צעדי <span class="ltr">Euler</span> מ-<span class="m">τ = 0</span> עד <span class="m">τ = 1</span>, ומנרמלים: <span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>.</p>
-
-        <div class="facts">
-          <div><span class="fact-k"><span class="m">σ<sub>min</sub></span></span><span class="fact-v"><span class="m">10<sup>−4</sup></span></span></div>
-          <div><span class="fact-k">הכפלת <span class="m">e</span></span><span class="fact-v"><span class="m">√512 ≈ 22.6</span> לפני האימון</span></div>
-          <div><span class="fact-k">רוחב רשת מינימלי</span><span class="fact-v">512</span></div>
-        </div>
-
-        <details>
-          <summary>למה מכפילים את <span class="m">e</span> ב-<span class="m">√512</span>?</summary>
-          <p>לווקטור יחידה ב-512 ממדים יש קואורדינטות של כ-0.044, ולרעש קואורדינטות בסדר גודל של 1. בלי הכפלה, הקול כמעט נבלע ברעש לאורך רוב הנתיב. ההכפלה נותנת לקול ולרעש אותו קנה מידה, והנרמול בסוף הדגימה מבטל אותה. זו בחירה של הפרויקט, לא של המאמר. היא משמשת גם ב-<span class="ltr">DDPM</span>.</p>
-        </details>
-        <details>
-          <summary>למה הרשת חייבת להיות ברוחב 512 לפחות?</summary>
-          <p>המהירות כוללת את <span class="m">−z</span>, עותק מלא של הקלט באורך 512. רשת צרה יותר לא יכולה להעביר אותו דרכה, וזה לא נפתר באימון ארוך יותר. לכן הקוד מסרב לרוחב קטן מ-512, וזה מגביל את הבחירה בין עומק לרוחב בתקציב של 14 מיליון פרמטרים.</p>
-        </details>
-        <details>
-          <summary>אימנו על קווים ישרים, אז למה מסלולי הדגימה עקומים, ולמה צעד אחד שקול לרגרסיה?</summary>
-          <p>השדה שהרשת לומדת בנקודה <span class="m">x</span> הוא הממוצע של המהירויות של כל הקווים שעוברים דרכה בזמן <span class="m">τ</span>. איפה שקווים רבים נחתכים, הממוצע מצביע לכיוון ביניים, ולכן המסלול מתעקם. המסלול היה ישר רק אילו לכל פנים היה קול אחד.</p>
-          <p>ב-<span class="m">τ = 0</span> הנקודה היא רעש שלא תלוי בקול, אז המהירות היא <span class="m">𝔼[e | c] − (1 − σ<sub>min</sub>)z</span>, וצעד <span class="ltr">Euler</span> אחד נוחת על <span class="m">𝔼[e | c] + σ<sub>min</sub>z</span>: הממוצע המותנה. זה בדיוק מה שרגרסיה לומדת. לכן מספר הצעדים הוא פשרה בין זמן ריצה ליכולת להתרחק מהממוצע. רואים את שניהם בסימולציה למעלה, בצעד אחד ובשדה המהירות.</p>
-        </details>
-        <details>
-          <summary>מה פירוש <span class="ltr">OT</span> כאן, ומה הוא לא?</summary>
-          <p>הכוונה לנתיב ה-<span class="ltr">Optimal Transport</span> המותנה של <span class="ltr">Lipman</span> ועמיתיו: לכל זוג <span class="m">(z, e)</span> הנתיב הוא קו ישר, והממוצע וסטיית התקן משתנים ליניארית בזמן. זה לא ה-<span class="ltr">minibatch OT coupling</span> של <span class="ltr">Tong</span> ועמיתיו, שבו מזווגים רעש לקולות בתוך באץ' לפי תכנון תחבורה. כאן הזוגות נבחרים בלי תלות, והזיווג החכם יכול להיות הרחבה עתידית.</p>
-        </details>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>מודל ההשוואה: <span class="ltr">DDPM</span> עם דגימת <span class="ltr">DDIM</span></h3>
-          <span class="badge badge-ft">20 או 50 צעדים</span>
-        </div>
-        <p class="concept-lead">מוסיפים לקול רעש בהדרגה לפי לוח זמנים קבוע, ומלמדים רשת לבטל אותו. בדגימה מתחילים מרעש טהור והולכים אחורה.</p>
-
-        <div class="eq-grid">
-          <div class="eq-item">
-            <span class="eq-label">הוספת רעש בזמן <span class="m">t</span></span>
-            <div class="eq"><span class="m">e<sub>t</sub> = √<span class="rad">ᾱ<sub>t</sub></span>·e + √<span class="rad">1 − ᾱ<sub>t</sub></span>·ε</span></div>
-          </div>
-          <div class="eq-item">
-            <span class="eq-label">מה הרשת מנבאת</span>
-            <div class="eq"><span class="m">v = √<span class="rad">ᾱ<sub>t</sub></span>·ε − √<span class="rad">1 − ᾱ<sub>t</sub></span>·e</span></div>
-          </div>
-        </div>
-        <p class="small">מהניבוי משחזרים את הקול: <span class="m">ê = √<span class="rad">ᾱ<sub>t</sub></span>·e<sub>t</sub> − √<span class="rad">1 − ᾱ<sub>t</sub></span>·v̂</span>. לוח הזמנים הוא <span class="ltr">cosine</span> של <span class="ltr">Nichol</span> ו-<span class="ltr">Dhariwal</span> (2021) עם <span class="m">T = 1000</span>. הדגימה היא <span class="ltr">DDIM</span> בלי רעש נוסף, כלומר דטרמיניסטית: אותו רעש התחלתי נותן תמיד אותו קול.</p>
-
-        <div class="callout-warn">
-          <strong>שינוי מהדוח המקדים:</strong> הדוח מתאר רשת שמנבאת את הרעש <span class="m">ε</span>. הפרויקט עבר לניבוי <span class="m">v</span> (<span class="ltr">Salimans</span> ו-<span class="ltr">Ho</span>, 2022). שחזור הקול מ-<span class="m">ε̂</span> מחלק ב-<span class="m">√<span class="rad">ᾱ<sub>t</sub></span></span>, ובסוף לוח ה-<span class="ltr">cosine</span> <span class="m">ᾱ<sub>T</sub> ≈ 2.4·10<sup>−9</sup></span>. שם כל שגיאה בניבוי מוגדלת פי כ-20,000, בדיוק בשלב שבו הפנים צריכות לקבוע איזה קול ייצא. עם <span class="m">v</span> אין חלוקה כזו.
-        </div>
-
-        <details>
-          <summary>מה הקשר בין ניקוי רעש ל-<span class="ltr">score</span>?</summary>
-          <p>ה-<span class="ltr">score</span> הוא <span class="m">∇ log p<sub>t</sub>(e<sub>t</sub>)</span>: הכיוון שבו הצפיפות של הקולות הרועשים עולה הכי מהר. לפי נוסחת <span class="ltr">Tweedie</span>, הניבוי הטוב ביותר של הרעש הוא <span class="m">ε̂ = −√<span class="rad">1 − ᾱ<sub>t</sub></span>·∇ log p<sub>t</sub></span>. כלומר רשת שלומדת לנקות רעש לומדת בעצם את ה-<span class="ltr">score</span>, עד כדי סקאלה, ו-<span class="m">v</span> הוא צירוף ליניארי של אותם גדלים. גם שדה המהירות של <span class="ltr">Flow Matching</span> קשור ל-<span class="ltr">score</span> בנוסחה סגורה. הזהות מופיעה ב"איך הסימולציה מחושבת" למעלה.</p>
-        </details>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>הרשת המשותפת: <span class="ltr">Residual MLP</span> עם <span class="ltr">FiLM</span></h3>
-          <span class="badge badge-io">כ-14 מיליון פרמטרים</span>
-        </div>
-        <p class="concept-lead">שלושת המודלים משתמשים באותה רשת, בגודל כמעט זהה, כדי שההשוואה ביניהם תהיה הוגנת. הפנים והזמן לא נכנסים כקלט רגיל אלא משנים כל בלוק מבפנים.</p>
-<pre class="code" dir="ltr"><code>x (B, 512) ─Linear→ h (B, W)
-cond = SiLU( MLP(c) + MLP(sinusoid(t)) )        # no time MLP for regression
-6 × [ h ← h + Linear(SiLU(Linear( (1+scale)·LayerNorm(h) + shift ))) ]
-      scale, shift = Linear(cond)
-out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
-        <div class="facts">
-          <div><span class="fact-k">עומק</span><span class="fact-v">6 בלוקים</span></div>
-          <div><span class="fact-k">רוחב</span><span class="fact-v">603 (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), 614 (רגרסיה)</span></div>
-          <div><span class="fact-k">פרמטרים</span><span class="fact-v">13,989,395 מול 13,995,142</span></div>
-          <div><span class="fact-k">הטמעת זמן</span><span class="fact-v">256: ‏128 תדרים × <span class="ltr">sin/cos</span></span></div>
-        </div>
-        <ul class="plain">
-          <li><strong><span class="ltr">FiLM</span>:</strong> מהפנים והזמן מחושבים <span class="mono">scale</span> ו-<span class="mono">shift</span> לכל בלוק. ההטלה הזו והשכבה האחרונה של כל בלוק מאותחלות באפס, כך שבתחילת האימון כל בלוק הוא פונקציית הזהות.</li>
-          <li><strong>התאמת גודל:</strong> לרגרסיה אין רשת זמן ואין וקטור "אין פנים", אז הרוחב שלה מחושב מחדש כדי להגיע לאותו מספר פרמטרים. ההפרש הוא 0.04%.</li>
-          <li><strong>הרגרסיה:</strong> <span class="m">ê = normalize(g<sub>ω</sub>(c))</span>, כש-<span class="m">c</span> הוא גם הקלט וגם ההתניה. ההפסד הוא מרחק אוקלידי בריבוע ועוד מרחק קוסינוס. לשני וקטורי יחידה <span class="m">‖ê − e‖<sup>2</sup> = 2(1 − cos)</span>, אז ההפסד כולו הוא <span class="m">3(1 − cos)</span>: מטרה אחת, לא שתיים.</li>
-        </ul>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>התניה ו-<span class="ltr">Classifier-Free Guidance</span></h3>
-          <span class="badge badge-io"><span class="m">γ ∈ {0, 1, 2, 4}</span></span>
-        </div>
-        <p class="concept-lead">אותה רשת לומדת גם עם פנים וגם בלעדיהן. בדגימה מגזימים את ההבדל בין השניים, כדי שהפנים ישפיעו יותר על הקול.</p>
-        <div class="eq"><span class="m">w̃ = (1 + γ)·w(· | c) − γ·w(· | ∅)</span></div>
-        <ul class="plain">
-          <li><strong>באימון:</strong> בהסתברות 0.1 מחליפים את <span class="m">c</span> בווקטור נלמד שמשמעותו "אין פנים". כך רשת אחת לומדת גם שדה מותנה וגם שדה לא מותנה. אותו מנגנון משמש גם ב-<span class="ltr">DDPM</span>, על פלט הרשת.</li>
-          <li><strong>המחיר:</strong> שתי הערכות רשת לכל צעד, וירידה בגיוון ככל ש-<span class="m">γ</span> גדל. הסריקה על <span class="m">γ</span> מודדת את הפשרה בין התאמה לפנים לבין גיוון.</li>
-          <li><strong>מוסכמה:</strong> כאן <span class="m">γ = 0</span> הוא מודל מותנה רגיל. בחלק מהספרות כותבים <span class="m">w = 1 + γ</span>, ואז הערך המקביל הוא 1.</li>
-        </ul>
-      </article>
-
-      <article class="concept">
-        <div class="concept-head">
-          <h3>איך בוחרים את המשקולות</h3>
-          <span class="badge badge-io">לפי הדגימות, לא לפי ההפסד</span>
-        </div>
-        <p class="concept-lead">במודל גנרטיבי, הפסד נמוך לא אומר שהקולות טובים. בתחילת האימון ההפסד יורד כי הרשת לומדת את הזרימה הממוצעת מרעש לקול, והקולות עדיין מתעלמים מהפנים.</p>
-        <ul class="plain">
-          <li>בכל הערכה דוגמים קול אחד לכל קליפ אימות, ומחשבים <span class="mono">margin</span>: הקוסינוס לקול הנכון, פחות הקוסינוס הממוצע לקולות של שאר דוברי האימות.</li>
-          <li>תשובה שמתעלמת מהפנים, כולל הקול הממוצע, מקבלת <span class="mono">margin</span> אפס. לכן הוא מודד כמה הפנים באמת מכוונות את הקול.</li>
-          <li>שומרים את הצעד עם ה-<span class="mono">margin</span> הגבוה ביותר על דוברי האימות, ומדווחים על דוברי הבדיקה. ממוצע על דוברים, זה בדיוק מדד ה-<span class="ltr">SECS</span> מעל פנים אקראיות שבטאב 4.</li>
-        </ul>
-      </article>
     </div>
   </section>
 
@@ -1645,6 +1877,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     <div class="section-block">
       <div class="section-header">
         <h2>שלבים 2–3: איך <span class="ltr">YourTTS</span> מדבר בקול שנדגם, גם בעברית</h2>
+        <p class="story">איך מלמדים עברית ממאגר שבו מדבר רק אדם אחד, בלי שכולם יתחילו להישמע כמוהו? התשובה: נותנים למודל לשנות רק את מה שקשור לשפה, ולא את מה שקשור לקול.</p>
         <p class="muted small">
           <span class="ltr">YourTTS</span> מקבל טקסט ווקטור דובר, ומחזיר דיבור בקול של הווקטור. באנגלית משתמשים בו כמו שהוא. בעברית יש רק דובר אחד ב-<span class="ltr">SASPEECH</span>, אז מאמנים רק את החלקים שקשורים לשפה, וכל מה שקשור לזהות הדובר נשאר קפוא.
           החליפו שפה כדי לראות מה מתעדכן.
@@ -1680,26 +1913,36 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
         <div class="concept-head">
           <h3><span class="ltr">VITS</span> כ-<span class="ltr">VAE</span> מותנה</h3>
         </div>
+        <p class="story">חשבו על שני אנשים שמתארים את אותה הקלטה: אחד שמע אותה, והשני קיבל רק את הטקסט. הראשון הוא ה-<span class="ltr">posterior</span>, השני הוא ה-<span class="ltr">prior</span>, וכל תיאור הוא התפלגות במרחב הסמוי. באימון מקרבים בין שתי ההתפלגויות, וכך בזמן אמת מספיק טקסט כדי להפיק דיבור.</p>
         <p class="concept-lead">באימון יש שני מקודדים שצריכים להיפגש באותו מרחב סמוי: אחד רואה את ההקלטה, השני רואה רק את הטקסט. הדקודר לומד להפוך את המרחב הזה לגל קול.</p>
+        <details class="math">
+          <summary>המטרה של האימון ושלושת חלקיה</summary>
         <div class="eq"><span class="m">log p(x | text) ≥ 𝔼<sub>q(z|x)</sub>[log p(x | z)] − KL( q(z | x) ‖ p(z | text) )</span></div>
         <ul class="plain">
           <li><strong><span class="m">q(z | x)</span>:</strong> ה-<span class="ltr">posterior encoder</span> מקודד את הספקטרוגרמה של הקלטה אמיתית.</li>
           <li><strong><span class="m">p(x | z)</span>:</strong> הדקודר, <span class="ltr">HiFi-GAN</span>, הופך <span class="m">z</span> לגל קול. במקור הוא אומן עם הפסד שחזור והפסד אדוורסרי.</li>
           <li><strong><span class="m">p(z | text)</span>:</strong> ה-<span class="ltr">prior</span>. מקודד הטקסט נותן גאוסיאן לכל סמל, ה-<span class="ltr">flow</span> הופך אותו לגמיש יותר, ומנבא המשך קובע כמה פריימים כל סמל תופס.</li>
         </ul>
-        <p class="small"><strong>מה זה אומר לעברית:</strong> הדקודר וה-<span class="ltr">posterior encoder</span> קפואים, אז להפסד השחזור ולהפסד האדוורסרי אין מה לאמן, והם כבויים. נשארים הפסד ה-<span class="ltr">KL</span> והפסד המשך, שמאמנים רק את צד הטקסט. במילים אחרות: הדקודר כבר יודע להפוך <span class="m">z</span> לקול של כל דובר, ומלמדים רק את צד הטקסט להגיע ל-<span class="m">z</span> הנכון כשהטקסט בעברית.</p>
+        </details>
+
+        <p class="small"><strong>מה זה אומר לעברית:</strong> הדקודר וה-<span class="ltr">posterior encoder</span> קפואים, אז להפסד השחזור ולהפסד האדוורסרי אין מה לאמן, והם כבויים. נשארים הפסד ה-<span class="ltr">KL</span> והפסד המשך, שמאמנים רק את צד הטקסט. במילים אחרות: הדקודר כבר יודע להפוך את הייצוג הזה לקול של כל דובר, ומלמדים רק את צד הטקסט להגיע לייצוג הנכון כשהטקסט בעברית.</p>
       </article>
 
       <article class="concept">
         <div class="concept-head">
           <h3><span class="ltr">Normalizing flow</span>, ומה הקשר ל-<span class="ltr">Flow Matching</span></h3>
         </div>
+        <p class="story">זו טרנספורמציה <strong>הפיכה</strong>: היא מעבירה דגימות מהתפלגות פשוטה להתפלגות מורכבת, ואפשר לחזור בה אחורה בלי לאבד מידע, כמו קיפול נייר שאפשר לפתוח.</p>
         <p class="concept-lead"><span class="ltr">Flow</span> הוא פונקציה הפיכה. אם יודעים את הצפיפות בצד אחד, אפשר לחשב אותה בצד השני בדיוק.</p>
+        <details class="math">
+          <summary>חישוב הצפיפות, והקשר לשלב 1</summary>
         <div class="eq"><span class="m">z<sub>p</sub> = f(z), &nbsp; log q(z) = log p(z<sub>p</sub>) + log |det ∂f/∂z|</span></div>
         <ul class="plain">
           <li>ב-<span class="ltr">VITS</span>, <span class="m">f</span> בנוי משכבות הפיכות, ומאפשר ל-<span class="ltr">prior</span> הפשוט של הטקסט (גאוסיאן לכל סמל) לתאר התפלגות מסובכת יותר. בהרצה עוברים בו בכיוון ההפוך: מדגימה מה-<span class="ltr">prior</span> אל המרחב שהדקודר מבין.</li>
           <li><span class="ltr">Flow Matching</span> של שלב 1 בונה גם הוא מיפוי הפיך מרעש לדאטה, אבל רציף בזמן: לומדים מהירות ברגרסיה פשוטה, בלי לחשב דטרמיננטה ובלי להגביל את הרשת לשכבות הפיכות. ההפיכות מגיעה מפתרון המשוואה הדיפרנציאלית.</li>
         </ul>
+        </details>
+
       </article>
 
       <article class="concept">
@@ -1707,7 +1950,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
           <h3>סמלי <span class="ltr">IPA</span> בעברית</h3>
           <span class="badge badge-ft">7 שורות חדשות</span>
         </div>
-        <p class="concept-lead">הטקסט בעברית משתמש ב-31 סמלי <span class="ltr">IPA</span>. 23 מהם כבר קיימים ב-<span class="ltr">YourTTS</span>, ושבעה מקבלים שורת הטמעה חדשה שמאותחלת מהסמל המאומן הקרוב ביותר, כדי שהאימון לא יתחיל מאפס.</p>
+        <p class="concept-lead">הטקסט בעברית משתמש ב-31 סמלי <span class="ltr">IPA</span>. (כולל סימני פיסוק). 23 מהם כבר קיימים ב-<span class="ltr">YourTTS</span>, אחד (<span class="ipa">j</span>) נכתב מחדש כ-<span class="mono">y</span>, ושבעה מקבלים שורת הטמעה חדשה שמאותחלת מהסמל המאומן הקרוב ביותר, כדי שהאימון לא יתחיל מאפס.</p>
         <div class="table-wrap" role="region" tabindex="0" aria-label="טבלת סמלי IPA חדשים (ניתנת לגלילה)">
           <table class="ref">
             <thead><tr><th scope="col">סמל</th><th scope="col">מאותחל מ-</th><th scope="col">למה</th></tr></thead>
@@ -1743,45 +1986,8 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
   <section id="panel-evaluation" class="tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-evaluation" hidden>
     <div class="section-block">
       <div class="section-header">
-        <h2>יעדי ההצלחה הכמותיים לפי שלב</h2>
-        <p class="muted small">היעדים שנקבעו בדוח המקדים לכל שלב.</p>
-      </div>
-
-      <div class="grid-3">
-        <article class="panel-box">
-          <h3>שלב 1: פנים לקול</h3>
-          <ul>
-            <li>התאמת מגדר בין הפנים לקול: לפחות <span class="mono">90%</span>.</li>
-            <li>קרבת דובר (<span class="ltr">SECS</span>) גבוהה ב-<span class="mono">0.12</span> לפחות מאשר עם פנים אקראיות.</li>
-            <li>התאמת פנים-קול מתוך 5 אפשרויות: לפחות <span class="mono">35%</span> (ניחוש מקרי הוא <span class="mono">20%</span>).</li>
-            <li>המודל הראשי מגוון יותר מהרגרסיה, ולפחות שקול ל-<span class="ltr">DDIM</span>, ב-10 צעדי <span class="ltr">ODE</span> או פחות.</li>
-          </ul>
-        </article>
-
-        <article class="panel-box">
-          <h3>שלב 2: דיבור באנגלית</h3>
-          <ul>
-            <li>מפעילים את <span class="ltr">YourTTS</span> קפוא לגמרי על וקטורי הקול שנדגמו.</li>
-            <li>ציון טבעיות (<span class="ltr">UTMOS</span>) של לפחות <span class="mono">3.5</span>.</li>
-            <li>שיעור שגיאות מילים (<span class="ltr">Whisper WER</span>) של לכל היותר <span class="mono">6%</span> על משפטי בדיקה מ-<span class="ltr">LibriTTS-R</span>.</li>
-          </ul>
-        </article>
-
-        <article class="panel-box">
-          <h3>שלב 3: עברית ושימור זהות</h3>
-          <ul>
-            <li>שיעור שגיאות תווים בעברית (<span class="ltr">SASPEECH CER</span>) של לכל היותר <span class="mono">12%</span>.</li>
-            <li>ירידה בטבעיות באנגלית (<span class="ltr">UTMOS</span>) אחרי האימון המשולב: לכל היותר <span class="mono">0.15</span>.</li>
-            <li>שימור זהות דובר בין אנגלית לעברית עבור אותו וקטור קול (<span class="ltr">EN-HE SECS</span>): לפחות <span class="mono">0.72</span>.</li>
-            <li>התאמת מגדר בעברית בטווח של עד <span class="mono">5%</span> מההתאמה באנגלית.</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-
-    <div class="section-block">
-      <div class="section-header">
         <h2>איך כל מדד מחושב</h2>
+        <p class="story">איך נותנים ציון לניחוש שאין לו תשובה נכונה אחת? כל מדד כאן שואל שאלה אחרת: כמה הקול קרוב לאמיתי, כמה הפנים באמת השפיעו, כמה הקולות מגוונים וכמה הדיבור ברור.</p>
         <p class="muted small">מדדי שלב 1 מחושבים ישירות על הווקטור <span class="m">ê</span>, לפני שמסנתזים דיבור, ולכן הם זולים ואפשר להריץ אותם על כל מודל וכל הגדרת דגימה. כל ציון מחושב קודם לכל דובר ואז ממוצע על הדוברים, כך שדובר עם הרבה קליפים לא שוקל יותר.</p>
       </div>
 
@@ -1797,7 +2003,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
             <tr>
               <td data-label="מדד">שיפור מעל פנים אקראיות</td>
               <td data-label="איך מחשבים"><span class="ltr">SECS</span>, פחות ה-<span class="ltr">SECS</span> של הקולות שהמודל מייצר לפנים של אנשים אחרים, מול אותו קול אמיתי. ממוצע על כל שאר הדוברים, בלי הגרלה.</td>
-              <td data-label="מקרי / ייחוס">0 לכל תשובה שמתעלמת מהפנים. היעד: 0.12 לפחות.</td>
+              <td data-label="מקרי / ייחוס">0 לכל תשובה שמתעלמת מהפנים.</td>
             </tr>
             <tr>
               <td data-label="מדד">אותו דבר, באותו מגדר</td>
@@ -1812,7 +2018,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
             <tr>
               <td data-label="מדד">התאמה מתוך 5</td>
               <td data-label="איך מחשבים">הקול הנכון ועוד 4 קולות אקראיים של דוברים אחרים: ההסתברות ש-<span class="m">ê</span> הכי קרוב לנכון. מחושב במדויק מהדירוג, בלי להגריל.</td>
-              <td data-label="מקרי / ייחוס">20%. היעד: 35% לפחות.</td>
+              <td data-label="מקרי / ייחוס">20% בניחוש מקרי</td>
             </tr>
             <tr>
               <td data-label="מדד">גיוון</td>
@@ -1822,22 +2028,22 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
             <tr>
               <td data-label="מדד">התאמת מגדר</td>
               <td data-label="איך מחשבים">באודיו: מסווג מגדר על הדיבור שסונתז, מול המגדר של בעל הפנים. מדווחים בנפרד לפי מגדר וגיל.</td>
-              <td data-label="מקרי / ייחוס">היעד: 90% לפחות. בעברית: עד 5% פחות מבאנגלית.</td>
+              <td data-label="מקרי / ייחוס">50% בניחוש מקרי בקירוב</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">WER / CER</span></td>
               <td data-label="איך מחשבים"><span class="ltr">Whisper</span> מתמלל את הדיבור שסונתז ומשווים לטקסט. בעברית מפרידים בין שגיאות שמקורן ב-<span class="ltr">G2P</span> לשגיאות אקוסטיות.</td>
-              <td data-label="מקרי / ייחוס"><span class="ltr">WER</span> עד 6% באנגלית, <span class="ltr">CER</span> עד 12% בעברית</td>
+              <td data-label="מקרי / ייחוס">0% פירושו שכל המילים או התווים זוהו נכון</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">UTMOS</span></td>
               <td data-label="איך מחשבים">מודל שמנבא ציון טבעיות (<span class="ltr">MOS</span>). לא מבחן האזנה אנושי.</td>
-              <td data-label="מקרי / ייחוס">3.5 לפחות באנגלית, וירידה של עד 0.15 אחרי הכוונון לעברית</td>
+              <td data-label="מקרי / ייחוס">ציון בסולם 1 עד 5</td>
             </tr>
             <tr>
               <td data-label="מדד"><span class="ltr">EN–HE SECS</span></td>
               <td data-label="איך מחשבים">קוסינוס בין משפט באנגלית למשפט בעברית שנוצרו מאותו <span class="m">ê</span>.</td>
-              <td data-label="מקרי / ייחוס">0.72 לפחות. כאן רואים אם העברית שמרה על הדובר או קרסה לדובר היחיד.</td>
+              <td data-label="מקרי / ייחוס">כאן רואים אם העברית שמרה על הדובר או קרסה לדובר היחיד.</td>
             </tr>
             <tr>
               <td data-label="מדד">מבחן האזנה</td>
@@ -1848,41 +2054,26 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
         </table>
       </div>
 
-      <details>
-        <summary>למה אי אפשר להשוות את ההתאמה מתוך 5 ל-<span class="ltr">Face-TTS</span></summary>
-        <p><span class="ltr">Face-TTS</span> (<span class="ltr">Lee</span> ועמיתיו, <span class="ltr">ICASSP 2023</span>) מדווח בטבלה 2 על 38.0% בשורה "<span class="ltr">Face-TTS, Face</span>" ועל 48.6% בשורה "<span class="ltr">Mel.+HiFi-GAN (Upper bound)</span>", מול 20% מקרי. המבחן שם שונה משלנו בארבעה דברים, ולכן המספרים לא עומדים זה ליד זה:</p>
-        <div class="table-wrap" role="region" tabindex="0" aria-label="השוואת מבחני ההתאמה (ניתנת לגלילה)">
-          <table class="ref">
-            <thead><tr><th scope="col"></th><th scope="col"><span class="ltr">Face-TTS</span></th><th scope="col">הפרויקט</th></tr></thead>
-            <tbody>
-              <tr><td data-label="">כיוון</td><td data-label="Face-TTS">קול אחד, חמש פנים</td><td data-label="הפרויקט">פנים אחת, חמישה קולות</td></tr>
-              <tr><td data-label="">קלט</td><td data-label="Face-TTS">דיבור מסונתז</td><td data-label="הפרויקט">הווקטור <span class="m">ê</span></td></tr>
-              <tr><td data-label="">מי בוחר</td><td data-label="Face-TTS">מודל ביומטרי נפרד (<span class="ltr">Nagrani</span> ועמיתיו, 2018)</td><td data-label="הפרויקט">קוסינוס</td></tr>
-              <tr><td data-label="">מאגר</td><td data-label="Face-TTS"><span class="ltr">LRS3</span></td><td data-label="הפרויקט"><span class="ltr">VoxCeleb2</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
     </div>
 
     <div class="section-block">
       <div class="section-header">
-        <h2>שאלות שכדאי לדעת לענות עליהן</h2>
-        <p class="muted small">החלטות תכנון ונקודות תורפה. שאלות על <span class="ltr">OT</span>, על המסלולים העקומים ועל <span class="ltr">CFG</span> נמצאות בטאב 2, ליד ההסבר עצמו.</p>
+        <h2>שאלות שעולות מהקריאה</h2>
+        <p class="muted small">החלטות תכנון ונקודות תורפה. שאלות על <span class="ltr">OT</span>, על המסלולים העקומים ועל <span class="ltr">CFG</span> נמצאות בטאב "שלב 1: פנים לקול", ליד ההסבר עצמו.</p>
       </div>
 
       <details>
         <summary>למה מאמנים את שלב 1 ב-<span class="m">ℝ<sup>512</sup></span> ומנרמלים לספירה רק בסוף?</summary>
-        <p>אימון אוקלידי ב-<span class="m">ℝ<sup>512</sup></span> עם נרמול בסוף (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) פשוט ויציב. החלופה המדויקת יותר היא <span class="ltr">Riemannian Flow Matching</span> ישירות על הספירה. כדאי להציג את הנרמול כבחירה הנדסית מודעת, ואת הגרסה הרימנית כעבודה עתידית. הנרמול גם לא משנה דבר בהמשך: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו.</p>
+        <p>אימון אוקלידי ב-<span class="m">ℝ<sup>512</sup></span> עם נרמול בסוף (<span class="m">ê = e<sub>1</sub> / ‖e<sub>1</sub>‖</span>) פשוט ויציב. החלופה המדויקת יותר היא <span class="ltr">Riemannian Flow Matching</span> ישירות על הספירה. הנרמול בסוף הוא פשרה הנדסית לטובת פשטות. הנרמול גם לא משנה דבר בהמשך: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו.</p>
       </details>
 
       <details>
         <summary>איך מונעים מכל הקולות לקרוס לדובר היחיד של <span class="ltr">SASPEECH</span>?</summary>
-        <p>שתי הגנות יחד. הראשונה: כל מה שקשור לזהות הדובר קפוא, כלומר מקודד הדובר, השכבות שמקרינות את וקטור הדובר, ה-<span class="ltr">posterior encoder</span> וה-<span class="ltr">HiFi-GAN</span>. מתאמנים רק מקודד הטקסט, ה-<span class="ltr">flow</span> ומנבא המשך. השנייה: באצ'ים מעורבים של 60% אנגלית מרובת דוברים (<span class="ltr">LibriTTS-R</span>) ו-40% עברית (<span class="ltr">SASPEECH</span>), כך שהמודל ממשיך לשמוע דוברים אחרים. בזמן הכוונון עוקבים אחרי <span class="ltr">SECS</span> באנגלית, ובסוף מודדים <span class="ltr">EN–HE SECS</span>. הפירוט בטאב 3.</p>
+        <p>שתי הגנות יחד. הראשונה: כל מה שקשור לזהות הדובר קפוא, כלומר מקודד הדובר, השכבות שמקרינות את וקטור הדובר, ה-<span class="ltr">posterior encoder</span> וה-<span class="ltr">HiFi-GAN</span>. מתאמנים רק מקודד הטקסט, ה-<span class="ltr">flow</span> ומנבא המשך. השנייה: באצ'ים מעורבים של 60% אנגלית מרובת דוברים (<span class="ltr">LibriTTS-R</span>) ו-40% עברית (<span class="ltr">SASPEECH</span>), כך שהמודל ממשיך לשמוע דוברים אחרים. בזמן הכוונון עוקבים אחרי <span class="ltr">SECS</span> באנגלית, ובסוף מודדים <span class="ltr">EN–HE SECS</span>. הפירוט בטאב "שלבים 2–3: דיבור".</p>
       </details>
 
       <details>
-        <summary>למה לפצל לשני שלבים במקום לאמן מודל אחד מפנים לדיבור?</summary>
+        <summary>למה לעבור דרך וקטור קול, במקום לאמן מודל אחד מפנים לדיבור?</summary>
         <p>בסרטוני פנים-קול כמו <span class="ltr">VoxCeleb2</span> האודיו מוקלט בראיונות, עם רעש רקע וערוצי הקלטה שונים. כשהמעבר עובר דרך וקטור דובר באורך 512, הרעש הזה נשאר מחוץ לאודיו הסופי, כי את הדיבור עצמו מייצר <span class="ltr">YourTTS</span>, שאומן על דיבור נקי. הפיצול גם מאפשר להשמיע את אותו קול באנגלית ובעברית, ולבדוק ולהחליף כל שלב בנפרד.</p>
       </details>
 
@@ -1891,27 +2082,374 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
         <p>ממסגרים את הבעיה כדגימת קול אפשרי והגיוני ולא "שחזור הקול האמיתי", מדווחים מדדים מפולחים לפי מגדר וגיל מול קו בסיס אקראי, לא משחררים משקלים, מוחקים תמונות לאחר הרצה ומטמיעים חותמת מים של <span class="ltr">AudioSeal</span> בכל פלט.</p>
       </details>
 
-      <details>
-        <summary>מה עושים אם <span class="ltr">CFM</span> לא עוקף את <span class="ltr">DDIM</span> או את הרגרסיה?</summary>
-        <p>התוכנית היא להשוות את שלושת המודלים ולנתח שגיאות, גם כשהתוצאה לא יוצאת כמצופה. אם ההעברה לעברית מראה דליפת מבטא או סחיפת דובר, מבצעים אבלציה לכל אחת מההגנות בנפרד (הקפאה, באצ'ים מעורבים). חשוב לנסח מראש מה יחשב כשלון ואיזה גרף יראה אותו.</p>
-      </details>
 
       <details>
         <summary>מה הפער בין אודיו רועש מראיונות לבין מה ש-<span class="ltr">YourTTS</span> מצפה לו?</summary>
-        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. ההקלות המתוכננות: חיתוך שתיקות, מיצוע על הקלטות, נרמול ולפי הצורך הוספת רעש באימון. לפני שמחברים את השלבים בודקים מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ). את הנורמה כבר בדקנו: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו, כך שווקטור יחידה הוא קלט תקין והסקאלה שלו לא משנה (אומת בסינתזה).</p>
+        <p>יעדי שלב 1 נגזרים מוקטורי <span class="ltr">H/ASP</span> של קול מוקלט ברעש ובערוצים שונים, בעוד ש-<span class="ltr">YourTTS</span> אומן על דיבור נקי. מה שעושים: חיתוך שתיקות, מיצוע על הקלטות ונרמול. רעש לא מוסיפים באימון. לפני חיבור השלבים בדקנו מול הקוד הרשמי שהווקטור שנוצר הוא בדיוק מה שהסינתזה מצפה לו (נורמה, ממד, אופן החילוץ). לגבי הנורמה: <span class="ltr">YourTTS</span> מנרמל כל וקטור דובר לאורך 1 בעצמו, כך שווקטור יחידה הוא קלט תקין והסקאלה שלו לא משנה (אומת בסינתזה).</p>
       </details>
 
       <details>
-        <summary>כלל הקורס שמנוסח בהנחיות הפרויקט: ללא <span class="ltr">GAN</span>. איך <span class="ltr">HiFi-GAN</span> עומד בזה?</summary>
-        <p>הליבה המאומנת היא מודל גנרטיבי מהקורס (<span class="ltr">CFM</span>, <span class="ltr">DDPM</span>), ו-<span class="ltr">HiFi-GAN</span> הוא דקודר מאומן מראש וקפוא בסוף הצנרת. בכוונון לעברית לא מאמנים מבחין ולא מחשבים הפסד אדוורסרי, רק <span class="ltr">KL</span> ומשך. הכלל חל על המודל שמאמנים ולא על דקודר קפוא ומאומן מראש.</p>
+        <summary>בשם <span class="ltr">HiFi-GAN</span> מופיע <span class="ltr">GAN</span>. האם מאמנים כאן <span class="ltr">GAN</span>?</summary>
+        <p>לא. המודלים שמאמנים הם <span class="ltr">Flow Matching</span> ודיפוזיה. <span class="ltr">HiFi-GAN</span> הוא דקודר שאומן מראש, נשאר קפוא בסוף הצנרת והופך את הייצוג לגל קול. בכוונון לעברית לא מאמנים מבחין ולא מחשבים הפסד אדוורסרי.</p>
       </details>
 
       <details>
         <summary>איך מבטיחים שאין דליפה בין אימון לבדיקה?</summary>
-        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה, וקוד הפרויקט בודק שאין דובר שמופיע גם באימון וגם בבדיקה. הבדיקה היא על 118 דוברי ה-<span class="ltr">test</span> הרשמיים של <span class="ltr">VoxCeleb2</span>. נקודה עדינה: מקודד הקול <span class="ltr">H/ASP</span> של <span class="ltr">YourTTS</span> אומן בעצמו על <span class="ltr">VoxCeleb2 dev</span>, כלומר הוא כבר "שמע" את דוברי האימון של שלב 1, אבל לא את דוברי הבדיקה. אם תהיה בדיקה צולבת על <span class="ltr">LRS3</span>, צריך לבדוק גם חפיפת דוברים בינו לבין <span class="ltr">VoxCeleb2</span>.</p>
+        <p>הפיצול הוא לפי דובר ולא לפי משפט: דוברים מהבדיקה לא מופיעים באימון, וההערכה היא על דוברים שלא נראו. שדה <span class="mono">speaker_id</span> במניפסט מאפשר את זה, וקוד הפרויקט בודק שאין דובר שמופיע גם באימון וגם בבדיקה. הבדיקה היא על 118 דוברי ה-<span class="ltr">test</span> הרשמיים של <span class="ltr">VoxCeleb2</span>. נקודה עדינה: מקודד הקול <span class="ltr">H/ASP</span> של <span class="ltr">YourTTS</span> אומן בעצמו על <span class="ltr">VoxCeleb2 dev</span>, כלומר הוא כבר "שמע" את דוברי האימון של שלב 1, אבל לא את דוברי הבדיקה.</p>
       </details>
 
     </div>
+  </section>
+
+  <!-- Tab 5: infrastructure -->
+  <section id="panel-infra" class="tab-panel infra" role="tabpanel" aria-labelledby="tab-infra" tabindex="0" hidden>
+    <div class="section-block">
+      <div class="section-header">
+        <h2>איפה הכול רץ</h2>
+        <p class="story">האימון רץ על <strong>אשכול מחשבים</strong> (<span class="ltr">cluster</span>): הרבה מחשבים חזקים שמשתמשים רבים חולקים. תוכנה אחת, <strong>המתזמן</strong> <span class="ltr">SLURM</span>, מחליטה מי רץ, מתי ולכמה זמן. כדי שיהיה מקום לכולם יש מגבלות, והן עיצבו את הפרויקט לא פחות מהמודלים.</p>
+      </div>
+      <ul class="limits">
+        <li><strong>משימה אחת בכל פעם</strong><span>אין ניסויים במקביל. סריקה של הגדרות רצה כלולאה בתוך משימה אחת.</span></li>
+        <li><strong>4 שעות לכל היותר</strong><span>עבודה ארוכה חייבת לדעת להמשיך מהמקום שבו נעצרה.</span></li>
+        <li><strong>כ-50 <span class="ltr">GB</span> בדיסק</strong><span>חלק גדול מ-<span class="ltr">LibriTTS-R</span> נשאר בחוץ, והאודיו נשמר רק ב-<span class="ltr">16 kHz</span>.</span></li>
+        <li><strong>סביבה אחת, נעולה</strong><span>הקוד רץ ב<strong>קונטיינר</strong>, חבילת תוכנה זהה בכל מחשב, ולכן הגרסאות מקובעות.</span></li>
+      </ul>
+    </div>
+
+    <article class="concept">
+      <h3>מה רץ איפה</h3>
+      <p class="concept-lead">כל מחשב באשכול נקרא <strong>צומת</strong>. אל צומת ההתחברות נכנסים מרחוק ומגישים ממנו משימות, ובצמתי החישוב העבודה עצמה רצה. בחרו רכיב כדי לראות מה עושים בו, מה לא, ולמה.</p>
+      <div class="map">
+          <div role="group" aria-labelledby="mapRowYou">
+            <p class="term-label" id="mapRowYou">מאיפה מפעילים</p>
+            <div class="map-row-nodes">
+              <button type="button" class="map-node" data-map="laptop" aria-pressed="false"><span class="pipe-title">המחשב שלכם</span><span class="pipe-sub">עריכה, <span class="ltr">git</span>, בדיקות</span></button>
+              <button type="button" class="map-node" data-map="login" aria-pressed="false"><span class="pipe-title">צומת ההתחברות</span><span class="pipe-sub">הגשה, מעקב, הורדות</span></button>
+              <button type="button" class="map-node" data-map="slurm" aria-pressed="false"><span class="pipe-title">המתזמן <span class="ltr">SLURM</span></span><span class="pipe-sub">תור ומגבלות</span></button>
+            </div>
+          </div>
+          <div role="group" aria-labelledby="mapRowRun">
+            <p class="term-label" id="mapRowRun">איפה העבודה רצה</p>
+            <div class="map-row-nodes">
+              <button type="button" class="map-node" data-map="gpu" aria-pressed="false"><span class="pipe-title">צמתי חישוב מתאימים</span><span class="pipe-sub"><span class="ltr">GPU</span> אחד, קונטיינר</span></button>
+              <button type="button" class="map-node" data-map="excluded" aria-pressed="false"><span class="pipe-title">צמתים מוחרגים</span><span class="pipe-sub"><span class="ltr">GPU</span> ישן מדי</span></button>
+              <button type="button" class="map-node" data-map="scratch" aria-pressed="false"><span class="pipe-title">דיסק מקומי בצומת</span><span class="pipe-sub">זמני, נמחק בסוף</span></button>
+            </div>
+          </div>
+          <div role="group" aria-labelledby="mapRowAll">
+            <p class="term-label" id="mapRowAll">מה שכל הצמתים רואים</p>
+            <div class="map-row-nodes">
+              <button type="button" class="map-node" data-map="home" aria-pressed="false"><span class="pipe-title">תיקיית הבית ברשת</span><span class="pipe-sub">האחסון הקבוע היחיד</span></button>
+            </div>
+          </div>
+          <div id="mapHome"><div class="detail-panel map-detail" id="mapDetail" aria-live="polite"></div></div>
+        </div>
+    </article>
+
+    <article class="concept">
+      <h3>התור: משימה אחת בכל פעם</h3>
+      <p class="concept-lead">משימה שהוגשה ממתינה (<span class="mono">PENDING</span>), רצה (<span class="mono">RUNNING</span>) ומגיעה למצב סופי. עד אז היא תופסת את המקום היחיד. נסו להגיש שתי משימות ברצף, או משימה שצריכה 6 שעות.</p>
+      <div class="qsim">
+          <div>
+            <fieldset>
+              <legend>מה המשימה תעשה</legend>
+              <label class="sim-radio"><input type="radio" name="qKind" value="ok" checked> <span>תסתיים אחרי שעה וחצי</span></label>
+              <label class="sim-radio"><input type="radio" name="qKind" value="fail"> <span>תיפול על שגיאה אחרי שעה</span></label>
+              <label class="sim-radio"><input type="radio" name="qKind" value="long"> <span>צריכה 6 שעות</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>לאיזו מחיצה (קבוצת צמתים) להגיש</legend>
+              <label class="sim-radio"><input type="radio" name="qPart" value="course" checked> <span><span class="mono">course</span>, הנכונה</span></label>
+              <label class="sim-radio"><input type="radio" name="qPart" value="shared"> <span><span class="mono">shared</span>, לא פתוחה לנו</span></label>
+            </fieldset>
+            <div class="action-row">
+              <button type="button" class="action-btn btn-primary" id="qSubmit">הגשה (<span class="ltr">sbatch</span>)</button>
+              <button type="button" class="action-btn" id="qTick">קדימה 30 דקות</button>
+              <button type="button" class="action-btn" id="qCancel">ביטול (<span class="ltr">scancel</span>)</button>
+              <button type="button" class="action-btn" id="qReset">איפוס</button>
+            </div>
+          </div>
+          <div>
+            <p class="status-msg" id="qMsg" aria-live="polite"></p>
+            <p class="small"><strong>שעון:</strong> <span class="mono" id="qClock">0:00</span></p>
+            <div><p class="term-label" id="qTermLabel">הטרמינל שלכם</p><pre class="code" role="figure" tabindex="0" id="qTerm" aria-labelledby="qTermLabel"></pre></div>
+            <div><p class="term-label" id="qSqueueLabel">מה בתור עכשיו: <span class="ltr">squeue --me</span></p><pre class="code" role="figure" tabindex="0" id="qSqueue" aria-labelledby="qSqueueLabel"></pre></div>
+            <div><p class="term-label" id="qSacctLabel">מה הסתיים: <span class="ltr">sacct -X</span></p><pre class="code" role="figure" tabindex="0" id="qSacct" aria-labelledby="qSacctLabel"></pre></div>
+          </div>
+        </div>
+        <p class="small muted">הכללים אמיתיים. זמני ההמתנה והריצה הם להמחשה.</p>
+    </article>
+
+    <article class="concept">
+      <h3>אימון ארוך מ-4 שעות: סבבים</h3>
+      <p class="concept-lead">אימון ארוך מחולק לסבבים. כל סבב שומר <strong>נקודת ביקורת</strong> (<span class="ltr">checkpoint</span>), צילום של מצב העבודה, והבא אחריו ממשיך ממנה. סקריפט שרץ מחוץ למשימה מגיש סבב נוסף <strong>רק אם נגמר הזמן</strong>. אחרי שגיאה הוא עוצר, כי הגשה חוזרת רק תחזור עליה.</p>
+      <div class="run-chain">
+          <div class="seg-group" role="group" aria-label="תרחיש">
+            <button type="button" class="seg-btn" data-run="long" aria-pressed="true">נגמר הזמן, ממשיכים</button>
+            <button type="button" class="seg-btn" data-run="fail" aria-pressed="false">שגיאה, תיקון והמשך</button>
+            <button type="button" class="seg-btn" data-run="reject" aria-pressed="false">כבר יש משימה בתור</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="action-btn btn-primary" id="runNext">הצעד הבא</button>
+            <button type="button" class="action-btn" id="runReset">מההתחלה</button>
+          </div>
+          <p class="status-msg" id="runNote" aria-live="polite"></p>
+          <div class="run-progress"><label for="runProgress">כמה מהעבודה כבר על הדיסק: <span class="mono" id="runPct">0%</span></label><progress id="runProgress" max="100" value="0"></progress></div>
+          <ol class="run-rounds" id="runRounds" aria-label="הסבבים עד עכשיו"></ol>
+          <pre class="code wrap run-log" role="figure" tabindex="0" id="runLog" aria-label="הלוג של run_chained.sh"></pre>
+        </div>
+        <p class="small muted">התרחיש השני מבוסס על מקרה שקרה בפרויקט. הזמנים והאחוזים להמחשה.</p>
+      <details>
+          <summary>איך מפעילים שרשרת, ומתי היא נעצרת</summary>
+          <pre class="code wrap" role="figure" tabindex="0" aria-label="הפעלת השרשרת">cd ~/face2voice
+nohup bash scripts/run_chained.sh scripts/&lt;job&gt;.slurm 6 &gt; ~/chain.log 2&gt;&amp;1 &amp;
+tail -f ~/chain.log</pre>
+          <p><span class="mono">nohup</span> ו-<span class="mono">&amp;</span> משאירים את הלולאה רצה גם אחרי ניתוק. המספר 6 הוא מספר הסבבים המרבי, וזו גם ברירת המחדל. מצב המשימה נבדק ב-<span class="mono">sacct</span> פעם בדקה, ומצבי ביניים כמו <span class="mono">PENDING</span> או <span class="mono">REQUEUED</span> נחשבים אצל הסקריפט "עדיין רצה".</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="תגובת השרשרת לכל מצב סופי (ניתנת לגלילה)">
+            <table class="ref">
+              <thead><tr><th scope="col">מה קרה</th><th scope="col">מה הסקריפט עושה</th></tr></thead>
+              <tbody>
+                <tr><td data-label="מה קרה"><span class="mono">COMPLETED</span></td><td data-label="מה הסקריפט עושה">מדפיס <span class="mono">DONE</span> ומסיים.</td></tr>
+                <tr><td data-label="מה קרה"><span class="mono">TIMEOUT</span></td><td data-label="מה הסקריפט עושה"><strong>מגיש שוב.</strong> זה המצב היחיד שמוביל להגשה חוזרת.</td></tr>
+                <tr><td data-label="מה קרה">כל מצב סופי אחר, למשל <span class="mono">FAILED</span> או <span class="mono">CANCELLED</span></td><td data-label="מה הסקריפט עושה">עוצר ומפנה לקובץ ה-<span class="mono">.err</span>.</td></tr>
+                <tr><td data-label="מה קרה">ההגשה נדחתה</td><td data-label="מה הסקריפט עושה">עוצר ושואל אם יש לכם משימה אחרת בתור.</td></tr>
+                <tr><td data-label="מה קרה">נגמרו הסבבים</td><td data-label="מה הסקריפט עושה">עוצר. אם יש התקדמות אמיתית, מעלים את המספר ומריצים שוב.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>למה לא מתוך המשימה עצמה?</strong> משימה לא יכולה להגיש את ההמשך שלה, גם לא עם <span class="mono">--dependency=afterany</span>. המגבלה סופרת גם את המשימה שרצה, וההגשה נדחית ב-<span class="mono">QOSMaxSubmitJobPerUserLimit</span>.</p>
+        </details>
+      <details>
+          <summary>איך כותבים עבודה שיודעת להמשיך</summary>
+          <ul class="plain">
+            <li><strong>מדלגים על מה שכבר קיים.</strong> לפני שממירים קובץ, בודקים אם הפלט שלו כבר על הדיסק.</li>
+            <li><strong>כותבים לשם זמני ומשנים שם בסוף.</strong> משימה שנעצרת באמצע כתיבה משאירה קובץ חלקי, ובשם הסופי הוא היה נראה גמור.</li>
+            <li><strong>שומרים בתיקיית הבית.</strong> <span class="ltr">checkpoints</span> על הדיסק המקומי נמחקים בסוף המשימה.</li>
+            <li><strong>עוצרים על קלט לא צפוי.</strong> דילוג שקט מסתיר בעיה, ועצירה מראה אותה.</li>
+            <li><strong>בונים תיקייה שלמה בשם <span class="mono">.part</span></strong> ומשנים את שמה בסוף. אם נשארה תיקייה כזאת מריצה קודמת, עוצרים ובודקים אותה ביד.</li>
+            <li><strong>לולאה בתוך משימה אחת</strong> מחליפה משימות מקבילות, למשל בסריקת היפר-פרמטרים.</li>
+          </ul>
+          <pre class="code wrap" role="figure" tabindex="0" aria-label="דוגמת קוד לעבודה שאפשר להמשיך">todo = [o for o in outputs if not o[0].exists()]   # skip what is done
+
+tmp = path.with_name(path.name + ".part.wav")
+io.write(tmp, wav)
+os.replace(tmp, path)      # the final name appears only when complete</pre>
+        </details>
+    </article>
+
+    <article class="concept">
+      <h3>הדיסק: מה נכנס ב-50 <span class="ltr">GB</span></h3>
+      <p class="concept-lead">המגבלה היא <strong>מכסה</strong> (<span class="ltr">quota</span>) אישית, והרגע הקשה הוא באמצע ההכנה: הארכיונים עוד שם, והאודיו המוכן כבר לידם. סמנו את התיבה כדי לראות למה <span class="ltr"><span class="nowrap">train-clean-360</span></span>, החלק הגדול של <span class="ltr">LibriTTS-R</span>, נשאר בחוץ.</p>
+      <div class="budget">
+          <label class="sim-radio"><input type="checkbox" id="budget360"> <span>להוסיף את <span class="ltr nowrap">train-clean-360</span> (ארכיון של <span class="ltr">26.97 GiB</span>)</span></label>
+          <div class="legend">
+            <span class="legend-item"><i class="seg-arch" aria-hidden="true"></i><span>ארכיונים</span></span>
+            <span class="legend-item"><i class="seg-data" aria-hidden="true"></i><span>אודיו מוכן ב-<span class="ltr">16 kHz</span></span></span>
+            <span class="legend-item"><i class="seg-env" aria-hidden="true"></i><span>סביבת <span class="ltr">Python</span></span></span>
+            <span class="legend-item"><i class="budget-mark" aria-hidden="true"></i><span>המכסה</span></span>
+          </div>
+          <div class="budget-rows" id="budgetRows"></div>
+          <p class="status-msg" id="budgetMsg" aria-live="polite"></p>
+        </div>
+      <details>
+          <summary>מאיפה המספרים בתקציב</summary>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="פירוט התקציב (ניתנת לגלילה)">
+            <table class="ref">
+              <thead><tr><th scope="col">פריט</th><th scope="col">גודל</th></tr></thead>
+              <tbody>
+                <tr><td data-label="פריט">ארכיוני <span class="ltr">LibriTTS-R</span>: מסמכים, <span class="ltr nowrap">train-clean-100</span>, <span class="ltr nowrap">dev-clean</span>, <span class="ltr nowrap">test-clean</span></td><td data-label="גודל"><span class="ltr">0.01 + 7.57 + 1.26 + 1.21 = 10.05 GiB</span></td></tr>
+                <tr><td data-label="פריט">ארכיוני <span class="ltr">SASPEECH</span></td><td data-label="גודל"><span class="ltr">0.90 + 9.83 = 10.73 GiB</span></td></tr>
+                <tr><td data-label="פריט">ארכיון <span class="ltr nowrap">train-clean-360</span></td><td data-label="גודל"><span class="ltr">26.97 GiB</span></td></tr>
+                <tr><td data-label="פריט">אודיו מוכן ב-<span class="ltr">16 kHz</span></td><td data-label="גודל">כ-12 <span class="ltr">GB</span>, או כ-33 עם <span class="ltr nowrap">train-clean-360</span></td></tr>
+                <tr><td data-label="פריט">סביבת הדיבור ו-<span class="ltr">YourTTS</span></td><td data-label="גודל">כ-1.5 <span class="ltr">GB</span></td></tr>
+                <tr><td data-label="פריט">המכסה</td><td data-label="גודל">כ-50 <span class="ltr">GB</span> (כתיבה נכשלה ב-49)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>החישוב מחבר <span class="ltr">GiB</span> ו-<span class="ltr">GB</span> בלי המרה, אף ש-<span class="ltr">GiB</span> גדול בכ-7%. הוא גם לא כולל את הקבצים המחולצים לפני ההמרה ואת ה-<span class="ltr">checkpoints</span>. כל אלה רק מקטינים את המרווח.</p>
+        </details>
+      <details>
+          <summary>כללי אחסון</summary>
+          <ul class="plain">
+            <li><strong>מודדים עם <span class="mono">du</span>.</strong> <span class="mono">df</span> הראה 108 <span class="ltr">TB</span> פנויים בזמן שהכתיבה נכשלה ב-<span class="mono">Disk quota exceeded</span>.</li>
+            <li><strong>מודדים תיקייה, לא את כל הבית.</strong> ברשת כל קובץ עולה זמן: חילוץ ארכיון מתקדם בכ-35 עד 45 קבצים בשנייה, וגם <span class="mono">du</span> על הרבה קבצים קטנים איטי. למשל <span class="mono">du -sh ~/face2voice-data/*</span>.</li>
+            <li><strong>שומרים אודיו רק ב-<span class="ltr">16 kHz</span></strong>, הקצב שעליו מאמנים.</li>
+            <li><strong>מוחקים ארכיון רק אחרי שהעותק המחולץ נבדק.</strong></li>
+            <li><strong>מכוונים מטמונים לתיקיית הנתונים.</strong> <span class="mono">HF_HOME</span> ו-<span class="mono">TORCH_HOME</span> מצביעים לתוך <span class="mono">face2voice-data/cache</span>, כדי שמודלים שיורדים לא יתפזרו בתיקיות נסתרות.</li>
+            <li><strong>דיסק מלא עוצר סקריפט באמצע כתיבה</strong>, ולפעמים בלי הודעה בלוג. לכן מודדים לפני הורדה גדולה, לא אחריה.</li>
+            <li><strong>לא פותחים הרשאות לקבוצה או לכולם.</strong> קבצים קטנים מעבירים בהעתקה.</li>
+            <li><strong>קבצים זמניים</strong> הולכים לדיסק המקומי של הצומת. <span class="mono">/scratch</span> קיימת אבל לא ניתנת לכתיבה. <span class="mono">trap</span> מנקה אותם כשהסקריפט נגמר, אז מעתיקים קודם את מה שחשוב.</li>
+          </ul>
+          <pre class="code wrap" role="figure" tabindex="0" aria-label="תיקייה זמנית שנמחקת בסוף">SCRATCH="${SLURM_TMPDIR:-${TMPDIR:-/tmp}}/f2v-$SLURM_JOB_ID"
+mkdir -p "$SCRATCH"
+trap 'rm -rf "$SCRATCH"' EXIT     # runs when the script ends</pre>
+        </details>
+    </article>
+
+    <article class="concept">
+      <h3>עבודה יומיומית על האשכול</h3>
+      <p class="concept-lead">מהסקריפט הראשון ועד פענוח של הודעת שגיאה.</p>
+      <details>
+          <summary>סקריפט של משימה, שורה אחר שורה</summary>
+          <p>שורות <span class="mono">#SBATCH</span> שבראש הסקריפט אומרות ל-<span class="ltr">SLURM</span> מה לבקש, והשאר הוא העבודה. את רוב הערכים קובעת מגבלה של האשכול. בחרו שורה כדי לראות למה.</p>
+        <p class="small muted" id="jobLinesHint">במקלדת: <span class="mono">Tab</span> נכנס לרשימה, והחצים למעלה ולמטה עוברים בין השורות.</p>
+        <div class="annot-grid">
+          <ol class="annot-lines" id="jobLines" aria-label="שורות הסקריפט" aria-describedby="jobLinesHint"></ol>
+          <div id="jobHome"><div class="annot-info" id="jobLineInfo" dir="rtl" aria-live="polite"></div></div>
+        </div>
+        </details>
+      <details>
+          <summary>פקודות: הגשה, מעקב וביטול</summary>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="פקודות SLURM (ניתנת לגלילה)">
+            <table class="ref">
+              <thead><tr><th scope="col">פקודה</th><th scope="col">מה היא עושה</th><th scope="col">מה מקבלים</th></tr></thead>
+              <tbody>
+                <tr><td data-label="פקודה"><span class="mono">sbatch scripts/job.slurm</span></td><td data-label="מה היא עושה">מגישה את הסקריפט לתור.</td><td data-label="מה מקבלים"><span class="mono">Submitted batch job 12345</span>, מספר המשימה.</td></tr>
+                <tr><td data-label="פקודה"><span class="mono">squeue --me</span></td><td data-label="מה היא עושה">מציגה את המשימה שלכם כל עוד היא ממתינה או רצה.</td><td data-label="מה מקבלים">שורה אחת, או רשימה ריקה כשהמשימה הסתיימה.</td></tr>
+                <tr><td data-label="פקודה"><span class="mono">sacct -X -j 12345</span></td><td data-label="מה היא עושה">מציגה גם משימות שכבר הסתיימו.</td><td data-label="מה מקבלים">המצב הסופי. <span class="mono">-X</span> משאיר רק את המשימה עצמה, בלי שלבי המשנה.</td></tr>
+                <tr><td data-label="פקודה"><span class="mono">tail -f job_12345.out</span></td><td data-label="מה היא עושה">עוקבת אחרי הפלט בזמן הריצה.</td><td data-label="מה מקבלים">כל שורה שהסקריפט מדפיס. <span class="mono">Ctrl+C</span> מפסיק את המעקב, לא את המשימה.</td></tr>
+                <tr><td data-label="פקודה"><span class="mono">scancel 12345</span></td><td data-label="מה היא עושה">מבטלת משימה, גם אם היא עוד בתור.</td><td data-label="מה מקבלים">המצב הסופי יהיה <span class="mono">CANCELLED</span>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>אפשר לדרוס שורת <span class="mono">#SBATCH</span> בזמן ההגשה, למשל <span class="mono">sbatch --time=00:30:00 ...</span> לבדיקה קצרה.</p>
+          <p>השעון של 4 השעות מתחיל כשהמשימה מתחילה לרוץ, לא כשמגישים אותה.</p>
+        </details>
+      <details>
+          <summary>איך קוראים את הפלט של <span class="ltr">squeue</span> ושל <span class="ltr">sacct</span></summary>
+          <h4>משימה אחת, שרצה עכשיו</h4>
+          <pre class="code" role="figure" tabindex="0" aria-label="דוגמת פלט של squeue">$ squeue --me
+JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+12345    course  example   &lt;user&gt;  R    1:23:45      1 &lt;node&gt;</pre>
+          <ul class="plain">
+            <li><span class="mono">ST</span> הוא המצב: <span class="mono">R</span> רצה, <span class="mono">PD</span> ממתינה, <span class="mono">CG</span> מסיימת.</li>
+            <li><span class="mono">TIME</span> הוא זמן הריצה עד עכשיו. ב-<span class="mono">4:00:00</span> המשימה תיעצר.</li>
+            <li><span class="mono">NODELIST(REASON)</span> הוא הצומת, או סיבת ההמתנה בסוגריים. <span class="mono">(Resources)</span>: אין עדיין צומת פנוי. <span class="mono">(PartitionConfig)</span>: המחיצה לא פתוחה לחשבון, והמשימה לא תרוץ לעולם.</li>
+          </ul>
+          <h4>ארבע משימות שהסתיימו, בזו אחר זו</h4>
+          <pre class="code" role="figure" tabindex="0" aria-label="דוגמת פלט של sacct">$ sacct -X -j 12345,12346,12347,12348 --format=JobID,Partition,State,Elapsed
+JobID         Partition      State    Elapsed
+------------ ---------- ---------- ----------
+12345            course    TIMEOUT   04:00:16
+12346            course  COMPLETED   01:12:40
+12347            course     FAILED   00:03:05
+12348            course CANCELLED+   00:00:00</pre>
+          <ul class="plain">
+            <li><span class="mono">TIMEOUT</span>: תקרת 4 השעות עצרה את המשימה. אם היא יודעת להמשיך, מגישים שוב.</li>
+            <li><span class="mono">COMPLETED</span>: הסקריפט הסתיים בקוד יציאה 0.</li>
+            <li><span class="mono">FAILED</span>: הסקריפט יצא עם שגיאה. קוראים את קובץ ה-<span class="mono">.err</span>. הגשה חוזרת בלי תיקון תיכשל שוב.</li>
+            <li><span class="mono">CANCELLED+</span>: המשימה בוטלה. הסימן <span class="mono">+</span> אומר שהטקסט קוצר לרוחב העמודה.</li>
+          </ul>
+          <p>הפלטים בדויים, להמחשה.</p>
+        </details>
+      <details>
+          <summary>הקונטיינר: לחבר אליו את הקוד ואת הנתונים</summary>
+          <p>הקונטיינר הוא קובץ אחד עם <span class="ltr">PyTorch</span> ו-<span class="ltr">CUDA</span> מוכנים, שמריצים עם התוכנה <span class="ltr">Apptainer</span>. הוא לקריאה בלבד, ולכן חבילות נוספות מותקנות בתיקייה בצד, דרך סקריפט התקנה.</p>
+          <pre class="code wrap" role="figure" tabindex="0" aria-label="הרצת מודול בקונטיינר">export F2V_DATA="$HOME/face2voice-data"
+export PYTHONUSERBASE="$F2V_DATA/pyuser-tts"
+apptainer exec --nv \
+  --bind "$HOME/face2voice:/workspace" \
+  --bind "$F2V_DATA:/data" \
+  "$IMAGE" \
+  bash -c "cd /workspace &amp;&amp; PYTHONPATH=src python -m &lt;module&gt; --out /data/&lt;output&gt;"</pre>
+          <ul class="plain">
+            <li><span class="mono">--nv</span> חושף את ה-<span class="ltr">GPU</span>. משימה בלי <span class="ltr">GPU</span> מוותרת עליו.</li>
+            <li><span class="mono">--bind A:B</span> מציג את התיקייה <span class="mono">A</span> בתוך הקונטיינר בשם <span class="mono">B</span>.</li>
+            <li><span class="mono">$IMAGE</span> הוא הנתיב לקובץ הקונטיינר.</li>
+            <li><span class="mono">PYTHONUSERBASE</span> אומר איפה החבילות הנוספות, ו-<span class="mono">PYTHONPATH</span> איפה קוד הפרויקט.</li>
+          </ul>
+          <p>הפקודה קיימת רק בצמתי החישוב, ולכן מריצים אותה מתוך משימה.</p>
+        </details>
+      <details>
+          <summary>הקונטיינר: למה אסור ש-<span class="ltr">numpy</span> ו-<span class="ltr">torch</span> יזוזו</summary>
+          <p><span class="ltr">torch</span> של הקונטיינר נבנה מול <span class="mono">numpy 1.24.4</span>. <span class="ltr">coqui-tts</span>, הספרייה של <span class="ltr">YourTTS</span>, מצהירה שהיא צריכה <span class="mono">numpy &gt;= 1.25.2</span>. התקנה רגילה הייתה משדרגת את <span class="ltr">numpy</span> ועלולה לשבור את <span class="ltr">torch</span>. לכן סקריפט ההתקנה:</p>
+          <ul class="plain">
+            <li>מקבע את <span class="ltr">numpy</span> ואת <span class="ltr">torch</span> בקובץ אילוצים.</li>
+            <li>מתקין את <span class="ltr">coqui-tts</span>, <span class="ltr">encodec</span> ו-<span class="ltr">torchaudio</span> עם <span class="mono">--no-deps</span>, ואת שאר התלויות תחת האילוצים.</li>
+            <li>מוחק מ-<span class="ltr">torchaudio</span> את ההרחבה המקומפלת, שנבנתה מול <span class="ltr">torch</span> אחר.</li>
+            <li>בודק בסוף ששתי הגרסאות לא זזו, ונכשל אם כן.</li>
+          </ul>
+          <p>בקונטיינר יש <span class="ltr">Python 3.10</span>. בצומת ההתחברות יש <span class="ltr">Python 3.9</span> ואין <span class="ltr">Apptainer</span>, ולכן גם ההתקנה רצה כמשימה. הרשת בצמתי החישוב לא יציבה, אז מורידים את החבילות קודם, בצומת ההתחברות. לכל מסלול תיקיית חבילות משלו, כך שהתקנה אחת לא פוגעת באחרת.</p>
+          <p>יש בקונטיינר גם <span class="ltr">CUDA 12.6</span>, <span class="mono">torch 2.5.0a0</span>, <span class="mono">cv2 4.7.0</span> ו-<span class="mono">onnx 1.16.2</span>. חסרים בו <span class="ltr">torchaudio</span>, <span class="ltr">ffmpeg</span>, <span class="ltr">onnxruntime</span> ו-<span class="ltr">insightface</span>, וסקריפטי ההתקנה מוסיפים את מה שצריך.</p>
+        </details>
+      <details>
+          <summary>העברת קבצים: לוודא שהעותק זהה</summary>
+          <p>אחרי כל העתקה משווים <strong>סכום ביקורת</strong> (<span class="ltr">hash</span>): אם הוא זהה בשני הצדדים, הקובץ זהה.</p>
+          <pre class="code wrap" role="figure" tabindex="0" aria-label="אימות ארכיון והעברת קובץ"># a downloaded archive: compare with the published md5
+md5sum train_clean_100.tar.gz
+# 6df668d8f5f33e70876bfa33862ad02b  train_clean_100.tar.gz
+
+# a fixed source file: hash, copy, hash again
+sha256sum src/data/tts_corpora.py
+scp src/data/tts_corpora.py &lt;cluster&gt;:face2voice/src/data/
+ssh &lt;cluster&gt; sha256sum face2voice/src/data/tts_corpora.py</pre>
+          <ul class="plain">
+            <li>הורדות רצות בצומת ההתחברות, ברקע. משימה הייתה תופסת את המקום היחיד שלכם לשעות.</li>
+            <li>השרת מגביל כל חיבור לכ-0.75 <span class="ltr">MB/s</span>, ולכן קובץ גדול יורד ב-8 חלקים במקביל.</li>
+            <li>ל-<span class="ltr">LibriTTS-R</span> פורסמו סכומי ביקורת. ל-<span class="ltr">SASPEECH</span> לא, ולכן בודקים את גודל הקובץ מול השרת ורושמים את הסכום שהתקבל.</li>
+            <li>הקובץ <span class="ltr nowrap">test-clean</span> יורד ראשון מבין הגדולים. יש לו סכום ביקורת, ולכן הוא מוכיח שהרכבת החלקים מדויקת, לפני <span class="ltr">SASPEECH</span> שאין לו.</li>
+            <li>הורדה שנקטעה ממשיכה מאותו מקום, ובסוף התוכן נבדק מול רשימות הדוברים והמשפטים של המאגר עצמו.</li>
+            <li>מעתיקים בלי המרת סופי שורות, ומגישים מתוך תיקיית הפרויקט: הנתיבים יחסיים, והלוגים נכתבים לשם.</li>
+          </ul>
+        </details>
+      <details>
+          <summary>בדיקות: לקרוא פלט של <span class="ltr">pytest</span> ולדווח נכון</summary>
+          <p>לפני ריצה מלאה מריצים גרסה קטנה של כמה דקות. ובדיקה שדולגה היא לא בדיקה שעברה.</p>
+          <pre class="code" role="figure" tabindex="0" aria-label="פלט pytest לדוגמה">$ python -m pytest -rs -q tests/test_stage2.py
+.........ssssss                                              [100%]
+SKIPPED [1] tests/test_stage2.py:77: coqui-tts or the YourTTS checkpoint is not installed
+...</pre>
+          <p>כל נקודה היא בדיקה שעברה. כל <span class="mono">s</span> היא בדיקה שדולגה, ו-<span class="mono">-rs</span> מדפיס למה. כאן, במחשב בלי <span class="ltr">coqui-tts</span>, תשע עברו ושש לא רצו.</p>
+          <p><strong>דיווח נכון:</strong> "תשע בדיקות עברו. שש שצריכות את ה-<span class="ltr">checkpoint</span> דולגו, ויורצו באשכול." <strong>דיווח שגוי:</strong> "כל הבדיקות עוברות."</p>
+          <h4>ארבע שכבות, מהזולה ליקרה</h4>
+          <ul class="plain">
+            <li><strong>במחשב שלכם:</strong> <span class="mono">python -m pytest</span>. מה שצריך <span class="ltr">torch</span>, <span class="ltr">coqui-tts</span> או <span class="ltr">checkpoint</span> מדלג אם הוא חסר.</li>
+            <li><strong>ב-<span class="ltr">GitHub</span>:</strong> אותן בדיקות עם <span class="ltr">Python 3.10</span> ו-<span class="mono">numpy 1.24.4</span>, כמו בקונטיינר.</li>
+            <li><strong>באשכול:</strong> משימה אחת מריצה הכול בקונטיינר, על צומת עם <span class="ltr">GPU</span>.</li>
+            <li><strong>ריצה קטנה (<span class="ltr">smoke</span>):</strong> מגבילים אותה לחצי שעה ולמעט קבצים, לפני הריצה המלאה.</li>
+          </ul>
+          <p>גם הסקריפטים בודקים את עצמם. סקריפט המשימה עוצר מיד אם ה-<span class="ltr">GPU</span> ישן מדי, וסקריפט הכנת הדיבור קורא בסוף את הנתונים דרך הטוען של <span class="ltr">Coqui</span> עצמו.</p>
+          <p>הפלט מהרצה אמיתית, מקוצר.</p>
+        </details>
+      <details>
+          <summary>רישיונות: מה מותר לפרסם</summary>
+          <p>תוכן של <span class="ltr">SASPEECH</span> לא יוצא מתיקיית הנתונים, ומשקולות של <span class="ltr">YourTTS</span> שאומנו על עברית לא מתפרסמות.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="רישיונות (ניתנת לגלילה)">
+            <table class="ref">
+              <thead><tr><th scope="col">נכס</th><th scope="col">רישיון</th><th scope="col">מה זה אומר</th></tr></thead>
+              <tbody>
+                <tr><td data-label="נכס"><span class="ltr">SASPEECH</span></td><td data-label="רישיון">מותאם, לא מסחרי</td><td data-label="מה זה אומר">בלי שימוש מסחרי, שידור או שימוש פוליטי, ובלי לרמוז על תמיכה של בעל הזכויות. תמלולים, אודיו וטבלאות שנגזרו מהם נשארים מחוץ לקוד ולפרסום. הקול שייך לאדם מזוהה.</td></tr>
+                <tr><td data-label="נכס"><span class="ltr">YourTTS</span></td><td data-label="רישיון"><span class="ltr">CC BY-NC-ND 4.0</span></td><td data-label="מה זה אומר">לא מסחרי, ואסור להפיץ גרסה מעובדת. אימון נוסף יוצר גרסה מעובדת.</td></tr>
+                <tr><td data-label="נכס"><span class="ltr">LibriTTS-R</span></td><td data-label="רישיון"><span class="ltr">CC BY 4.0</span></td><td data-label="מה זה אומר">שימוש חופשי עם ייחוס.</td></tr>
+                <tr><td data-label="נכס"><span class="ltr">VoxCeleb2</span></td><td data-label="רישיון">לא ברור</td><td data-label="מה זה אומר">המקור הרשמי הפסיק להפיץ, ולכן לא מפיצים הלאה.</td></tr>
+                <tr><td data-label="נכס"><span class="ltr">AudioSeal</span>, <span class="ltr">Phonikud</span></td><td data-label="רישיון"><span class="ltr">MIT</span></td><td data-label="מה זה אומר">רישיון מתירני.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      <details>
+          <summary>הודעות שגיאה: מה הן אומרות ומה עושים</summary>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="שגיאות נפוצות (ניתנת לגלילה)">
+            <table class="ref">
+              <thead><tr><th scope="col">מה רואים</th><th scope="col">למה</th><th scope="col">מה עושים</th></tr></thead>
+              <tbody>
+                <tr><td data-label="מה רואים"><span class="mono">QOSMaxSubmitJobPerUserLimit</span></td><td data-label="למה">כבר יש לכם משימה, ממתינה או רצה.</td><td data-label="מה עושים">מחכים שתסתיים, או משרשרים עם <span class="mono">run_chained.sh</span>.</td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">PD (PartitionConfig)</span> בלי סוף</td><td data-label="למה">הגשה למחיצה <span class="mono">shared</span>, שלא פתוחה לחשבונות הקורס.</td><td data-label="מה עושים"><span class="mono">scancel</span>, ואז הגשה עם <span class="mono">--partition=course</span>.</td></tr>
+                <tr><td data-label="מה רואים">ההגשה ל-<span class="mono">course</span> נדחית</td><td data-label="למה">חסרה שורת <span class="mono">--qos</span>. ברירת המחדל, <span class="mono">normal</span>, לא מתקבלת שם.</td><td data-label="מה עושים"><span class="mono">--qos=course_interactive</span></td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">Too much memory ... max 29500 MiB</span></td><td data-label="למה">ביקשתם יותר מהמותר ל-<span class="ltr">GPU</span> אחד.</td><td data-label="מה עושים"><span class="mono">--mem=29500M</span></td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">CUDA error: no kernel image is available</span></td><td data-label="למה">המשימה נחתה על <span class="ltr">GPU</span> ישן מדי.</td><td data-label="מה עושים">מחריגים את הצמתים האלה עם <span class="mono">--exclude</span>.</td></tr>
+                <tr><td data-label="מה רואים">בקשה שנקראת כ-1080 כרטיסים</td><td data-label="למה">כתבתם <span class="mono">--gres=gpu:1080ti:1</span>.</td><td data-label="מה עושים"><span class="mono">--gres=gpu:1</span> יחד עם <span class="mono">--exclude</span>.</td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">TIMEOUT</span>, וכל הגשה מתחילה מאפס</td><td data-label="למה">העבודה לא יודעת להמשיך.</td><td data-label="מה עושים">מדלגים על פלטים קיימים ושומרים <span class="ltr">checkpoints</span> בבית.</td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">Disk quota exceeded</span></td><td data-label="למה">תיקיית הבית מלאה, גם אם <span class="mono">df</span> מראה מקום.</td><td data-label="מה עושים">מודדים עם <span class="mono">du</span> ומוחקים ארכיונים שאומתו.</td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">Permission denied</span> על <span class="mono">/scratch</span></td><td data-label="למה">התיקייה לא ניתנת לכתיבה עבורנו.</td><td data-label="מה עושים"><span class="mono">${SLURM_TMPDIR:-${TMPDIR:-/tmp}}</span></td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">Tunnel connection failed: 500</span> בזמן <span class="mono">pip install</span></td><td data-label="למה">הפרוקסי של צמתי החישוב לא אמין.</td><td data-label="מה עושים">מורידים את החבילות מראש בצומת ההתחברות, ואז מריצים את ההתקנה כמשימה.</td></tr>
+                <tr><td data-label="מה רואים"><span class="mono">apptainer</span> לא נמצא</td><td data-label="למה">אתם בצומת ההתחברות.</td><td data-label="מה עושים">מריצים מתוך משימה.</td></tr>
+                <tr><td data-label="מה רואים"><span class="ltr">torch</span> נשבר אחרי <span class="mono">pip install</span></td><td data-label="למה">ההתקנה עלולה לשדרג את <span class="ltr">numpy</span>.</td><td data-label="מה עושים">מתקינים רק דרך סקריפטי ההתקנה.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+    </article>
   </section>
 </main>
 
@@ -1962,6 +2500,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
       const active = b.dataset.tab === target;
       b.setAttribute("aria-selected", String(active));
       b.tabIndex = active ? 0 : -1;
+      if (active) b.scrollIntoView({ block: "nearest", inline: "nearest" }); // the tab bar scrolls on phones
     });
     tabPanels.forEach(p => {
       p.hidden = p.id !== `panel-${target}`;
@@ -1970,7 +2509,6 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
       try { history.replaceState(null, "", `#${target}`); } catch (_) { /* ignore */ }
     }
     if (target === "stage1") {
-      drawStage1();
       drawFlowSim();
     }
   }
@@ -2010,7 +2548,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
       why: "מאותה תמונה אפשר להפיק כמה קולות מועמדים, או לשמור קול אחד ולהשמיע אותו בשתי השפות.",
       data: "בבדיקות משתמשים רק בפיצולי בדיקה רשמיים, בפורטרטים סינתטיים או במתנדבים שהסכימו.",
       jumpTab: "preprocessing",
-      jumpLabel: "עברו לטאב נתונים וקידוד"
+      jumpLabel: "עברו לטאב הכנה: נתונים וקידוד"
     },
     arcface: {
       title: "מקודד פנים: <span class='ltr'>ArcFace</span>",
@@ -2021,7 +2559,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
       why: "<span class='ltr'>ArcFace</span> כבר יודע לתאר פנים. כך שלב 1 צריך ללמוד רק את המעבר מפנים לקול.",
       data: "באימון: ממוצע על 8 פריימים חזיתיים מכל קטע וידאו של <span class='ltr'>VoxCeleb2</span>. בהרצה: תמונה אחת.",
       jumpTab: "preprocessing",
-      jumpLabel: "עברו לטאב נתונים וקידוד"
+      jumpLabel: "עברו לטאב הכנה: נתונים וקידוד"
     },
     stage1: {
       title: "שלב 1: מפנים לווקטור קול",
@@ -2093,250 +2631,10 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
   nodeBtns.forEach(btn => btn.addEventListener("click", () => renderNode(btn.dataset.node)));
   renderNode("stage1");
 
-  // ---------------- 3. Stage 1 Visual Lab ----------------
-  const canvas = document.getElementById("stage1Canvas");
-  const ctx = canvas.getContext("2d");
-  const LAB_W = 600, LAB_H = 390;
-  const modelBtns = Array.from(document.querySelectorAll("[data-model]"));
-  const cfgControl = document.getElementById("cfgControl");
-  const cfgOut = document.getElementById("cfgOut");
-  const resampleBtn = document.getElementById("resampleBtn");
-  const togglePathsBtn = document.getElementById("togglePathsBtn");
-  const modelExplain = document.getElementById("modelExplain");
-  const statSteps = document.getElementById("statSteps");
-  const statDiv = document.getElementById("statDiv");
-
-  const MODES = [
-    { x: 175, y: 120, r: 44, label: "קול עמוק ורגוע" },
-    { x: 430, y: 135, r: 42, label: "קול בהיר וחד" },
-    { x: 305, y: 295, r: 46, label: "קול חם ובינוני" }
-  ];
-  const MEAN = {
-    x: (MODES[0].x + MODES[1].x + MODES[2].x) / 3,
-    y: (MODES[0].y + MODES[1].y + MODES[2].y) / 3
-  };
-
-  let currentModel = "cfm";
-  let cfgScale = 1;
-  let showPaths = true;
-  let seeds = [];
-
-  function randn() {
-    let u = 0, v = 0;
-    while (u === 0) u = Math.random();
-    while (v === 0) v = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  }
-
-  function generateSeeds() {
-    seeds = [];
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-      const dist = 125 + Math.random() * 55;
-      seeds.push({
-        sx: Math.max(32, Math.min(568, MEAN.x + Math.cos(angle) * dist)),
-        sy: Math.max(32, Math.min(358, MEAN.y + Math.sin(angle) * dist)),
-        modeIdx: i % MODES.length,
-        jx: randn(),
-        jy: randn()
-      });
-    }
-  }
-
-  function drawStage1() {
-    const dark = isDark();
-    const dpr = window.devicePixelRatio || 1;
-    const fs = Math.min(1.9, Math.max(1, LAB_W / (canvas.clientWidth || LAB_W)));
-    if (canvas.width !== Math.round(LAB_W * dpr)) {
-      canvas.width = Math.round(LAB_W * dpr);
-      canvas.height = Math.round(LAB_H * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, LAB_W, LAB_H);
-
-    ctx.strokeStyle = dark ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.05)";
-    ctx.lineWidth = 1;
-    for (let x = 40; x < LAB_W; x += 40) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LAB_H); ctx.stroke();
-    }
-    for (let y = 40; y < LAB_H; y += 40) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LAB_W, y); ctx.stroke();
-    }
-
-    MODES.forEach(m => {
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-      ctx.fillStyle = dark ? "rgba(56,189,248,0.14)" : "rgba(37,99,235,0.09)";
-      ctx.fill();
-      ctx.strokeStyle = dark ? "rgba(56,189,248,0.55)" : "rgba(37,99,235,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = dark ? "#e2e8f0" : "#1e293b";
-      ctx.font = `600 ${Math.round(12 * fs)}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillText(m.label, m.x, m.y - m.r - 8);
-    });
-
-    ctx.beginPath();
-    ctx.arc(MEAN.x, MEAN.y, 26, 0, Math.PI * 2);
-    ctx.fillStyle = dark ? "rgba(248,113,113,0.14)" : "rgba(220,38,38,0.08)";
-    ctx.fill();
-    ctx.strokeStyle = dark ? "rgba(248,113,113,0.5)" : "rgba(220,38,38,0.4)";
-    ctx.setLineDash([3, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = dark ? "#fca5a5" : "#991b1b";
-    ctx.font = `600 ${Math.round(11 * fs)}px system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
-    ctx.strokeText("אזור הממוצע (קול מטושטש)", MEAN.x, MEAN.y - 34);
-    ctx.fillText("אזור הממוצע (קול מטושטש)", MEAN.x, MEAN.y - 34);
-
-    const isReg = currentModel === "regression";
-    togglePathsBtn.disabled = isReg;
-    resampleBtn.disabled = isReg;
-
-    if (isReg) {
-      ctx.beginPath();
-      ctx.arc(MEAN.x, MEAN.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = "#ef4444";
-      ctx.fill();
-      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      statSteps.textContent = "צעד 1 (דטרמיניסטי)";
-      statDiv.textContent = "אפס: תמיד אותה נקודה";
-      modelExplain.innerHTML = `
-        <h3>רגרסיה: קו הבסיס</h3>
-        <p class="small">מקבלת רק את וקטור הפנים (בלי רעש ובלי זמן) ומחזירה באופן דטרמיניסטי נקודה יחידה. מכיוון שיש כמה קולות אפשריים, היא קורסת לממוצע ביניהם: נקודה שלא שייכת לאף קול אמיתי.</p>
-      `;
-      return;
-    }
-
-
-    seeds.forEach(s => {
-      const mode = MODES[s.modeIdx];
-      let tx, ty;
-
-      if (currentModel === "ddim") {
-        tx = mode.x + s.jx * 18;
-        ty = mode.y + s.jy * 18;
-      } else {
-        const chosen = (cfgScale >= 4 && s.modeIdx === 2) ? MODES[0] : mode;
-        const spread = Math.max(5, 22 - cfgScale * 4.2);
-        tx = chosen.x + s.jx * spread;
-        ty = chosen.y + s.jy * spread;
-      }
-
-      if (showPaths) {
-        ctx.beginPath();
-        ctx.arc(s.sx, s.sy, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = dark ? "#94a3b8" : "#64748b";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(s.sx, s.sy);
-
-        if (currentModel === "ddim") {
-          // DDIM is deterministic: a smooth S-shaped curve fixed by the seed, no random jitter.
-          const ddx = tx - s.sx, ddy = ty - s.sy, len = Math.hypot(ddx, ddy) || 1;
-          const nx = -ddy / len, ny = ddx / len;
-          const amp = Math.max(-1.6, Math.min(1.6, s.jx)) * 38;
-          ctx.bezierCurveTo(
-            s.sx + ddx * 0.3 + nx * amp, s.sy + ddy * 0.3 + ny * amp,
-            s.sx + ddx * 0.7 - nx * amp * 0.6, s.sy + ddy * 0.7 - ny * amp * 0.6,
-            tx, ty
-          );
-          ctx.strokeStyle = dark ? "rgba(251,191,36,0.65)" : "rgba(217,119,6,0.55)";
-          ctx.lineWidth = 1.6;
-        } else {
-          const mx = (s.sx + tx) / 2 + (s.jx * 8);
-          const my = (s.sy + ty) / 2 + (s.jy * 8);
-          ctx.quadraticCurveTo(mx, my, tx, ty);
-          ctx.strokeStyle = dark ? "rgba(74,222,128,0.65)" : "rgba(22,163,74,0.6)";
-          ctx.lineWidth = 1.8;
-        }
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
-      ctx.fillStyle = currentModel === "ddim" ? "#f59e0b" : "#16a34a";
-      ctx.fill();
-      ctx.strokeStyle = dark ? "#0f172a" : "#ffffff";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-    });
-
-
-    if (currentModel === "ddim") {
-      statSteps.textContent = "20–50 צעדי DDIM";
-      statDiv.textContent = "גבוה";
-      modelExplain.innerHTML = `
-        <h3><span class="ltr">DDPM</span> עם <span class="ltr">DDIM</span>: מודל ההשוואה</h3>
-        <p class="small">מתחילה מרעש ומנקה אותו בהדרגה. ב-DDIM הדגימה דטרמיניסטית: אותו רעש נותן תמיד אותו קול. כל דגימה נוחתת בתוך אזור של קול אמיתי וחד, אבל המסלול חלק ומעוקל ולכן דורש 20–50 צעדים.</p>
-      `;
-    } else {
-      statSteps.textContent = "5–10 צעדי Euler";
-      const divLabel = cfgScale === 0 ? "גבוה מאוד" : cfgScale <= 2 ? "מאוזן" : "מצומצם";
-      statDiv.textContent = divLabel;
-      modelExplain.innerHTML = `
-        <h3><span class="ltr">OT-CFM</span>: המודל הראשי</h3>
-        <p class="small">נוסע במסלולים כמעט ישרים מהרעש אל קול חד בפחות צעדים. סקאלת <span class="ltr">CFG</span> שולטת באיזון: ב-<span class="mono">γ=${cfgScale}</span> ${
-          cfgScale === 0 ? "אין הכוונה נוספת, והגיוון מקסימלי." :
-          cfgScale <= 2 ? "מקבלים איזון טוב בין התאמה לפנים לבין גיוון." :
-          "ההתאמה לפנים מתחזקת, על חשבון צמצום הגיוון (mode collapse חלקי)."
-        }</p>
-      `;
-    }
-  }
-
   themeToggle.addEventListener("click", () => {
     applyTheme(isDark() ? "light" : "dark", true);
-    drawStage1();
     drawFlowSim();
   });
-
-  modelBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      currentModel = btn.dataset.model;
-      modelBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === currentModel)));
-      cfgControl.style.display = currentModel === "cfm" ? "flex" : "none";
-      drawStage1();
-    });
-  });
-
-  Array.from(document.querySelectorAll("[data-cfg]")).forEach(btn => {
-    btn.addEventListener("click", () => {
-      cfgScale = Number(btn.dataset.cfg);
-      document.querySelectorAll("[data-cfg]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      cfgOut.textContent = cfgScale.toFixed(1);
-      drawStage1();
-    });
-  });
-
-  resampleBtn.addEventListener("click", () => {
-    generateSeeds();
-    drawStage1();
-  });
-
-  togglePathsBtn.addEventListener("click", () => {
-    showPaths = !showPaths;
-    togglePathsBtn.setAttribute("aria-pressed", String(showPaths));
-    togglePathsBtn.textContent = showPaths ? "הסתר מסלולים" : "הצג מסלולים";
-    drawStage1();
-  });
-
-  generateSeeds();
-  drawStage1();
-  window.addEventListener("resize", drawStage1);
 
   // ---------------- 3b. Embedded Exact Flow Matching Sim ----------------
   const FM_S = 0.13, FM_K = 10, FM_R = 3.2;
@@ -2485,7 +2783,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     const parentW = fmCv.parentElement ? fmCv.parentElement.clientWidth : 520;
     if (parentW <= 40) return; // hidden tab
     const W = Math.min(parentW - 28, 560), dpr = window.devicePixelRatio || 1;
-    fmCv.style.width = W + "px"; fmCv.style.height = W + "px";
+    fmCv.style.width = W + "px"; // CSS max-width keeps it inside the box until the next redraw
     fmCv.width = W * dpr; fmCv.height = W * dpr;
     fmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fmCtx.clearRect(0, 0, W, W);
@@ -2566,6 +2864,7 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     fm$("fmEta").disabled = p.sampler !== "sde";
     fm$("fmGammaWrap").style.opacity = p.cls === null ? 0.5 : 1;
     fm$("fmGamma").disabled = p.cls === null;
+    fm$("fmGammaHint").textContent = p.cls === null ? "כדי להפעיל, בחרו קודם ירח A או B בהתניה." : "0 הוא בלי הגברה. ככל שעולים, הדגימות נמשכות חזק יותר לירח שנבחר.";
   }
 
   function fmRerun() { fmSyncLabels(); fmSimulate(); drawFlowSim(); }
@@ -2578,12 +2877,15 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
     if (reduceMotion) { fm$("fmTview").value = 1; fmSyncLabels(); drawFlowSim(); return; }
     if (fmPlaying) return;
     fmPlaying = true;
+    const playBtn = fm$("fmPlay"), playLabel = playBtn.textContent;
+    playBtn.textContent = "מנגן..."; playBtn.disabled = true;
     const t0 = performance.now(), D = 2500;
     const tick = now => {
       const r = Math.min(1, (now - t0) / D);
       fm$("fmTview").value = r.toFixed(2);
       fmSyncLabels(); drawFlowSim();
-      if (r < 1) requestAnimationFrame(tick); else fmPlaying = false;
+      if (r < 1) requestAnimationFrame(tick);
+      else { fmPlaying = false; playBtn.textContent = playLabel; playBtn.disabled = false; }
     };
     requestAnimationFrame(tick);
   });
@@ -2711,11 +3013,774 @@ out = Linear(LayerNorm(h))                      # (B, 512)</code></pre>
       try { saved = localStorage.getItem("face2voice-theme"); } catch (_) { /* ignore */ }
       if (!saved) {
         applyTheme(e.matches ? "dark" : "light", false);
-        drawStage1();
         drawFlowSim();
       }
     });
   }
+  // ---------------- Representations: face, vectors, voice ----------------
+  (() => {
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    const G = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2) / 2);
+    function rng(seed) { let s = seed; return () => (s = s * 48271 % 2147483647) / 2147483647; }
+
+    // An invented face: a relief lit from one side, plus the dark parts (hair, brows, eyes, lips).
+    const jaw = y => y < 0 ? 0.60 * Math.sqrt(clamp(1 - (y / 0.88) ** 2)) : 0.60 * Math.sqrt(clamp(1 - (y / 0.86) ** 2.6));
+    function relief(x, y) {
+      const w = jaw(y) || 0.001, r = clamp(1 - (x / w) ** 2);
+      let h = 0.55 * Math.sqrt(r);
+      h += 0.20 * G(x, y, 0, 0.17, 0.065, 0.10) + 0.10 * G(x, y, 0, -0.02, 0.045, 0.16);
+      h -= 0.10 * (G(x, y, -0.25, -0.08, 0.12, 0.07) + G(x, y, 0.25, -0.08, 0.12, 0.07));
+      h += 0.05 * (G(x, y, -0.32, 0.16, 0.13, 0.11) + G(x, y, 0.32, 0.16, 0.13, 0.11));
+      h += 0.06 * G(x, y, 0, 0.45, 0.15, 0.05) + 0.06 * G(x, y, 0, 0.71, 0.14, 0.08) - 0.05 * G(x, y, 0, 0.56, 0.15, 0.04);
+      return h;
+    }
+    function ink(x, y) {
+      const inFace = Math.abs(x) < jaw(y) && y > -0.88 && y < 0.86;
+      const hairOuter = Math.hypot(x / 0.80, (y + 0.22) / 0.86) < 1 && y < 0.1 || (Math.abs(x) < 0.742 - 0.05 * ss(0.3, 0.95, y) && y >= 0.1 && y < 0.92 + 0.05 * Math.cos(x * 9));
+      const part = -0.50 + 0.62 * Math.abs(x + 0.14) ** 1.5;
+      const hair = hairOuter && (!inFace || y < part || Math.abs(x) > 0.53 - 0.05 * y);
+      if (hair) return 0.72 + 0.20 * Math.sin(x * 34 + y * 5 + 3 * Math.sin(y * 3)) - 0.30 * G(x, y, -0.35, -0.72, 0.22, 0.12);
+      if (inFace) {
+        const e = 0.012, dx = (relief(x + e, y) - relief(x - e, y)) / (2 * e), dy = (relief(x, y + e) - relief(x, y - e)) / (2 * e);
+        const lit = (-0.55 * -dx - 0.50 * -dy * -1 + 0.75) / Math.sqrt(dx * dx + dy * dy + 1);
+        let d = clamp(0.62 - 0.62 * lit, 0.03, 0.62);
+        for (const s of [-1, 1]) {
+          const ex = (x - s * 0.245) / 0.115, lid = -0.075 - 0.045 * (1 - ex * ex), low = -0.075 + 0.030 * (1 - ex * ex);
+          if (Math.abs(ex) < 1) {
+            if (y > lid && y < low) d = Math.hypot((x - s * 0.245) / 0.042, (y + 0.082) / 0.042) < 1 ? 1 : 0.06;
+            d = Math.max(d, 0.95 * Math.exp(-(((y - lid) / 0.014) ** 2)));
+          }
+          const bx = (x - s * 0.255) / 0.16; if (Math.abs(bx) < 1) d = Math.max(d, 0.85 * Math.exp(-(((y + 0.215 + 0.03 * (1 - bx * bx) - 0.012 * s * bx) / 0.020) ** 2)) * (1 - bx ** 6));
+          d = Math.max(d, 0.75 * G(x, y, s * 0.048, 0.262, 0.022, 0.013));
+        }
+        const mx = x / 0.185;
+        if (Math.abs(mx) < 1) {
+          const up = 0.415 - 0.018 * Math.abs(Math.abs(mx) - 0.25) + 0.028 * mx * mx, lo = 0.455 + 0.055 * (1 - mx * mx);
+          if (y > up && y < lo) d = Math.max(d, y < 0.452 ? 0.62 : 0.42);
+          d = Math.max(d, 0.95 * Math.exp(-(((y - 0.452) / 0.011) ** 2)) * (1 - mx ** 4));
+        }
+        return d;
+      }
+      if (Math.abs(x) < 0.24 && y >= 0.7 && y < 1.12) return 0.55 - 0.35 * ss(0.85, 1.1, y) + 0.2 * ss(0.05, 0.24, x);
+      const sh = 1.02 + 0.20 * ss(0.18, 0.95, Math.abs(x));
+      if (y > sh && Math.abs(x) < 1.02) return 0.34 + 0.12 * x;
+      return 0;
+    }
+    const unitVec = seed => { const q = rng(seed), v = Array.from({ length: 512 }, () => Math.sqrt(-2 * Math.log(q())) * Math.cos(2 * Math.PI * q())), n = Math.hypot(...v); return v.map(x => x / n); };
+    const fmt = x => (x < 0 ? "\u2212" : " ") + Math.abs(x).toFixed(3);
+    const column = (id, name, v, head) => {
+      document.getElementById(id).innerHTML = `<span class="m">${name} =</span><div class="vec" role="img" aria-label="וקטור עמודה של 512 מספרים">${v.slice(0, head).map(x => `<span>${fmt(x)}</span>`).join("")}<span class="dots">⋮</span><span>${fmt(v[511])}</span></div>`;
+    };
+    const c = unitVec(91);
+    column("jC", "c", c, 5); column("vecCol", "c", c, 8); column("jE", "ê", unitVec(500), 5);
+
+    const ROWS = 92, COLS = 120, X0 = -1.05, X1 = 1.05, Y0 = -1.16, Y1 = 1.34, W = 210, H = 250;
+    let d = "";
+    for (let i = 0; i < ROWS; i++) {
+      const y = H * (i + 0.5) / ROWS, up = [], down = [];
+      for (let k = 0; k <= COLS; k++) {
+        const t = clamp(ink(X0 + (X1 - X0) * k / COLS, Y0 + (Y1 - Y0) * i / (ROWS - 1))) * H / ROWS * 0.46, x = (W * k / COLS).toFixed(1);
+        up.push(`${x} ${(y - t).toFixed(2)}`); down.unshift(`${x} ${(y + t).toFixed(2)}`);
+      }
+      d += `M${up.join("L")}L${down.join("L")}Z`;
+    }
+    document.getElementById("jFace").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ציור בקווים של פנים בדויות"><path d="${d}" fill="currentColor"/></svg>`;
+
+    const bumps = [[.1, .04, .7], [.24, .05, 1], [.4, .035, .55], [.55, .05, .9], [.72, .045, 1], [.88, .035, .5]];
+    document.getElementById("jWave").innerHTML = `<svg viewBox="0 0 220 210" role="img" aria-label="איור של גל קול">${Array.from({ length: 110 }, (_, i) => {
+      const u = i / 109, e = bumps.reduce((s, [m, w, a]) => s + a * Math.exp(-(((u - m) / w) ** 2)), 0), h = 2 + 110 * e * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.93) * Math.cos(i * 0.61)));
+      return `<rect x="${i * 2}" y="${(105 - h / 2).toFixed(1)}" width="1.2" height="${h.toFixed(1)}" fill="currentColor"/>`;
+    }).join("")}</svg>`;
+
+    const circle = document.getElementById("vecCircle"), angle = document.getElementById("vecAngle"), out = document.getElementById("vecOut");
+    function drawAngle() {
+      const deg = Number(angle.value), base = 20, R = 120, at = (a, k) => [150 + R * k * Math.cos(a * Math.PI / 180), 150 - R * k * Math.sin(a * Math.PI / 180)];
+      const arrow = (a, color, name) => {
+        const [x, y] = at(a, 1), [p, q] = at(a + 4.5, 0.9), [u, v] = at(a - 4.5, 0.9), [tx, ty] = at(a, 1.15);
+        return `<path d="M150 150L${x} ${y}M${p} ${q}L${x} ${y}L${u} ${v}" fill="none" stroke="${color}" stroke-width="2.6"/><text x="${tx}" y="${ty + 6}" text-anchor="middle" font-size="19" font-style="italic" font-family="Cambria, Georgia, serif" fill="${color}">${name}</text>`;
+      };
+      const [ax, ay] = at(base, 0.28), [bx, by] = at(base + deg, 0.28);
+      circle.innerHTML = `<circle cx="150" cy="150" r="${R}" fill="none" stroke="var(--border)"/><path d="M${ax} ${ay}A${R * 0.28} ${R * 0.28} 0 0 0 ${bx} ${by}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${arrow(base, "var(--chart-1)", "c₁")}${arrow(base + deg, "var(--chart-2)", "c₂")}`;
+      const cos = Math.cos(deg * Math.PI / 180), txt = (Math.abs(cos) < 0.005 ? 0 : cos).toFixed(2).replace("-", "\u2212");
+      out.textContent = `${deg}°, cos = ${txt}`;
+      angle.setAttribute("aria-valuetext", `${deg} מעלות, קוסינוס ${txt}`);
+    }
+    angle.addEventListener("input", drawAngle);
+    drawAngle();
+  })();
+
+  // ---------------- Infrastructure (tab 5) ----------------
+  (function infrastructure() {
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const M = s => `<span class="mono">${esc(s)}</span>`;
+  const L = s => `<span class="ltr">${s}</span>`;
+  const MAP = {
+    laptop: {
+      title: "המחשב שלכם",
+      does: `עורכים קוד, עובדים עם ${L("git")} ומריצים ${M("python -m pytest")}. רוב הבדיקות לא צריכות ${L("GPU")}.`,
+      dont: "לא מאמנים, ולא מחזיקים את המאגרים עצמם.",
+      why: "בדיקה מקומית מוצאת שגיאות לוגיקה מהר, ולא תופסת את המקום שלכם בתור."
+    },
+    login: {
+      title: "צומת ההתחברות",
+      does: `מגישים משימות ועוקבים אחריהן, מורידים מאגרים ברקע, ומפעילים את ${M("run_chained.sh")}.`,
+      dont: `לא מריצים חישוב כבד ולא מתקינים חבילות. ${L("Apptainer")} לא מותקן כאן בכלל.`,
+      why: "המחשב הזה משותף לכל המשתמשים. הורדה היא קלט ופלט בלבד, ולכן היא מתאימה לו."
+    },
+    slurm: {
+      title: `המתזמן ${L("SLURM")}`,
+      does: `בודק כל הגשה מול המגבלות, ומחליט מתי ואיפה היא תרוץ. לנו פתוחה המחיצה ${M("course")}, עם סט המגבלות (${L("QOS")}) ${M("course_interactive")}: משימה אחת, ${L("GPU")} אחד, 4 שעות.`,
+      dont: `לא מגישים למחיצות ${M("shared")}. משימה שנשלחת לשם ממתינה לתמיד.`,
+      why: "המגבלות מחלקות אשכול אחד בין משתמשים רבים."
+    },
+    gpu: {
+      title: "צמתי חישוב מתאימים",
+      does: `כאן העבודה רצה, בתוך הקונטיינר. מבקשים 8 מעבדים ו-${M("29500M")} זיכרון. משימה שלא צריכה ${L("GPU")} לא מבקשת אותו, וכך לא מחכה לו.`,
+      dont: "לא סומכים על הרשת, שלא יציבה כאן, ולא משאירים תוצאות על הדיסק המקומי.",
+      why: `${L("Apptainer")}, התוכנה שמריצה את הקונטיינר, מותקנת רק בצמתים האלה.`
+    },
+    excluded: {
+      title: "צמתים מוחרגים",
+      does: `כלום. בחמישה צמתים יש ${L("GTX 1080 Ti")}, ושורת ${M("--exclude")} מונעת מהמשימה לנחות עליהם.`,
+      dont: `לא מבקשים ${M("--gres=gpu:1080ti:1")}: מסנן ההגשה קורא את זה כבקשה ל-1080 כרטיסים.`,
+      why: `הכרטיס הזה הוא מדור ${M("sm_61")}, וה-${L("PyTorch")} של הקונטיינר תומך רק ב-${M("sm_70")} ומעלה. משימה שמגיעה לשם נופלת.`
+    },
+    scratch: {
+      title: "דיסק מקומי בצומת",
+      does: "שומרים בו קובצי ביניים בזמן הריצה.",
+      dont: `לא שומרים בו ${L("checkpoints")} או תוצאות, ולא כותבים ל-${M("/scratch")}, שאין אליה הרשאה.`,
+      why: "התיקייה הזמנית נמחקת כשהמשימה נגמרת. מה שחשוב מעתיקים קודם לבית."
+    },
+    home: {
+      title: "תיקיית הבית ברשת",
+      does: `שומרים בה קוד, מאגרים, סביבות ${L("Python")} ו-${L("checkpoints")}. כל הצמתים רואים אותה.`,
+      dont: `לא חורגים מכ-50 ${L("GB")}, ולא פותחים הרשאות לאחרים.`,
+      why: "זה האחסון הקבוע היחיד, ואין תיקייה משותפת לפרויקט."
+    }
+  };
+  const MAP_T = { does: "מה עושים כאן", dont: "מה לא עושים כאן", why: "למה" };
+
+  // [line, explanation]
+  const JOB_LINES = [
+    ["#!/bin/bash", `הסקריפט רץ ב-${L("bash")}. ${L("SLURM")} קורא את שורות ${M("#SBATCH")} רק עד הפקודה הראשונה, ולכן הן באות מיד אחרי השורה הזאת.`],
+    ["#SBATCH --job-name=f2v_example", `השם שמופיע ב-${M("squeue")}. הוא חופשי.`],
+    ["#SBATCH --output=example_%j.out", `כאן נכתב כל מה שהסקריפט מדפיס. ${M("%j")} מוחלף במספר המשימה. הקובץ נוצר בתיקייה שממנה הגשתם.`],
+    ["#SBATCH --error=example_%j.err", `כאן נכתבות השגיאות. אחרי ${M("FAILED")} פותחים את הקובץ הזה ראשון.`],
+    ["#SBATCH --time=04:00:00", `4 שעות הן המקסימום. אחריהן ${L("SLURM")} עוצר את המשימה, והיא מסתיימת ב-${M("TIMEOUT")}. לבדיקה קצרה מבקשים פחות.`],
+    ["#SBATCH --partition=course", `המחיצה היחידה שפתוחה לחשבונות הקורס. משימה שנשלחת ל-${M("shared")} ממתינה לתמיד עם הסיבה ${M("PartitionConfig")}.`],
+    ["#SBATCH --qos=course_interactive", `${L("QOS")} הוא סט המגבלות של המשימה. בלי השורה הזאת נבחרת ברירת המחדל, ${M("normal")}, ו-${M("course")} דוחה אותה.`],
+    ["#SBATCH --gres=gpu:1", `${L("GPU")} אחד, המקסימום למשתמש. משימה שרצה רק על המעבד משמיטה את השורה, וכך לא מחכה ל-${L("GPU")}.`],
+    ["#SBATCH --cpus-per-task=8", `8 מעבדים. מסנן ההגשה מזהיר כשמבקשים פחות לכל ${L("GPU")}.`],
+    ["#SBATCH --mem=29500M", "המסנן מזהיר כשמבקשים פחות, ודוחה כשמבקשים יותר. לכן זה המספר המדויק. משימה בלי GPU יכולה לבקש פחות, למשל 16G."],
+    ["#SBATCH --exclude=<old GPU nodes>", `חמישה צמתים עם ${L("GTX 1080 Ti")}, ישן מדי ל-${L("PyTorch")} של הקונטיינר. בלי השורה המשימה עלולה ליפול עם ${M("no kernel image is available")}.`],
+    ["set -euo pipefail", `עוצרים בשגיאה הראשונה, גם באמצע צינור פקודות, וגם על משתנה שלא הוגדר. כך תקלה מסתיימת ב-${M("FAILED")} ולא ממשיכה עם נתונים פגומים.`],
+    ['DATA="${F2V_DATA:-$HOME/face2voice-data}"', `תיקיית הנתונים הקבועה. התחביר ${M("${A:-B}")} לוקח את ${M("A")} אם הוא מוגדר, ואחרת את ${M("B")}.`],
+    ['apptainer exec --nv \\', `מריצים פקודה בתוך הקונטיינר. ${M("--nv")} חושף לו את ה-${L("GPU")}.`],
+    ['  --bind "$DATA:/data" "$IMAGE" \\', `תיקיית הנתונים מופיעה בתוך הקונטיינר בשם ${M("/data")}. ${M("$IMAGE")} הוא קובץ הקונטיינר.`],
+    ['  python -c "import torch; print(torch.cuda.is_available())"', `בדיקה קצרה שה-${L("GPU")} זמין. במשימה אמיתית מחליפים אותה בפקודת העבודה.`]
+  ];
+  const JOB_T = { line: (i, n) => `שורה ${i} מתוך ${n}`, sr: i => `שורה ${i}: ` };
+
+  const Q_T = {
+    start: `אין לכם משימה. לחצו על "הגשה".`,
+    ok: (id, t) => `המשימה ${M(id)} הסתיימה ב-${M("COMPLETED")} אחרי ${t}. המקום שלכם התפנה.`,
+    fail: (id, t) => `המשימה ${M(id)} הסתיימה ב-${M("FAILED")} אחרי ${t}. עכשיו פותחים את ${M(`example_${id}.err`)}. בלי תיקון, הגשה חוזרת תיכשל שוב.`,
+    timeout: id => `המשימה ${M(id)} נעצרה ב-${M("TIMEOUT")} אחרי 4 שעות, מתוך 6 שהיא צריכה. השאר יושלם רק בהגשה נוספת, ורק אם הסקריפט יודע להמשיך.`,
+    cancelled: id => `המשימה ${M(id)} בוטלה. המקום שלכם התפנה.`,
+    rejected: (id, run) => `ההגשה נדחתה: המשימה ${M(id)} עדיין ${run ? "רצה" : "ממתינה בתור"}, והיא תופסת את המקום היחיד שלכם.`,
+    pending: id => `המשימה ${M(id)} ממתינה לצומת פנוי. קדמו את השעון.`,
+    stuck: id => `המשימה ${M(id)} ממתינה, והיא לא תרוץ לעולם: המחיצה ${M("shared")} לא פתוחה לנו. היא תתפוס את המקום שלכם עד שתבטלו אותה.`,
+    started: id => `המשימה ${M(id)} התחילה לרוץ. מעכשיו נספרות 4 השעות.`,
+    running: (id, t) => `המשימה ${M(id)} רצה כבר ${t} שעות.`,
+    idle: "השעון זז, אבל אין לכם משימה במערכת.",
+    nothing: "אין משימה לבטל."
+  };
+
+  const RUN_T = {
+    start: `לחצו על "הצעד הבא" כדי להתחיל.`, end: " זה סוף התרחיש.",
+    st: { run: "רצה", to: `${L("TIMEOUT")}, מגישים שוב`, fail: `${L("FAILED")}, השרשרת עוצרת`, ok: `${L("COMPLETED")}, הסתיים`, rej: "נדחה, השרשרת עוצרת", fix: "תיקון ידני" }
+  };
+  const T = "<time>";
+  // Log lines as scripts/run_chained.sh prints them; times and percentages are illustrative.
+  const RUNS = {
+    long: [
+      { add: { title: "סבב 1", st: "run", text: "מתחיל מאפס." }, pct: 0, log: [`${T} round 1/6: submitted job 12345`],
+        note: "הסקריפט הגיש את הסבב הראשון, ומחכה שייגמר." },
+      { upd: { st: "to", text: "הספיק 40% מהעבודה." }, pct: 40, tone: "warn",
+        log: [`${T} round 1: job 12345 ended TIMEOUT (04:00:16)`, `${T} hit the 4 h wall clock -- resubmitting to resume`],
+        note: "נגמר הזמן. זה המצב היחיד שבו הסקריפט מגיש שוב. מה שהושלם נשאר על הדיסק." },
+      { add: { title: "סבב 2", st: "run", text: "מדלג על 40% שכבר קיימים." }, log: [`${T} round 2/6: submitted job 12346`],
+        note: "הסבב השני בודק מה כבר קיים, ועושה רק את מה שחסר." },
+      { upd: { st: "to", text: "הגיע ל-80%." }, pct: 80, tone: "warn",
+        log: [`${T} round 2: job 12346 ended TIMEOUT (04:00:11)`, `${T} hit the 4 h wall clock -- resubmitting to resume`],
+        note: "שוב נגמר הזמן, ושוב מגישים." },
+      { add: { title: "סבב 3", st: "run", text: "משלים את 20% האחרונים." }, log: [`${T} round 3/6: submitted job 12347`],
+        note: "נשארה רק החמישית האחרונה." },
+      { upd: { st: "ok", text: "הכול הושלם." }, pct: 100, tone: "ok", log: [`${T} round 3: job 12347 ended COMPLETED (02:03:40)`, `${T} DONE`],
+        note: "העבודה הסתיימה אחרי שלושה סבבים. בלי יכולת להמשיך, כל סבב היה מתחיל מאפס ונעצר ב-40%." }
+    ],
+    fail: [
+      { add: { title: "סבב 1", st: "run", text: `ממיר קובצי אודיו ל-${L("16 kHz")}.` }, pct: 0, log: [`${T} round 1/6: submitted job 12345`],
+        note: "מתחילה המרה ארוכה של מאגר שלם." },
+      { upd: { st: "fail", text: "נעצר אחרי 35% מהקבצים." }, pct: 35, tone: "bad",
+        log: [`${T} round 1: job 12345 ended FAILED (01:12:08)`, `${T} STOPPING: FAILED is not a timeout, so resubmitting would repeat the failure.`, `${T} Check the job's .err file.`],
+        note: "השרשרת עצרה. הגשה חוזרת הייתה מגיעה לאותו קובץ ונופלת שוב." },
+      { add: { title: "בדיקה ותיקון", st: "fix", text: "קובץ אחד היה בסטריאו, והקוד ציפה לערוץ אחד. עכשיו הוא ממצע את הערוצים, ויש בדיקה למקרה הזה." },
+        note: `קראו את קובץ ה-${M(".err")}, מצאו את הקובץ החריג ותיקנו את הקוד. דילוג שקט היה מסתיר את הבעיה.` },
+      { add: { title: "שרשרת חדשה, סבב 1", st: "run", text: "מדלג על 35% שכבר הומרו." }, clearLog: true, log: [`${T} round 1/6: submitted job 12346`],
+        note: "אחרי שהקוד המתוקן הועתק לאשכול, מפעילים את אותה פקודה שוב." },
+      { upd: { st: "ok", text: "השלים את השאר." }, pct: 100, tone: "ok", log: [`${T} round 1: job 12346 ended COMPLETED (03:21:55)`, `${T} DONE`],
+        note: "ההמרה הושלמה, ואף קובץ לא הומר פעמיים." }
+    ],
+    reject: [
+      { add: { title: "סבב 1", st: "rej", text: "לא נוצרה משימה." }, pct: 0, tone: "bad",
+        log: [`${T} round 1: sbatch rejected: sbatch: error: QOSMaxSubmitJobPerUserLimit`, `${T} STOPPING -- is another job of yours queued? (squeue --me)`],
+        note: `משימה אחרת שלכם עוד בתור או רצה. בודקים עם ${M("squeue --me")}, מחכים שתסתיים, ומפעילים את השרשרת שוב.` }
+    ]
+  };
+
+  const BUDGET_T = {
+    steps: ["1. הארכיונים ירדו", "2. גם האודיו המוכן נוסף", "3. הארכיונים נמחקו"],
+    val: (v, over) => `כ-${v} ${L("GB")}${over ? ", מעל המכסה" : ""}`,
+    parts: { arch: v => `ארכיונים ${v}`, data: v => `אודיו מוכן ${v}`, env: v => `סביבה ${v}` },
+    ok: (peak, end, free) => `נכנס. הרגע המלא ביותר הוא לפני מחיקת הארכיונים, כ-${peak} ${L("GB")}. אחרי מחיקת הארכיונים נשארים כ-${free} פנויים ל-${L("checkpoints")} ולקבצים זמניים.`,
+    bad: (peak, end, free) => `לא נכנס. ההורדה לבדה מגיעה כמעט למכסה, ולפני מחיקת הארכיונים צריך כ-${peak} ${L("GB")}. גם אם מוחקים כל ארכיון מיד אחרי החילוץ, נשארים בסוף רק כ-${free} ל-${L("checkpoints")} ולקבצים זמניים.`
+  };
+
+  const byId = id => document.getElementById(id);
+  function say(el, html, tone) {
+    el.innerHTML = html;
+    if (tone) el.dataset.tone = tone; else delete el.dataset.tone;
+  }
+
+  // On narrow screens the explanation opens right under the chosen button instead of below the
+  // whole list. The page is scrolled by the same amount, so the button does not move.
+  const narrow = window.matchMedia("(max-width: 780px)");
+  function dock(panel, home, btn) {
+    const before = btn.getBoundingClientRect().top;
+    if (narrow.matches) btn.after(panel); else home.appendChild(panel);
+    const moved = btn.getBoundingClientRect().top - before;
+    if (moved) window.scrollBy(0, moved);
+  }
+
+  // 5a. Cluster map
+  const mapBtns = Array.from(document.querySelectorAll("[data-map]"));
+  function renderMap(key) {
+    const n = MAP[key];
+    mapBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.map === key)));
+    dock(byId("mapDetail"), byId("mapHome"), mapBtns.find(b => b.dataset.map === key));
+    byId("mapDetail").innerHTML = `<div class="detail-head"><strong>${n.title}</strong></div>` +
+      ["does", "dont", "why"].map(k => `<div class="detail-item"><strong>${MAP_T[k]}</strong><span>${n[k]}</span></div>`).join("");
+  }
+  mapBtns.forEach(b => b.addEventListener("click", () => renderMap(b.dataset.map)));
+  let jobLine = 4;
+
+  // 5b. Job script: one tab stop, arrow keys move between lines
+  const jobList = byId("jobLines");
+  jobList.innerHTML = JOB_LINES.map((l, i) =>
+    `<li><button type="button" aria-pressed="false" tabindex="-1"><span class="ln" aria-hidden="true">${i + 1}</span><span class="code-text"><span class="sr-only">${JOB_T.sr(i + 1)}</span>${esc(l[0])}</span></button></li>`).join("");
+  const jobBtns = Array.from(jobList.querySelectorAll("button"));
+  function selectJobLine(i, focus) {
+    jobLine = i;
+    jobBtns.forEach((b, j) => {
+      b.setAttribute("aria-pressed", String(j === i));
+      b.tabIndex = j === i ? 0 : -1;
+    });
+    dock(byId("jobLineInfo"), byId("jobHome"), jobBtns[i]);
+    byId("jobLineInfo").innerHTML = `<strong>${JOB_T.line(i + 1, JOB_LINES.length)}</strong><p>${JOB_LINES[i][1]}</p>`;
+    if (focus) jobBtns[i].focus();
+  }
+  jobBtns.forEach((b, i) => b.addEventListener("click", () => selectJobLine(i, false)));
+  jobList.addEventListener("keydown", e => {
+    const cur = jobBtns.indexOf(document.activeElement);
+    const next = { ArrowDown: Math.min(cur + 1, jobBtns.length - 1), ArrowUp: Math.max(cur - 1, 0), Home: 0, End: jobBtns.length - 1 }[e.key];
+    if (cur < 0 || next === undefined) return;
+    e.preventDefault();
+    selectJobLine(next, true);
+  });
+  function dockAll() {
+    renderMap((mapBtns.find(b => b.getAttribute("aria-pressed") === "true") || mapBtns[1]).dataset.map);
+    selectJobLine(jobLine, false);
+  }
+  dockAll();
+  narrow.addEventListener("change", dockAll);
+
+  // 5c. Queue simulator. One job per user in the system, waiting or running; 4 h wall clock;
+  // a job sent to `shared` waits forever. Durations (minutes) are illustrative.
+  const Q_WALL = 240, Q_STEP = 30, Q_NEED = { ok: 90, fail: 60, long: 360 };
+  let q;
+  const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const col = (s, n) => String(s).padStart(n);
+  function qEnd(state, ran) {
+    const id = q.job.id;
+    q.done.push([id, q.job.part, state, `0${hm(ran)}:00`]);
+    q.job = null;
+    if (state === "COMPLETED") say(byId("qMsg"), Q_T.ok(id, hm(ran)), "ok");
+    else if (state === "FAILED") say(byId("qMsg"), Q_T.fail(id, hm(ran)), "bad");
+    else if (state === "TIMEOUT") say(byId("qMsg"), Q_T.timeout(id), "warn");
+    else say(byId("qMsg"), Q_T.cancelled(id));
+  }
+  function qRender() {
+    const j = q.job, run = j && j.start !== null;
+    byId("qClock").textContent = hm(q.clock);
+    byId("qTerm").textContent = q.term.slice(-6).join("\n") || "$";
+    byId("qSqueue").textContent = "JOBID PARTITION ST     TIME NODELIST(REASON)" + (j
+      ? `\n${j.id} ${col(j.part, 9)} ${run ? " R" : "PD"} ${col(run ? `${hm(q.clock - j.start)}:00` : "0:00", 8)} ${run ? "<node>" : j.part === "shared" ? "(PartitionConfig)" : "(Resources)"}` : "");
+    byId("qSacct").textContent = "JobID  Partition      State    Elapsed" +
+      q.done.slice(-4).map(d => `\n${d[0]} ${col(d[1], 10)} ${col(d[2], 10)} ${col(d[3], 10)}`).join("");
+  }
+  function qReset() {
+    q = { clock: 0, job: null, done: [], term: [], next: 12345 };
+    say(byId("qMsg"), Q_T.start);
+    qRender();
+  }
+  byId("qSubmit").addEventListener("click", () => {
+    q.term.push("$ sbatch example.slurm");
+    if (q.job) {
+      q.term.push("sbatch: error: QOSMaxSubmitJobPerUserLimit");
+      say(byId("qMsg"), Q_T.rejected(q.job.id, q.job.start !== null), "bad");
+    } else {
+      const pick = name => document.querySelector(`input[name="${name}"]:checked`).value;
+      q.job = { id: q.next++, kind: pick("qKind"), part: pick("qPart"), start: null };
+      q.term.push(`Submitted batch job ${q.job.id}`);
+      if (q.job.part === "shared") say(byId("qMsg"), Q_T.stuck(q.job.id), "warn");
+      else say(byId("qMsg"), Q_T.pending(q.job.id));
+    }
+    qRender();
+  });
+  byId("qTick").addEventListener("click", () => {
+    q.clock += Q_STEP;
+    const j = q.job;
+    if (!j) say(byId("qMsg"), Q_T.idle);
+    else if (j.part === "shared") say(byId("qMsg"), Q_T.stuck(j.id), "warn");
+    else if (j.start === null) { j.start = q.clock; say(byId("qMsg"), Q_T.started(j.id)); }
+    else {
+      const ran = q.clock - j.start;
+      if (ran >= Q_WALL && Q_NEED[j.kind] > Q_WALL) qEnd("TIMEOUT", ran);
+      else if (ran >= Q_NEED[j.kind]) qEnd(j.kind === "fail" ? "FAILED" : "COMPLETED", ran);
+      else say(byId("qMsg"), Q_T.running(j.id, hm(ran)));
+    }
+    qRender();
+  });
+  byId("qCancel").addEventListener("click", () => {
+    if (!q.job) say(byId("qMsg"), Q_T.nothing);
+    else {
+      q.term.push(`$ scancel ${q.job.id}`);
+      qEnd("CANCELLED", q.job.start === null ? 0 : q.clock - q.job.start);
+    }
+    qRender();
+  });
+  byId("qReset").addEventListener("click", qReset);
+  qReset();
+
+  // 5d. Chained rounds, following scripts/run_chained.sh: only TIMEOUT is resubmitted
+  const RUN_BADGE = { run: "badge-frozen", to: "badge-ft", fail: "badge-bad", ok: "badge-train", rej: "badge-bad", fix: "badge-io" };
+  const runBtns = Array.from(document.querySelectorAll("[data-run]"));
+  let runKey = "long", runStep = 0;
+  function renderRun() {
+    const cards = [];
+    let log = [], pct = 0, note = RUN_T.start, tone = null;
+    RUNS[runKey].slice(0, runStep).forEach(s => {
+      if (s.clearLog) log = [];
+      if (s.add) cards.push({ ...s.add });
+      if (s.upd) Object.assign(cards[cards.length - 1], s.upd);
+      log = log.concat(s.log || []);
+      if (s.pct !== undefined) pct = s.pct;
+      note = s.note; tone = s.tone;
+    });
+    if (runStep === RUNS[runKey].length) note += RUN_T.end;
+    byId("runRounds").innerHTML = cards.map(c =>
+      `<li><strong>${c.title}</strong><span class="badge ${RUN_BADGE[c.st]}"><span>${RUN_T.st[c.st]}</span></span><span>${c.text}</span></li>`).join("");
+    byId("runLog").textContent = log.join("\n");
+    byId("runProgress").value = pct;
+    byId("runPct").textContent = `${pct}%`;
+    say(byId("runNote"), note, tone);
+  }
+  runBtns.forEach(b => b.addEventListener("click", () => {
+    runKey = b.dataset.run; runStep = 0;
+    runBtns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    renderRun();
+  }));
+  byId("runNext").addEventListener("click", () => { runStep = Math.min(runStep + 1, RUNS[runKey].length); renderRun(); });
+  byId("runReset").addEventListener("click", () => { runStep = 0; renderRun(); });
+  renderRun();
+
+  // 5e. Storage budget: three moments in order. Sources are in the table under it.
+  const QUOTA = 50, BUDGET_SCALE = 90;
+  function renderBudget() {
+    const big = byId("budget360").checked;
+    const arch = 10.05 + 10.73 + (big ? 26.97 : 0), data = big ? 33 : 12, env = 1.5;
+    const steps = [{ arch }, { arch, data, env }, { data, env }];
+    const sums = steps.map(s => Object.values(s).reduce((a, v) => a + v, 0));
+    byId("budgetRows").innerHTML = steps.map((s, i) => `
+      <div class="budget-row">
+        <p>${BUDGET_T.steps[i]}</p>
+        <div class="budget-track" aria-hidden="true">${Object.entries(s).map(([k, v]) => `<i class="seg-${k}" style="width:${v / BUDGET_SCALE * 100}%"></i>`).join("")}<i class="budget-quota"></i></div>
+        <p class="budget-val">${BUDGET_T.val(sums[i].toFixed(1), sums[i] > QUOTA)}</p>
+        <p class="budget-parts">${Object.entries(s).map(([k, v]) => BUDGET_T.parts[k](k === "data" ? v : v.toFixed(1))).join(" + ").replace(/^[a-z]/, c => c.toUpperCase())}</p>
+      </div>`).join("");
+    const text = BUDGET_T[sums[1] > QUOTA ? "bad" : "ok"](sums[1].toFixed(1), sums[2].toFixed(1), (QUOTA - sums[2]).toFixed(1));
+    say(byId("budgetMsg"), text, sums[1] > QUOTA ? "bad" : "ok");
+  }
+  byId("budget360").addEventListener("change", renderBudget);
+  renderBudget();
+  })();
+
+  // ==================== Voice sphere (Stage 1) ====================
+  // The texts are chosen by <html lang>, so en.html can take this block as it is.
+  (function voiceSphere() {
+  const cv = document.getElementById("vsCv");
+  if (!cv) return;
+  // ---- exact math: a Gaussian mixture on a sphere, so E[e | x] has a closed form ----
+  const VS_R = Math.sqrt(3);            // 3-D counterpart of the project's e * sqrt(512): unit variance per axis
+  const VS_SD = VS_R * 0.11;            // spread of the speakers inside one voice region
+  const VS_HIT = 0.42;                  // radians: a draw this close to a region's centre belongs to it
+  const vsNorm = (v) => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+  const VS_DIRS = [[1, .06, -.05], [.05, 1, .08], [-.06, .04, 1], [-1, .1, .06], [.08, -1, -.04], [.05, -.08, -1]].map(vsNorm);
+  const VS_FACES = [[.5, .3, .2, 0, 0, 0], [0, 0, .4, .35, .25, 0], [.2, 0, 0, 0, .35, .45]];
+  const VS_ALL = [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6];
+
+  function vsRng(seed) {
+    let a = seed >>> 0;
+    const u = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+  }
+
+  // x = a e + b z with e ~ sum_k w_k N(R d_k, sd^2 I) and z ~ N(0, I). Returns [E[e|x], E[z|x]].
+  function vsPosterior(x, a, b, w) {
+    const v = a * a * VS_SD * VS_SD + b * b, logs = [];
+    let top = -Infinity;
+    for (let k = 0; k < 6; k++) {
+      let q = 0;
+      for (let i = 0; i < 3; i++) { const r = x[i] - a * VS_R * VS_DIRS[k][i]; q += r * r; }
+      logs[k] = w[k] > 0 ? Math.log(w[k]) - q / (2 * v) : -Infinity;
+      if (logs[k] > top) top = logs[k];
+    }
+    let sum = 0; const e = [0, 0, 0], z = [0, 0, 0];
+    for (let k = 0; k < 6; k++) sum += Math.exp(logs[k] - top);
+    for (let k = 0; k < 6; k++) {
+      const p = Math.exp(logs[k] - top) / sum;
+      if (!p) continue;
+      for (let i = 0; i < 3; i++) {
+        const m = VS_R * VS_DIRS[k][i], r = x[i] - a * m;
+        e[i] += p * (m + a * VS_SD * VS_SD / v * r);
+        z[i] += p * (b / v * r);
+      }
+    }
+    return [e, z];
+  }
+
+  // Path coefficients at progress p: 0 = pure noise, 1 = voice.
+  function vsCoef(model, p) {
+    if (model === "cfm") return [p, 1 - p];
+    const f = (u) => Math.cos((u + .008) / 1.008 * Math.PI / 2) ** 2;   // cosine schedule, Nichol & Dhariwal Eq. 17
+    const ab = Math.min(1, f(1 - p) / f(0));
+    return [Math.sqrt(ab), Math.sqrt(1 - ab)];
+  }
+
+  // One draw. Both samplers are "predict e and z, then re-mix at the next time":
+  // for the straight path this is an Euler step, for the cosine path it is DDIM with sigma = 0.
+  function vsSample(model, x0, w, steps, gamma) {
+    const path = [x0]; let x = x0;
+    for (let s = 0; s < steps; s++) {
+      const [a, b] = vsCoef(model, s / steps), [a1, b1] = vsCoef(model, (s + 1) / steps);
+      let [e, z] = vsPosterior(x, a, b, w);
+      if (gamma > 0) {                                                   // (1 + g) cond - g uncond
+        const [eu, zu] = vsPosterior(x, a, b, VS_ALL);
+        e = e.map((q, i) => (1 + gamma) * q - gamma * eu[i]);
+        z = z.map((q, i) => (1 + gamma) * q - gamma * zu[i]);
+      }
+      x = [0, 1, 2].map((i) => a1 * e[i] + b1 * z[i]);
+      path.push(x);
+    }
+    return path;
+  }
+  const vsMean = (w) => [0, 1, 2].map((i) => w.reduce((s, q, k) => s + q * VS_R * VS_DIRS[k][i], 0));
+  const vsAngle = (x, k) => { const u = vsNorm(x), d = VS_DIRS[k]; return Math.acos(Math.max(-1, Math.min(1, u[0] * d[0] + u[1] * d[1] + u[2] * d[2]))); };
+  const vsVoice = (x) => { let best = 0; for (let k = 1; k < 6; k++) if (vsAngle(x, k) < vsAngle(x, best)) best = k; return vsAngle(x, best) < VS_HIT ? best : -1; };
+  const HE = document.documentElement.lang === "he";
+  const N = 420;
+  const TX = HE ? {
+    voice: (k) => `קול ${k}`, none: "אף אחד מהם", goal: (p) => `(הסיכוי: ${p}%)`, play: "הפעלה", pause: "עצירה", replay: "שוב מההתחלה",
+    face: "התשובה היחידה",
+    hint: { reg: "קו הבסיס: חוזה ישר את הממוצע, בלי רעש ובלי הגרלה. לכן שאר הכפתורים כבויים.", ddim: "דיפוזיה: מנקה את הרעש צעד אחר צעד. מודל ההשוואה, עם 20 או 50 צעדים בפרויקט.", cfm: "לומד לאיזה כיוון להזיז כל נקודה. המודל הראשי, עם 5 עד 10 צעדים בפרויקט." },
+    reg: (d) => `הרגרסיה נותנת תשובה אחת: הממוצע. הוא רחוק ${d}° מהקול הקרוב ביותר, ולכן לא נשמע כמו אף אחד מהקולות.`,
+    one: "בצעד אחד כל ההגרלות מגיעות לאותה נקודה, הממוצע. זו בדיוק התשובה של הרגרסיה.",
+    miss: (h, m) => `${h}% מההגרלות הגיעו לקול אפשרי, ו-${m}% נתקעו באמצע הדרך. חסרים צעדים.`,
+    ok: (h, n) => `${h}% מההגרלות הגיעו לקול שמתאים לפנים, ב-${n} קולות שונים.`,
+    guide: (h, k, g) => `ההכוונה מצמצמת את הגיוון: ${g}% מההגרלות הולכות עכשיו לקול ${k}, במקום ${h}%.`
+  } : {
+    voice: (k) => `Voice ${k}`, none: "None of them", goal: (p) => `(chance: ${p}%)`, play: "Play", pause: "Pause", replay: "Replay",
+    face: "the only answer",
+    hint: { reg: "Predicts the average directly. No noise, no draw.", ddim: "Diffusion: removes noise step by step. The comparison model.", cfm: "Learns which way to move each point. The main model." },
+    reg: (d) => `Regression gives one answer: the average. It is ${d}° from the nearest voice, so it sounds like none of them.`,
+    one: "With one step, every draw reaches the same point, the average. That is exactly the regression answer.",
+    miss: (h, m) => `${h}% of the draws reached a possible voice and ${m}% got stuck on the way. It needs more steps.`,
+    ok: (h, n) => `${h}% of the draws reached a voice that fits the face, across ${n} different voices.`,
+    guide: (h, k, g) => `Guidance narrows the variety: ${g}% of the draws now go to voice ${k}, instead of ${h}%.`
+  };
+  const STEPS = { cfm: [1, 2, 5, 10], ddim: [2, 5, 20, 50] };
+  const st = { face: 0, model: "cfm", gamma: 0, steps: { cfm: 10, ddim: 50 }, seed: 11, p: 1, playing: false, yaw: 0, pitch: 0 };
+  const $ = (id) => document.getElementById(id);
+  const ctx = cv.getContext("2d");
+  const font = `700 15px ${getComputedStyle(document.body).fontFamily}`;
+  let W = 0, H = 0, paths = [], ends = [], cls = [], shares = [], raf = 0, last = 0, camGoal = null, col = {};
+
+  const mix = (a, b, t) => a + (b - a) * t;
+  const rgba = (c, a) => `rgba(${c.map(Math.round).join(",")},${a})`;
+  function readColors() {
+    const s = getComputedStyle(cv.closest(".vs")), g = (n) => s.getPropertyValue(n).trim();
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    col = { v: [1, 2, 3, 4, 5, 6].map((k) => hex(g("--v" + k))), noise: hex(g("--vs-noise")), ink: g("--vs-ink"), glow: g("--vs-glow"), bg: getComputedStyle(document.body).backgroundColor, dark: isDark() };
+  }
+
+  function compute() {
+    const w = VS_FACES[st.face], rnd = vsRng(st.seed);
+    paths = []; cls = [];
+    if (st.model === "reg") {
+      const m = vsMean(w); paths = [[m, m]]; cls = [vsVoice(m)];
+    } else {
+      for (let i = 0; i < N; i++) {
+        const path = vsSample(st.model, [rnd(), rnd(), rnd()], w, st.steps[st.model], st.gamma);
+        paths.push(path); cls.push(vsVoice(path[path.length - 1]));
+      }
+    }
+    ends = paths.map((p) => vsNorm(p[p.length - 1]).map((q) => q * VS_R));
+    shares = [0, 1, 2, 3, 4, 5].map((k) => cls.filter((c) => c === k).length / cls.length);
+    report();
+  }
+
+  function report() {
+    const w = VS_FACES[st.face], pc = (q) => Math.round(q * 100);
+    const inFace = w.reduce((s, q, k) => s + (q > 0 ? shares[k] : 0), 0), out = 1 - inFace;
+    let say;
+    if (st.model === "reg") {
+      const m = vsMean(w), d = Math.min(...[0, 1, 2, 3, 4, 5].map((k) => vsAngle(m, k)));
+      say = TX.reg(Math.round(d * 180 / Math.PI));
+    } else if (st.steps[st.model] === 1 && st.gamma === 0) say = TX.one;
+    else if (out > .05) say = TX.miss(pc(inFace), 100 - pc(inFace));
+    else if (st.gamma > 0) { const k = w.indexOf(Math.max(...w)); say = TX.guide(pc(w[k]), k + 1, pc(shares[k])); }
+    else say = TX.ok(pc(inFace), w.filter((q, k) => q > 0 && shares[k] > 0).length);
+    $("vsSay").textContent = say;
+    $("vsBars").innerHTML = w.map((q, k) => (q ?
+      `<li style="--c:var(--v${k + 1})"><span class="vs-name"><span class="vs-dot" aria-hidden="true">${k + 1}</span>${TX.voice(k + 1)}</span>` +
+      `<span class="vs-track" aria-hidden="true"><span class="vs-fill" style="inline-size:${shares[k] * 100}%"></span><span class="vs-goal" style="inset-inline-start:${q * 100}%"></span></span>` +
+      `<span class="vs-num"><b>${pc(shares[k])}%</b> <span class="goal-text">${TX.goal(pc(q))}</span></span></li>` : "")).join("") +
+      `<li style="--c:var(--vs-noise)"><span class="vs-name"><span class="vs-dot none" aria-hidden="true"></span>${TX.none}</span>` +
+      `<span class="vs-track" aria-hidden="true"><span class="vs-fill" style="inline-size:${out * 100}%"></span></span><span class="vs-num"><b>${pc(out)}%</b></span></li>`;
+  }
+
+  // ---- camera ----
+  function faceCamera() {              // look at the middle of the three voices this face allows
+    const m = vsNorm(vsMean(VS_FACES[st.face].map((q) => (q > 0 ? 1 / 3 : 0))));
+    const yaw = Math.atan2(m[0], m[2]), z = m[0] * Math.sin(yaw) + m[2] * Math.cos(yaw);
+    return { yaw: yaw - .16, pitch: Math.atan2(m[1], z) - .1 };
+  }
+  let cy = 1, sy = 0, cp = 1, sp = 0, X0 = 0, Y0 = 0, R = 1;
+  function setCam() {
+    cy = Math.cos(st.yaw); sy = Math.sin(st.yaw); cp = Math.cos(st.pitch); sp = Math.sin(st.pitch);
+    X0 = W / 2; Y0 = H / 2; R = Math.min(W * .4, H * .37) / VS_R;
+  }
+  function proj(v) {                   // screen x, screen y, depth towards the viewer, perspective factor
+    const x = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy;
+    const y = v[1] * cp - z1 * sp, z = v[1] * sp + z1 * cp, f = 9 / (9 - z);
+    return [X0 + x * R * f, Y0 - y * R * f, z, f];
+  }
+
+  // Position on a path at display time p. The last 6% shows the final normalisation onto the sphere.
+  const SNAP = .94;
+  const lerp3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+  function at(i, p) {
+    const path = paths[i], n = path.length - 1;
+    if (p >= SNAP) return lerp3(path[n], ends[i], (p - SNAP) / (1 - SNAP));
+    const s = p / SNAP * n, j = Math.min(n - 1, Math.floor(s));
+    return lerp3(path[j], path[j + 1], s - j);
+  }
+  function trace(i, p, tip) {          // adds path i, up to time p, to the current canvas path
+    const path = paths[i], n = path.length - 1, lim = Math.floor(Math.min(1, p / SNAP) * n + 1e-9);
+    let q = proj(path[0]); ctx.moveTo(q[0], q[1]);
+    for (let j = 1; j <= lim; j++) { q = proj(path[j]); ctx.lineTo(q[0], q[1]); }
+    ctx.lineTo(tip[0], tip[1]);
+  }
+
+  function regions(front) {
+    const w = VS_FACES[st.face];
+    VS_DIRS.forEach((d, k) => {
+      const u = vsNorm(Math.abs(d[1]) < .9 ? [d[2], 0, -d[0]] : [0, -d[2], d[1]]);
+      const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+      if ((proj(d)[2] >= 0) !== front) return;
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = i / 48 * Math.PI * 2, c = Math.cos(.36), s = Math.sin(.36);
+        const q = proj([0, 1, 2].map((j) => VS_R * (c * d[j] + s * (Math.cos(a) * u[j] + Math.sin(a) * v[j]))));
+        if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
+      }
+      const on = w[k] > 0;
+      ctx.fillStyle = rgba(col.v[k], on ? (col.dark ? .14 : .1) : .03); ctx.fill();
+      ctx.lineWidth = on ? 1.5 : 1; ctx.strokeStyle = rgba(col.v[k], (on ? .75 : .22) * (front ? 1 : .5)); ctx.stroke();
+    });
+  }
+
+  function graticule(front) {
+    ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${col.ink},${front ? .17 : .07})`; ctx.beginPath();
+    const line = (fn) => {
+      let pen = false;
+      for (let i = 0; i <= 72; i++) {
+        const q = proj(fn(i / 72 * Math.PI * 2));
+        if ((q[2] >= 0) !== front) { pen = false; continue; }
+        if (pen) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
+        pen = true;
+      }
+    };
+    for (let m = 0; m < 6; m++) { const a = m / 6 * Math.PI; line((t) => [VS_R * Math.cos(t) * Math.cos(a), VS_R * Math.sin(t), VS_R * Math.cos(t) * Math.sin(a)]); }
+    for (let l = -2; l <= 2; l++) { const f = l * Math.PI / 6; line((t) => [VS_R * Math.cos(f) * Math.cos(t), VS_R * Math.sin(f), VS_R * Math.cos(f) * Math.sin(t)]); }
+    ctx.stroke();
+  }
+
+  function text(s, x, y, fill) {
+    ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = HE ? "rtl" : "ltr";
+    ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeStyle = col.bg; ctx.strokeText(s, x, y);
+    ctx.fillStyle = fill; ctx.fillText(s, x, y);
+  }
+
+  function draw() {
+    if (!W) return;
+    setCam();
+    ctx.clearRect(0, 0, W, H);
+    const rr = VS_R * R, p = st.p, reg = st.model === "reg", w = VS_FACES[st.face];
+    let g = ctx.createRadialGradient(X0, Y0, rr * .2, X0, Y0, Math.min(W, H) * .5);
+    g.addColorStop(0, `rgba(${col.glow},${col.dark ? .16 : .09})`); g.addColorStop(1, `rgba(${col.glow},0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    graticule(false); regions(false);
+
+    // Trails and points, grouped by colour and by depth so each group is one stroke.
+    const tint = Math.max(0, Math.min(1, (p - .15) / .6)) ** 1.3;
+    const color = (c) => (c < 0 ? col.noise : lerp3(col.noise, col.v[c], tint));
+    const tips = paths.map((_, i) => proj(at(i, p)));
+    const pass = (front) => {
+      if (reg) return;
+      for (let c = -1; c < 6; c++) {
+        const ids = []; for (let i = 1; i < paths.length; i++) if (cls[i] === c && (tips[i][2] >= 0) === front) ids.push(i);
+        if (!ids.length) continue;
+        ctx.beginPath(); ids.forEach((i) => trace(i, p, tips[i]));
+        ctx.lineWidth = 1; ctx.strokeStyle = rgba(color(c), (front ? .2 : .08) * (col.dark ? 1 : 1.15)); ctx.stroke();
+        ctx.beginPath(); ids.forEach((i) => { const r = 2.3 * tips[i][3]; ctx.moveTo(tips[i][0] + r, tips[i][1]); ctx.arc(tips[i][0], tips[i][1], r, 0, 7); });
+        ctx.fillStyle = rgba(color(c), front ? .95 : .4); ctx.fill();
+      }
+    };
+    pass(false);
+
+    g = ctx.createRadialGradient(X0 - rr * .35, Y0 - rr * .4, rr * .1, X0, Y0, rr * 1.03);
+    g.addColorStop(0, `rgba(${col.glow},${col.dark ? .1 : .05})`); g.addColorStop(.8, `rgba(${col.glow},${col.dark ? .05 : .04})`); g.addColorStop(1, `rgba(${col.glow},${col.dark ? .24 : .15})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X0, Y0, rr * 1.016, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(${col.ink},.32)`; ctx.lineWidth = 1; ctx.stroke();
+    graticule(true); regions(true); pass(true);
+
+    const strong = col.dark ? "#ffffff" : "#0f172a";
+    if (reg) {                         // spokes from the possible voices to their average
+      const m = proj(paths[0][0]);
+      w.forEach((q, k) => {
+        if (!q) return;
+        const d = proj(VS_DIRS[k].map((u) => u * VS_R));
+        ctx.strokeStyle = rgba(col.v[k], .85); ctx.lineWidth = 1 + q * 7; ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(m[0], m[1]); ctx.stroke();
+      });
+      ctx.fillStyle = strong; ctx.beginPath(); ctx.arc(m[0], m[1], 9, 0, 7); ctx.fill();
+      ctx.strokeStyle = col.bg; ctx.lineWidth = 3; ctx.stroke();
+      text(TX.face, m[0], m[1] + 27, strong);
+    } else {                           // the one draw that would become speech
+      const h = tips[0], tone = rgba(color(cls[0]), 1);
+      ctx.beginPath(); trace(0, p, h); ctx.lineWidth = 2.5; ctx.strokeStyle = tone; ctx.stroke();
+      ctx.fillStyle = tone; ctx.beginPath(); ctx.arc(h[0], h[1], 5, 0, 7); ctx.fill();
+      ctx.strokeStyle = strong; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h[0], h[1], 9.5, 0, 7); ctx.stroke();
+    }
+    VS_DIRS.forEach((d, k) => {
+      const q = proj(d.map((e) => e * VS_R));
+      if (!w[k] || q[2] < -.2) return;
+      const dx = q[0] - X0, dy = q[1] - Y0, n = Math.hypot(dx, dy) || 1, off = 34 + .28 * R;
+      text(TX.voice(k + 1), Math.max(34, Math.min(W - 34, q[0] + dx / n * off)), Math.max(36, Math.min(H - 36, q[1] + dy / n * off)), rgba(col.v[k], 1));
+    });
+  }
+
+  // ---- animation: runs only while playing or while the camera moves ----
+  function tick(now) {
+    // a frame's timestamp can precede kick(), so the step is clamped at 0
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; let more = false;
+    if (camGoal) {
+      const k = 1 - Math.exp(-dt * 6), dy = Math.atan2(Math.sin(camGoal.yaw - st.yaw), Math.cos(camGoal.yaw - st.yaw)), dp = camGoal.pitch - st.pitch;
+      st.yaw += dy * k; st.pitch += dp * k;
+      if (Math.abs(dy) + Math.abs(dp) < .002) camGoal = null; else more = true;
+    }
+    if (st.playing) {
+      st.p = Math.min(1, st.p + dt / 4.5); if (!camGoal) st.yaw += dt * .05;
+      $("vsT").value = Math.round(st.p * 1000);
+      if (st.p >= 1) setPlaying(false); else more = true;
+    }
+    draw(); raf = more ? requestAnimationFrame(tick) : 0;
+  }
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  function setPlaying(on) { st.playing = on; $("vsPlay").textContent = on ? TX.pause : (st.p >= 1 ? TX.replay : TX.play); }
+  function start() {
+    const still = st.model === "reg" || reduceMotion;
+    st.p = still ? 1 : 0; setPlaying(!still);
+    $("vsT").value = Math.round(st.p * 1000); kick();
+  }
+
+  function sync() {
+    const press = (sel, on) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", String(on(b))));
+    const reg = st.model === "reg";
+    if (!reg) $("vsSteps").innerHTML = STEPS[st.model].map((n) => `<button type="button" class="seg-btn mono" data-vs-steps="${n}">${n}</button>`).join("");
+    press("[data-vs-face]", (b) => +b.dataset.vsFace === st.face);
+    press("[data-vs-model]", (b) => b.dataset.vsModel === st.model);
+    press("[data-vs-gamma]", (b) => !reg && +b.dataset.vsGamma === st.gamma);
+    press("[data-vs-steps]", (b) => !reg && +b.dataset.vsSteps === st.steps[st.model]);
+    document.querySelectorAll("[data-vs-gamma], [data-vs-steps], #vsPlay, #vsT, #vsAgain").forEach((b) => { b.disabled = reg; });
+    $("vsModelHint").textContent = TX.hint[st.model];
+  }
+  function change() { sync(); compute(); start(); }
+
+  $("voice-sphere").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.vsFace !== undefined) {
+      st.face = +d.vsFace; camGoal = faceCamera();
+      if (reduceMotion) { Object.assign(st, camGoal); camGoal = null; }
+      change();
+    } else if (d.vsModel) { st.model = d.vsModel; change(); }
+    else if (d.vsGamma !== undefined) { st.gamma = +d.vsGamma; change(); }
+    else if (d.vsSteps) { st.steps[st.model] = +d.vsSteps; change(); document.querySelector(`[data-vs-steps="${d.vsSteps}"]`).focus(); }
+    else if (b.id === "vsAgain") { st.seed += 1; change(); }
+    else if (b.id === "vsPlay") { if (st.playing) setPlaying(false); else { if (st.p >= 1) st.p = 0; setPlaying(true); kick(); } }
+  });
+  $("vsT").addEventListener("input", (ev) => { st.p = ev.target.value / 1000; setPlaying(false); kick(); });
+
+  const turn = (yaw, pitch) => { camGoal = null; st.yaw += yaw; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + pitch)); kick(); };
+  let drag = null;
+  cv.addEventListener("pointerdown", (ev) => { drag = [ev.clientX, ev.clientY]; cv.setPointerCapture(ev.pointerId); });
+  cv.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    turn((drag[0] - ev.clientX) * .008, (ev.clientY - drag[1]) * .008); drag = [ev.clientX, ev.clientY];
+  });
+  ["pointerup", "pointercancel"].forEach((t) => cv.addEventListener(t, () => { drag = null; }));
+  cv.addEventListener("keydown", (ev) => {
+    const k = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[ev.key];
+    if (k) { ev.preventDefault(); ev.stopPropagation(); turn(k[0], k[1]); }
+  });
+
+  function size() {
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+  }
+  readColors(); Object.assign(st, faceCamera()); sync(); compute(); setPlaying(false);
+  new ResizeObserver(size).observe(cv);
+  new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (!reduceMotion) {                 // play once, the first time it is really on screen
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { threshold: .4 });
+    io.observe(cv);
+    ["input", "click"].forEach((t) => $("voice-sphere").addEventListener(t, () => io.disconnect(), { once: true, capture: true }));
+  }
+  })();
 })();
 </script>
 </body>
