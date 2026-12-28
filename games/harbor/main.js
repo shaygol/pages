@@ -33,9 +33,12 @@ addEventListener('resize',()=>{if(!cur){if(G)menu();else if(S.active)hub();retur
 let installer;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
 $('inst').onclick=()=>{installer?.prompt();installer=null;$('inst').hidden=true};
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
-/* which Hebrew voice: the device, or what was recorded here */
-function voices_(){const q=t();$('vt').textContent=q.who;$('vdev').textContent=q.device;$('vown').textContent=q.own(clipsHere);$('vown').hidden=!clipsHere;$('vdev').ariaPressed=!pack;$('vown').ariaPressed=!!pack;$('vrec').textContent=clipsHere?q.more:q.mine}
+/* which voice: Hebrew from the device, Russian from the game, or what was recorded here */
+function voices_(){const q=t();$('vt').textContent=q.who;$('vdev').textContent=q.device;$('vown').textContent=q.own(clipsHere,PHRASES.length);$('vown').hidden=!clipsHere;$('vdev').ariaPressed=!pack;$('vown').ariaPressed=!!pack;$('vrec').textContent=clipsHere?q.more:q.mine;
+ $('rt').textContent=q.whoRu;$('rgame').textContent=q.built;$('rown').textContent=q.own(ruHere,TOPICS.flatMap(c=>c.items).length);$('rown').hidden=!ruHere;$('rgame').ariaPressed=!ruPack;$('rown').ariaPressed=!!ruPack;$('rrec').textContent=ruHere?q.more:q.mine}
 const useVoice=async v=>{hush();S.voice=v;save();await loadPack();labels();speak(t().effort[0])};
+const useRu=async v=>{hush();S.ruVoice=v;save();await loadPack();labels();if(S.vce)sayClips(TOPICS[0].items.find(i=>ruPack?.has(norm(i.ru)))||TOPICS[0].items[0],['ru'])};
+$('rgame').onclick=()=>useRu('game');$('rown').onclick=()=>useRu('');
 $('vdev').onclick=()=>useVoice('device');$('vown').onclick=()=>useVoice('');
 addEventListener('pageshow',e=>e.persisted&&loadPack().then(labels));
 labels();route();loadPack().then(labels);
