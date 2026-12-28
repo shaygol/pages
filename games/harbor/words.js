@@ -1,5 +1,5 @@
 /* Words in three languages, on the harbor engine. A topic is a key (its picture stands for it); the answers are pictures and written words.
-   The child hears the word in the language being learned and then in their own, from the clips in words/audio */
+   The child hears the word in the language being learned and then in their own, from the clips in words/audio. A Russian word recorded on record.html replaces its clip */
 const WL={he:'עברית',ru:'Русский',en:'English'};
 const TOPICS=[
  {id:'animals',icon:'🐶',names:{he:'חיות',ru:'Животные',en:'Animals'},items:[
@@ -40,7 +40,10 @@ const known=c=>{const a=c.items.filter(i=>seen()[i.k]);return a.length?a:c.items
 let playing_=[],clipRun=0,focus=null;
 const byText=new Map();TOPICS.forEach(c=>c.items.forEach(it=>{for(const l of Object.keys(WL))byText.set(it[l],it)}));
 self.stopClips=()=>{clipRun++;for(const a of playing_)a.pause();playing_=[]};
-function sayClips(it){const{mine,learn}=pairOf(),mineRun=++clipRun,list=[learn,mine];let i=0;const next=()=>{if(mineRun!=clipRun||i>=list.length)return;const a=new Audio(`words/audio/${list[i++]}/${it.k}.mp3`);playing_.push(a);a.onended=a.onerror=next;a.play().catch(next)};next()}
+function sayClips(it){const{mine,learn}=pairOf(),mineRun=++clipRun,list=[learn,mine];let i=0;const live=()=>mineRun==clipRun,
+  file=l=>{if(!live())return;const a=new Audio(`words/audio/${l}/${it.k}.mp3`);playing_.push(a);a.onended=a.onerror=next;a.play().catch(next)},
+  own=async(c,l)=>{try{await decode(c)}catch{return file(l)}if(live())startClip(c,ac.currentTime+.03,next)},
+  next=()=>{if(!live()||i>=list.length)return;const l=list[i++],c=l=='ru'&&ac&&ruPack.get(it.ru);c?own(c,l):file(l)};next()}
 /* true when the sentence is one of the words */
 const wordSpeech=s=>{const it=focus&&(focus[pairOf().learn]==s||focus[pairOf().mine]==s)?focus:byText.get(s);if(!it)return false;sayClips(it);return true};
 const hear=it=>{const p=focus;focus=it;speak(it[pairOf().learn]);focus=p};
@@ -86,8 +89,8 @@ GAMES.push({id:'words',key:()=>'words-'+pairOf().learn,text:()=>({name:NAME[S.la
  color:'#c9f0dd',speech:wordSpeech});
 
 /* settings: which language is the child's own and which is being learned */
-(()=>{const f=$('set').firstElementChild,box=document.createElement('div');box.id='wp';box.innerHTML='<h3 id="wpt"></h3><div class="seg3" id="wpm"></div><div class="seg3" id="wpl"></div>';f.insertBefore(box,$('vt'));
+(()=>{const f=$('set').firstElementChild,box=document.createElement('div');box.id='wp';box.innerHTML='<h3 id="wpt"></h3><div class="seg3" id="wpm"></div><div class="seg3" id="wpl"></div><a id="rrec" href="record.html#ru"></a>';f.insertBefore(box,$('vt'));
  const pick_=(w,v)=>{const p=pairOf(),o=w=='mine'?'learn':'mine';S.words={...p,[w]:v};if(v==p[o])S.words[o]=p[w];redo()};
  for(const w of['mine','learn'])$(w=='mine'?'wpm':'wpl').onclick=e=>{const b=e.target.closest('button');b&&pick_(w,b.dataset.v)};
- self.wordsLabels=()=>{const p=pairOf(),he=S.lang=='he';$('wpt').textContent=he?'משחק המילים':'Words game';
+ self.wordsLabels=()=>{const p=pairOf(),he=S.lang=='he';$('wpt').textContent=he?'משחק המילים':'Words game';const n=ruPack.size,all=TOPICS.flatMap(c=>c.items).length;$('rrec').textContent=he?(n?`הקלטות שלנו ברוסית: ${n} מתוך ${all}`:'להקליט את המילים ברוסית'):n?`Our Russian recordings: ${n} of ${all} (page in Hebrew)`:'Record the Russian words (page in Hebrew)';
   for(const[id,w,name]of[['wpm','mine',he?'אני מדבר':'I speak'],['wpl','learn',he?'לומד':'Learning']])$(id).innerHTML=`<span>${name}</span>`+Object.keys(WL).map(l=>`<button type="button" data-v="${l}" lang="${l}" aria-pressed="${p[w]==l}">${WL[l]}</button>`).join('')}})();

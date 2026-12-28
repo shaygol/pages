@@ -1,4 +1,4 @@
-/* Recorded Hebrew speech. PHRASES covers every sentence in the games; record.html lists the same phrases */
+/* Recorded speech: Hebrew for every game, Russian for the words game. PHRASES covers every sentence in the games; record.html lists the same phrases */
 const PHRASES=(()=>{const n=TEXT.he.num,m=['שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'],L=GAMES.find(g=>g.id=='letters'),N=GAMES.find(g=>g.id=='numbers');
  const lang=S.lang;S.lang='he';const SH=GAMES.find(g=>g.id=='shapes').text();const names=L.keys().map(L.name),meets=L.keys().map(L.hello),gives=N.keys().map(k=>N.text().give[k]);S.lang=lang;
  return[...new Set([...n.slice(1),...names,...WORDS.map(w=>w[0]).filter(Boolean),...meets,...gives,...m,'שתי',
@@ -13,14 +13,17 @@ const PHRASES=(()=>{const n=TEXT.he.num,m=['שני','שלושה','ארבעה','�
 const plain=s=>s.replace(/[.,?!:]/g,' ').trim().split(/\s+/),norm=s=>plain(s).join(' ');
 
 /* recordings made on record.html stay in this browser's database: {text, blob, from, len, gain} */
-let pack=null,clipsHere=0,playing=[],turn=0;
+let pack=null,ruPack=new Map(),clipsHere=0,playing=[],turn=0;
 const readClips=()=>new Promise(k=>{try{const o=indexedDB.open('harbor-voice',1);o.onupgradeneeded=()=>o.result.createObjectStore('clips');o.onerror=()=>k([]);o.onsuccess=()=>{const q=o.result.transaction('clips').objectStore('clips').getAll();q.onsuccess=()=>{k(q.result);o.result.close()};q.onerror=()=>k([])}}catch{k([])}});
-async function loadPack(){const all=await readClips();clipsHere=all.length;pack=all.length&&S.voice!='device'?new Map(all.map(c=>[norm(c.text),c])):null}
+async function loadPack(){const saved=await readClips(),ru=c=>/[а-яё]/i.test(c.text),all=saved.filter(c=>!ru(c));ruPack=new Map(saved.filter(ru).map(c=>[c.text,c]));clipsHere=all.length;pack=all.length&&S.voice!='device'?new Map(all.map(c=>[norm(c.text),c])):null}
 
 /* sentence -> clips by longest match, or null when a part was not recorded */
 function split(s,has=pack){const w=plain(s),out=[];for(let i=0;i<w.length;){let j=w.length;while(j>i&&!has.has(w.slice(i,j).join(' ')))j--;if(j==i)return null;out.push(w.slice(i,j).join(' '));i=j}return out}
 function hush(){turn++;self.stopClips?.();synth?.cancel();for(const p of playing)try{p.stop()}catch{}playing=[]}
+/* start one clip at a given time, trimmed and evened out as measured on record.html; returns when it ends */
+const decode=async c=>c.sound??=await ac.decodeAudioData(await c.blob.arrayBuffer());
+function startClip(c,at,done=null){const n=ac.createBufferSource(),g=ac.createGain(),len=Math.min(c.len??c.sound.duration,c.sound.duration);n.buffer=c.sound;g.gain.value=c.gain??1;n.connect(g).connect(ac.destination);n.onended=done;n.start(at,c.from??0,len);playing.push(n);return at+len}
 /* true when the recorded voice takes the sentence */
 function recorded(s){if(!pack||S.lang!='he'||!ac)return false;const parts=split(s);if(!parts)return false;const mine=turn;
- (async()=>{try{const cs=parts.map(p=>pack.get(p));for(const c of cs)c.sound??=await ac.decodeAudioData(await c.blob.arrayBuffer());if(mine!=turn)return;let at=ac.currentTime+.03;
-  for(const c of cs){const n=ac.createBufferSource(),g=ac.createGain(),len=Math.min(c.len??c.sound.duration,c.sound.duration);n.buffer=c.sound;g.gain.value=c.gain??1;n.connect(g).connect(ac.destination);n.start(at,c.from??0,len);playing.push(n);at+=len+.03}}catch{if(mine==turn)machine(s)}})();return true}
+ (async()=>{try{const cs=parts.map(p=>pack.get(p));for(const c of cs)await decode(c);if(mine!=turn)return;let at=ac.currentTime+.03;
+  for(const c of cs)at=startClip(c,at)+.03}catch{if(mine==turn)machine(s)}})();return true}
