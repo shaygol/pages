@@ -1,5 +1,5 @@
 /* The parent's pronunciation screen: pick a line the narrator reads wrong, listen to spellings in this device's own voice, keep the one that sounds right.
-   Vowel points come from Dicta Nakdan (nakdan.dicta.org.il) when online; the spellings "for the ear" are deliberately not standard Hebrew. */
+   Vowel points come from Dicta Nakdan (nakdan.dicta.org.il), mostly ahead of time; the spellings "for the ear" are deliberately not standard Hebrew. */
 {
 const NAKDAN='https://nakdan-u1-0.loadbalancer.dicta.org.il/api',box=$('sayed');
 const el=(tag,text='',props={})=>Object.assign(document.createElement(tag),{textContent:text,...props});
@@ -19,12 +19,13 @@ const ear=w=>w.split(' ').map(one=>{let last=-1;const parts=one.match(/[א-ת][\
   if(p.includes('\u05BB'))return p.replace('\u05BB','')+'ו\u05BC';
   return i==last?p+'א':p}).join('')}).join(' ');
 
+/* readings of each word of a line, best first: from the fixed table (niqqud.js); only a word the games don't have is looked up online */
 const asked=new Map();
-/* every reading Dicta knows for each word of a line, best first in this context; [] when offline */
-async function readings(line){const q=bare(line);if(asked.has(q))return asked.get(q);
+async function readings(line){const q=bare(line),fixed=(q.match(/[א-ת׳״]+/g)||[]).map(word=>({word,options:NIQQUD[word]||[]}));
+ if(fixed.every(w=>w.options.length))return fixed;if(asked.has(q))return asked.get(q);
  try{const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),6000);
   const res=await fetch(NAKDAN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'nakdan',data:q,genre:'modern'}),signal:stop.signal});clearTimeout(timer);
-  if(!res.ok)return[];const out=(await res.json()).filter(w=>!w.sep).map(w=>({word:w.word,options:w.options.map(o=>o.replace(/[|\u05BD]/g,''))}));asked.set(q,out);return out}catch{return[]}}
+  if(!res.ok)return fixed;const out=(await res.json()).filter(w=>!w.sep).map(w=>({word:w.word,options:w.options.map(o=>o.replace(/[|\u05BD]/g,''))}));asked.set(q,out);return out}catch{return fixed}}
 
 function head(title,back){const h=el('header'),x=btn(back?'חזרה':'סגירה',back||close);h.append(el('h2',title,{id:'sayh'}),x);box.replaceChildren(h);box.scrollTop=0;x.focus({preventScroll:true})}
 function close(){box.hidden=true;hush();$('sayb').focus()}
@@ -56,7 +57,7 @@ function edit(line,target){const plain=bare(line),words=[...new Set(plain.split(
  if(words.length>1){box.append(el('h3','מה נשמע לא נכון?'));const chips=el('div','',{className:'chips'});
   for(const[label,value]of[['כל המשפט',plain],...words.map(w=>[w,w])])chips.append(btn(label,()=>edit(line,value),{ariaPressed:String(value==target)}));box.append(chips)}
  box.append(el('h3','לוחצים לשמוע, ומסמנים את הנכון'));
- const opts=el('div'),note=el('p','טוען ניקוד…');box.append(opts,note);
+ const opts=el('div'),note=el('p');box.append(opts,note);
  const shown=new Set();
  const add=(to,tag='')=>{to=to.trim().replace(/[.,!?:…]+$/,'');if(!to||shown.has(to))return;shown.add(to);
   const ok=btn('נכון',()=>{keepPick(target,to);for(const b of opts.querySelectorAll('[aria-pressed]'))b.ariaPressed=String(b==ok);note.textContent='נשמר. מעכשיו הקריין יאמר כך במכשיר הזה.'},{ariaPressed:String(to==now&&target in sayFor(name()))});
@@ -72,7 +73,7 @@ function edit(line,target){const plain=bare(line),words=[...new Set(plain.split(
   for(const p of pointed)add(p,'ניקוד');
   for(const p of pointed.slice(0,3))add(ear(p),'כתיב לאוזן');
   if(whole&&words.length>1)add(plain.replace(/ /g,', '),'עם הפסקות');
-  note.textContent=found.length?'':'אין חיבור לשירות הניקוד כרגע. אפשר לנסות כתיב משלך.'})}
+  if(found.some(w=>!w.options.length))note.textContent='למילה הזאת אין ניקוד בלי רשת. אפשר לנסות כתיב משלך.'})}
 
 $('sayb').onclick=()=>{box.hidden=false;list()};
 self.sayLabels=()=>{$('sayb').textContent='תיקון הגייה של הקריין';$('sayb').hidden=S.lang!='he'};
