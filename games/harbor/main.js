@@ -22,7 +22,7 @@ $('up').onclick=()=>to('home',1);$('back').onclick=()=>to(G.solo?'home':G.id,1);
 addEventListener('hashchange',route);
 
 function labels(){const q=t(),d=document.documentElement;d.lang=S.lang;d.dir=S.lang=='he'?'rtl':'ltr';$('st').textContent=q.set;for(const b of document.querySelectorAll('.gear'))b.ariaLabel=q.set;$('up').ariaLabel=$('back').ariaLabel=q.back;for(const k of['say','again','next'])$(k).ariaLabel=q[k];
- for(const k of['snd','vce']){$(k).textContent=q[k]+': '+(S[k]?q.on:q.off);$(k).ariaPressed=S[k]}for(const k of['he','en'])$(k).ariaPressed=S.lang==k;$('inst').textContent=q.inst;$('wipe').textContent=q.wipe(beastName(S.active));$('wipe').hidden=!S.active;$('shut').textContent=q.shut;$('vn').textContent=q.noVoice;$('vn').hidden=!!voice()||(S.lang=='he'&&!!pack);voices_();self.wordsLabels?.()}
+ for(const k of['snd','vce']){$(k).textContent=q[k]+': '+(S[k]?q.on:q.off);$(k).ariaPressed=S[k]}for(const k of['he','en'])$(k).ariaPressed=S.lang==k;$('inst').textContent=q.inst;$('wipe').textContent=q.wipe(beastName(S.active));$('wipe').hidden=!S.active;$('shut').textContent=q.shut;$('vn').textContent=q.noVoice;$('vn').hidden=!!voice()||(S.lang=='he'&&!!pack);voices_();self.wordsLabels?.();self.sayLabels?.()}
 const redo=()=>{save();labels();if(!cur){if(G)menu();else{who();S.active&&hub()}}};let from;
 for(const b of document.querySelectorAll('.gear'))b.onclick=()=>{from=b;labels();$('set').hidden=false;$('shut').focus({preventScroll:true});$('set').firstElementChild.scrollTop=0};
 $('shut').onclick=()=>{$('set').hidden=true;from?.focus()};$('set').onclick=e=>{if(e.target==$('set'))$('shut').click()};

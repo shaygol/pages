@@ -152,5 +152,5 @@ function play(){clear(1);$('cap').textContent='';
 
 const cover=()=>`<div class="lift" style="position:absolute;inset:6%"><svg class="bal" viewBox="-190 -215 380 360" preserveAspectRatio="xMidYMid meet">${ART.pot()}${[[-110,-150,'#2b62d9'],[0,-175,'#17a27c'],[110,-140,'#8a3fc4']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${NOTE(c)}</g>`).join('')}</svg></div>`;
 /* solo: one endless activity, so the harbor card opens straight into it with no stops menu */
-GAMES.push({id:'kitchen',solo:true,key:()=>'kitchen',text:txt,keys:()=>[1],acts:[play],bg:()=>'#ffe3a6',cover,color:'#ffc9a3'});
+GAMES.push({id:'kitchen',solo:true,key:()=>'kitchen',text:txt,keys:()=>[1],acts:[play],lines:()=>{const q=TXT.he;return[q.say,q.lesson,q.turn,q.bravo,q.love,q.play,q.empty,q.pickTeach,q.saved,q.short,q.lids,q.jar,q.pan,q.kettle,q.pot,...q.notes,...SONGS.map(s=>s.voiced||s.he)]},bg:()=>'#ffe3a6',cover,color:'#ffc9a3'});
 }
