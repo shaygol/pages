@@ -36,7 +36,10 @@ const lv=()=>{voices=synth?.getVoices()||[]};lv();synth?.addEventListener?.('voi
 const rank=v=>/natural|neural|enhanced|premium/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
 const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0];
 /* the device's own voice: natural and online voices sound best, so they go first */
-const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(s);u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
+/* words the device voice gets wrong, for every game: plain word -> the spelling it reads right (captions keep the original) */
+const SAY={'תו':'תָּו','אותך':'אוֹתָךְ'};
+const respell=s=>s.replace(/[א-ת\u0591-\u05C7]+/g,w=>SAY[w.replace(/[\u0591-\u05C7]/g,'')]||w);
+const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(respell(s));u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
 function speak(s){if(!S.vce)return;hush();G?.speech?.(s)||recorded(s)||machine(s)}
 let line='';const tell=s=>{line=s;$('cap').textContent=s;speak(s)};
 
