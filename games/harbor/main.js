@@ -14,11 +14,11 @@ function menu(){faces();const p=!wide(),[c,r]=G.grid(p),m=$('river');$('ttl').te
  const d=doneList();m.innerHTML=G.keys().map((k,i)=>`<button data-to="${G.id}-${i+1}" aria-label="${G.label(k)}">${G.tile(k,d.includes(k))}</button>`).join('')}
 function stop(){run++;offs.forEach(f=>f());offs=[];clearInterval(hintT);hush();cur=null;stage.innerHTML=''}
 async function sail(k,step=0){stop();tally=0;const r=run;size();for(let i=step;i<G.acts.length;i++){cur={k,step:i};await G.acts[i](k);if(r!=run)return}}
-function route(){stop();const[id,i]=location.hash.slice(1).split('-');G=GAMES.find(g=>g.id==id)||null;const k=G&&i?G.keys()[i-1]:null,ask=!G&&(id!='home'||!S.active);
+function route(){stop();const[id,i]=location.hash.slice(1).split('-');G=GAMES.find(g=>g.id==id)||null;const k=G&&(i||G.solo)?G.keys()[(i||1)-1]:null,ask=!G&&(id!='home'||!S.active);
  $('who').hidden=!ask;$('hub').hidden=!!G||ask;$('menu').hidden=!G||k!=null;$('play').hidden=k==null;if(ask)who();else if(!G)hub();else if(k==null)menu();else sail(k)}
 const to=(h,swap)=>swap?location.replace('#'+h):location.hash=h;
-document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();rename(ed.dataset.edit);return}const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();to('home');speak(beastName(S.active));return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
-$('up').onclick=()=>to('home',1);$('back').onclick=()=>to(G.id,1);$('say').onclick=()=>speak(line);$('again').onclick=()=>sail(cur.k);$('next').onclick=()=>to(`${G.id}-${at(after(cur.k))+1}`,1);
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();rename(ed.dataset.edit);return}const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();location.hash=='#home'?route():to('home');speak(beastName(S.active));return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
+$('up').onclick=()=>to('home',1);$('back').onclick=()=>to(G.solo?'home':G.id,1);$('say').onclick=()=>speak(line);$('again').onclick=()=>sail(cur.k);$('next').onclick=()=>to(`${G.id}-${at(after(cur.k))+1}`,1);
 addEventListener('hashchange',route);
 
 function labels(){const q=t(),d=document.documentElement;d.lang=S.lang;d.dir=S.lang=='he'?'rtl':'ltr';$('st').textContent=q.set;for(const b of document.querySelectorAll('.gear'))b.ariaLabel=q.set;$('up').ariaLabel=$('back').ariaLabel=q.back;for(const k of['say','again','next'])$(k).ariaLabel=q[k];

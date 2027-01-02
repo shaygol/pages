@@ -27,7 +27,7 @@ const t=()=>TEXT[S.lang];
 
 /* sound */
 let ac;const audio=()=>{if(!ac)try{ac=new(window.AudioContext||webkitAudioContext)}catch{}ac?.state=='suspended'&&ac.resume().catch(()=>{})};
-addEventListener('pointerdown',audio,true);
+addEventListener('pointerdown',audio,true);addEventListener('pointerup',audio,true);
 function tone(f,at=0,d=.25,type='sine',v=.16,to){if(!ac||!S.snd)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);to&&o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)}
 const sc=[262,294,330,392,440,523,587,659,784,880,1047];
 const note=i=>{tone(sc[i%11],0,.4,'triangle');tone(sc[i%11]*2,0,.25,'sine',.05)},pop=()=>tone(420,0,.12,'sine',.2,980),hm=()=>{tone(330,0,.16,'sine',.1);tone(392,.14,.2,'sine',.08)},yay=()=>[0,2,3,5,8].forEach((k,i)=>tone(sc[k],i*.11,.5,'triangle'));
