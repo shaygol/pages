@@ -24,6 +24,7 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 #cards{--cols:2;--rows:1;gap:6px}
 #cards button{display:flex;flex-direction:column;container-type:normal}
 #cards b{font-size:clamp(24px,5.4vmin,44px);line-height:1.1;font-weight:600;padding:16px 12px 4px}
+#cards i>svg:not([class]){top:0;height:100%}
 #cards i{flex:1;align-self:stretch;position:relative;container-type:size;--u:min(100cqw/400,100cqh/510)}
 #menu.sky{background:#8ad3f4}#menu.sky button{overflow:visible}
 #menu.sky .grid{padding:0 calc(8px + var(--r)) calc(8px + var(--b)) calc(8px + var(--l));gap:4px}
@@ -56,12 +57,12 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
 
 #set{position:fixed;inset:0;background:#26304fb3;display:grid;place-items:center;padding:16px}
-#set form{background:var(--paper);border-radius:28px;padding:24px;width:min(400px,100%);max-height:100%;overflow:auto;display:grid;gap:16px}
+#set form{background:var(--paper);border-radius:28px;padding:24px 24px 12px;width:min(400px,100%);max-height:100%;overflow:auto;display:grid;gap:16px}
 #set h2{margin:0;font-size:28px;line-height:1.1;font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button,#wipe,#inst{min-height:48px;border-radius:16px;background:#f3dfb8}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-#wipe{padding:0 16px}#shut{min-height:52px;border-radius:26px;background:var(--hot);color:#fff;font-weight:600}
+#wipe{padding:0 16px;-webkit-touch-callout:none;touch-action:none}#shut{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--paper);min-height:52px;border-radius:26px;background:var(--hot);color:#fff;font-weight:600}
 #vn{margin:0;font-size:16px}
 #stage text{font-family:Fredoka,"Arial Rounded MT Bold",Arial,sans-serif;font-weight:600;text-anchor:middle;pointer-events:none}
 #mission{position:absolute;inset:calc(var(--bar) + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l));display:grid;place-items:center;overflow:auto}

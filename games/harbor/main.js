@@ -24,9 +24,15 @@ addEventListener('hashchange',route);
 function labels(){const q=t(),d=document.documentElement;d.lang=S.lang;d.dir=S.lang=='he'?'rtl':'ltr';$('st').textContent=q.set;for(const b of document.querySelectorAll('.gear'))b.ariaLabel=q.set;$('up').ariaLabel=$('back').ariaLabel=q.back;for(const k of['say','again','next'])$(k).ariaLabel=q[k];
  for(const k of['snd','vce']){$(k).textContent=q[k]+': '+(S[k]?q.on:q.off);$(k).ariaPressed=S[k]}for(const k of['he','en'])$(k).ariaPressed=S.lang==k;$('inst').textContent=q.inst;$('wipe').textContent=q.wipe(beastName(S.active));$('wipe').hidden=!S.active;$('shut').textContent=q.shut;$('vn').textContent=q.noVoice;$('vn').hidden=!!voice()||(S.lang=='he'&&!!pack);voices_();self.wordsLabels?.()}
 const redo=()=>{save();labels();if(!cur){if(G)menu();else{who();S.active&&hub()}}};let from;
-for(const b of document.querySelectorAll('.gear'))b.onclick=()=>{from=b;labels();$('set').hidden=false;$('shut').focus()};
+for(const b of document.querySelectorAll('.gear'))b.onclick=()=>{from=b;labels();$('set').hidden=false;$('shut').focus({preventScroll:true});$('set').firstElementChild.scrollTop=0};
 $('shut').onclick=()=>{$('set').hidden=true;from?.focus()};$('set').onclick=e=>{if(e.target==$('set'))$('shut').click()};
-for(const k of['he','en'])$(k).onclick=()=>{S.lang=k;redo()};for(const k of['snd','vce'])$(k).onclick=()=>{S[k]=!S[k];hush();redo()};let asked=0;$('wipe').onclick=()=>{if(Date.now()-asked>4000){asked=Date.now();$('wipe').textContent=t().sure;return}asked=0;S.profiles[S.active]={done:{},level:{},review:{}};redo()};
+for(const k of['he','en'])$(k).onclick=()=>{S.lang=k;redo()};for(const k of['snd','vce'])$(k).onclick=()=>{S[k]=!S[k];hush();redo()};
+/* a child's taps must not clear the stars: touch holds for 3 seconds, a keyboard confirms twice */
+let asked=0,holding=0;const reset=()=>{asked=0;S.profiles[S.active]={done:{},level:{},review:{}};redo()},letGo=()=>{if(holding){clearTimeout(holding);holding=0;labels()}};
+$('wipe').onpointerdown=()=>{letGo();$('wipe').textContent=t().holding;holding=setTimeout(()=>{holding=0;reset()},3000)};
+for(const e of['pointerup','pointerleave','pointercancel'])$('wipe').addEventListener(e,letGo);$('wipe').oncontextmenu=e=>e.preventDefault();
+$('wipe').onclick=e=>{if(e.detail)return;if(Date.now()-asked>4000){asked=Date.now();$('wipe').textContent=t().sure;return}reset()};
+
 addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset?.edit){e.preventDefault();rename(e.target.dataset.edit);return}if(e.key=='Escape'&&!$('nm').hidden){$('nm').hidden=true;return}if(e.key!='Escape')return;if(!$('set').hidden)$('shut').click();else if(cur)$('back').click();else if(G)$('up').click()});
 addEventListener('resize',()=>{if(!cur){if(G)menu();else if(S.active)hub();return}const w=stage.clientWidth,h=stage.clientHeight;if(h>w!=tall||Math.abs(w/h/(W/H)-1)>.25)sail(cur.k,cur.step)});
 
@@ -41,4 +47,6 @@ const useRu=async v=>{hush();S.ruVoice=v;save();await loadPack();labels();if(S.v
 $('rgame').onclick=()=>useRu('game');$('rown').onclick=()=>useRu('');
 $('vdev').onclick=()=>useVoice('device');$('vown').onclick=()=>useVoice('');
 addEventListener('pageshow',e=>e.persisted&&loadPack().then(labels));
+/* a lesson left in the middle starts again at the same stage */
+const sailFrom=sail;sail=(k,step)=>sailFrom(k,step??prof().step?.[G.key()+':'+k]);
 labels();route();loadPack().then(labels);
