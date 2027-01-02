@@ -55,15 +55,17 @@ const ART={
 
 /* where everything stands, as fractions of the stage: [x, y, width, height] of each spot */
 /* the glasses read left to right like a piano; two rows of four when the screen stands */
-function spots(){const cups=CUPS.map((_,i)=>tall?['cup',i,.125+(i%4)*.25,.23+(i>>2)*.185,.235,.17]:['cup',i,.0625+i*.125,.41,.123,.32]);
- return[...cups,...(tall?[['pot',0,.5,.65,.44,.17],['lids',0,.22,.78,.36,.13],['pan',0,.78,.78,.32,.13],['jar',0,.27,.92,.34,.14],['kettle',0,.73,.92,.36,.14]]
+/* on a phone held upright the buttons take two rows, and the glasses and shelf move down to make room */
+const narrow=()=>tall&&stage.clientWidth<600;
+function spots(){const low=narrow(),cups=CUPS.map((_,i)=>tall?['cup',i,.125+(i%4)*.25,(low?.28:.23)+(i>>2)*(low?.175:.185),.235,low?.165:.17]:['cup',i,.0625+i*.125,.41,.123,.32]);
+ return[...cups,...(tall?[['pot',0,.5,low?.66:.65,.44,.17],['lids',0,.22,low?.785:.78,.36,.13],['pan',0,.78,low?.785:.78,.32,.13],['jar',0,.27,.92,.34,.14],['kettle',0,.73,.92,.36,.14]]
  :[['lids',0,.11,.8,.2,.32],['jar',0,.3,.81,.17,.32],['pot',0,.52,.79,.27,.37],['pan',0,.74,.81,.18,.32],['kettle',0,.9,.81,.18,.32]])]}
 const HEART=c=>P('M0 40C-70-5-55-60-25-55Q-6-52 0-32Q6-52 25-55C55-60 70-5 0 40z',c,'stroke="#fff" stroke-width="6"');
 const NOTE=c=>E(-10,20,18,13,c,-20)+L('M6 16V-34Q26-26 28-6',c,7);
 
 function play(){clear(1);$('cap').textContent='';
  const session=navigator.audioSession;if(session){const was=session.type;session.type='playback';offs.push(()=>session.type=was)}   /* iPad: play even with the silent switch on */
- add(0,0,1,`<path d="M${-W} ${H*(tall?.505:.59)}H${W*2}" stroke="#b97a45" stroke-width="22"/>`+(tall?'':`<path d="M${-W} ${H*.93}H${W*2}V${H*2}H${-W}z" fill="#c98a52"/>`));
+ add(0,0,1,`<path d="M${-W} ${H*(tall?narrow()?.545:.505:.59)}H${W*2}" stroke="#b97a45" stroke-width="22"/>`+(tall?'':`<path d="M${-W} ${H*.93}H${W*2}V${H*2}H${-W}z" fill="#c98a52"/>`));
  const items=[];let hits=0,next=rnd(9,15)|0;
  const fly=(g,c)=>{if(calm)return;const n=add(g.p.x+rnd(-60,60)*g.p.s,g.p.y-90*g.p.s,.9,NOTE(c));n.style.pointerEvents='none';go(n,{x:n.p.x+rnd(-90,90),y:n.p.y-rnd(130,230),r:rnd(-30,30),s:.3},900).then(()=>n.remove())};
  const bounce=(g,big=1)=>{if(calm)return;g.i.animate([{transform:'none'},{transform:`scale(${1+.16*big},${1-.14*big})`},{transform:`scale(${1-.08*big},${1+.1*big}) translateY(-${22*big}px)`},{transform:'none'}],{duration:380,easing:'ease-out'});
@@ -128,7 +130,8 @@ function play(){clear(1);$('cap').textContent='';
  for(const[name,n,x,y,w,h]of spots()){const s=Math.min(W*w/(name=='cup'?160:330),H*h/(name=='cup'?330:300),2);
   const g=add(W*x,H*y,s,pads_(name=='cup'?160:320,name=='cup'?330:290)+ART[name](n));Object.assign(g,{name,n});g.setAttribute('role','button');g.setAttribute('aria-label',txt()[name]+(name=='cup'?` ${txt().notes[n]}`:''));items.push(g);tap(g,()=>hit(g))}
  /* the row of buttons, eight places: a picture for the child, a name for the grown-up */
- const place=(i,icon,name,fill='#fff3dc')=>{const g=add(W*(i+.5)/9,H*(tall?.075:.105),Math.min(W/9/190,H*(tall?.11:.19)/200,1.5),pads_(185,200)+C(0,-18,68,fill,'class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">${icon}</text><text y="88" font-size="26" fill="${K}">${name}</text>`);
+ const place=(i,icon,name,fill='#fff3dc')=>{const two=narrow(),short=!tall&&stage.clientHeight<450;
+  const g=add(two?W*(i<5?i+.5:i-4)/5:W*(i+.5)/9,H*(two?(i<5?.05:.14):tall?.075:.105),two?Math.min(W/5/190,H*.095/200):Math.min(W/9/190,H*(tall?.11:short?.23:.19)/200,1.5),pads_(185,200)+C(0,-18,68,fill,'class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">${icon}</text><text y="88" font-size="26" fill="${K}">${name}</text>`);
   g.setAttribute('role','button');g.setAttribute('aria-label',name);return g};
  let row=[],pencil=null;
  function songs(){row.forEach(g=>g.remove());pencil=null;const all=pages();page%=all.length;row=all[page].map((song,i)=>{const g=place(i,song.icon,song[S.lang]);g.song=song;g.classList.add('song');tap(g,()=>sing(g));badge(g);
