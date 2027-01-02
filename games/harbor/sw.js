@@ -1,5 +1,5 @@
-const CACHE = 'harbor-v18';
-const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'shapes.js', 'words.js', 'kitchen.js', 'build.js', 'voice.js', 'main.js', 'manifest.webmanifest', 'record.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
+const CACHE = 'harbor-v19';
+const FILES = ['./', 'style.css', 'core.js', 'learn.js', 'art.js', 'numbers.js', 'letters.js', 'shapes.js', 'words.js', 'kitchen.js', 'build.js', 'voice.js', 'say.js', 'main.js', 'manifest.webmanifest', 'record.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fonts/fredoka-hebrew.woff2', 'fonts/fredoka-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

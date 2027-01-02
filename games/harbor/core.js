@@ -36,7 +36,19 @@ const lv=()=>{voices=synth?.getVoices()||[]};lv();synth?.addEventListener?.('voi
 const rank=v=>/natural|neural|enhanced|premium/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
 const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0];
 /* the device's own voice: natural and online voices sound best, so they go first */
-const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(s);u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
+/* what a device voice reads wrong, for every game: plain words -> the spelling it reads right, picked by ear (captions keep the original).
+   SAY is the default on every device (heard so far only with Microsoft Asaf, on Windows); a parent's own picks (say.js) stay on the device and win */
+const SAY={'תו':'טָאב','אותך':'אותָאך','תורך':'תוֹרֵךְ','כל הכבוד':'כל הכבוד','לדוד משה יש חווה':'לדוד משה יש חָאוָה','לדוד משה יש חוה':'לדוד משה יש חָאוָה','אן דן דינו':'אֶן דֶן דִינוֹ','רוץ בן סוסי':'רוּץ בֶּן סוּסִי','קן לציפור':'קֵן לַצִּפּוֹר','סוף על הקטינו':'סוף על הָקָטִינוֹ'};
+const NIQ=/[\u0591-\u05BD\u05BF-\u05C7]/g,bare=s=>s.replace(NIQ,'').replace(/\s+/g,' ').trim().replace(/[.,!?:…]+$/,'');
+const stored=(k,none)=>{try{return JSON.parse(localStorage.getItem(k))||none}catch{return none}};
+const sayFor=(name='')=>({...SAY,...stored('harbor-say',{})[name]});
+/* one pass, longest entry first, so a whole line wins over a word in it and nothing is replaced twice */
+function respell(s,dict){const keys=Object.keys(dict).filter(Boolean).sort((a,b)=>b.length-a.length);if(!keys.length)return s;
+ const N='[\\u0591-\\u05BD\\u05BF-\\u05C7]*',E='[א-ת\\u0591-\\u05BD\\u05BF-\\u05C7]',any=keys.map(k=>[...k].map(c=>c==' '?'\\s+':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+N).join('')).join('|');
+ return s.replace(new RegExp(`(^|(?!${E}).)(${any})(?!${E})`,'g'),(m,before,hit)=>before+(dict[bare(hit)]??hit))}
+/* the latest lines the device voice read, so a parent can find the one that sounded wrong */
+const hear_=s=>{if(!/[א-ת]/.test(s))return;try{localStorage.setItem('harbor-heard',JSON.stringify([s,...stored('harbor-heard',[]).filter(x=>x!=s)].slice(0,30)))}catch{}};
+const machine=s=>{if(!synth||(voices.length&&!voice()))return;const v=voice(),u=new SpeechSynthesisUtterance(respell(s,sayFor(v?.name)));hear_(s);u.lang=S.lang=='he'?'he-IL':'en-US';if(v)u.voice=v;u.rate=.92;synth.speak(u)};
 function speak(s){if(!S.vce)return;hush();G?.speech?.(s)||recorded(s)||machine(s)}
 let line='';const tell=s=>{line=s;$('cap').textContent=s;speak(s)};
 

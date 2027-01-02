@@ -60,7 +60,7 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 #set form{background:var(--paper);border-radius:28px;padding:24px 24px 12px;width:min(400px,100%);max-height:100%;overflow:auto;display:grid;gap:16px}
 #set h2{margin:0;font-size:28px;line-height:1.1;font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button,#wipe,#inst{min-height:48px;border-radius:16px;background:#f3dfb8}
+.seg button,#wipe,#inst,#sayb{min-height:48px;border-radius:16px;background:#f3dfb8}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #wipe{padding:0 16px;-webkit-touch-callout:none;touch-action:none}#shut{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--paper);min-height:52px;border-radius:26px;background:var(--hot);color:#fff;font-weight:600}
 #vn{margin:0;font-size:16px}
@@ -100,3 +100,17 @@ h1{flex:1;font-size:clamp(28px,6vmin,50px);line-height:1.05;font-weight:600;marg
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg3 span{grid-column:1/-1;font-size:16px}
 .seg3 button{min-height:48px;border-radius:16px;background:#f3dfb8}.seg3 button[aria-pressed=true]{background:var(--ink);color:#fff}
 #wp{display:grid;gap:8px}
+
+/* the parent's pronunciation screen */
+#sayed{position:fixed;inset:0;z-index:4;background:var(--page);overflow:auto;user-select:text;-webkit-user-select:text;padding:0 calc(14px + var(--r)) calc(20px + var(--b)) calc(14px + var(--l))}
+#sayed>*{max-width:640px;margin:10px auto}
+#sayed header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--t)) 0 8px;background:var(--page);margin-top:0}
+#sayed h2{flex:1;margin:0;font-size:24px;line-height:1.15}#sayed h3{font-size:19px;margin-top:20px;margin-bottom:6px}#sayed p{font-size:16px}
+#sayed .row{display:flex;gap:8px}
+#sayed button{min-height:48px;border-radius:14px;background:var(--paper);padding:8px 14px}
+#sayed .row>:first-child{flex:1;text-align:start}
+#sayed .round{border-radius:50%;padding:0;min-height:0}
+#sayed [aria-pressed=true]{background:var(--ink);color:#fff}
+#sayed .chips{display:flex;flex-wrap:wrap;gap:8px}
+#sayed input{flex:1;min-height:48px;border-radius:14px;border:3px solid #f3dfb8;padding:0 12px;font:inherit;background:#fff;color:var(--ink)}
+#sayed .row{margin-block:8px}
