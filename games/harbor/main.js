@@ -17,7 +17,7 @@ async function sail(k,step=0){stop();tally=0;const r=run;size();for(let i=step;i
 function route(){stop();const[id,i]=location.hash.slice(1).split('-');G=GAMES.find(g=>g.id==id)||null;const k=G&&(i||G.solo)?G.keys()[(i||1)-1]:null,ask=!G&&(id!='home'||!S.active);
  $('who').hidden=!ask;$('hub').hidden=!!G||ask;$('menu').hidden=!G||k!=null;$('play').hidden=k==null;if(ask)who();else if(!G)hub();else if(k==null)menu();else sail(k)}
 const to=(h,swap)=>swap?location.replace('#'+h):location.hash=h;
-document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();rename(ed.dataset.edit);return}const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();to('home');speak(beastName(S.active));return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();rename(ed.dataset.edit);return}const kid=e.target.closest('[data-kid]');if(kid){audio();S.active=kid.dataset.kid;soft=0;prof();save();location.hash=='#home'?route():to('home');speak(beastName(S.active));return}const b=e.target.closest('[data-to]');if(b){audio();to(b.dataset.to)}});
 $('up').onclick=()=>to('home',1);$('back').onclick=()=>to(G.solo?'home':G.id,1);$('say').onclick=()=>speak(line);$('again').onclick=()=>sail(cur.k);$('next').onclick=()=>to(`${G.id}-${at(after(cur.k))+1}`,1);
 addEventListener('hashchange',route);
 
