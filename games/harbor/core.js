@@ -41,7 +41,8 @@ const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang))
 const SAY={'תו':'טָאב','אותך':'אותָאך','תורך':'תוֹרֵךְ','כל הכבוד':'כל הכבוד','לדוד משה יש חווה':'לדוד משה יש חָאוָה','לדוד משה יש חוה':'לדוד משה יש חָאוָה','אן דן דינו':'אֶן דֶן דִינוֹ','רוץ בן סוסי':'רוּץ בֶּן סוּסִי','קן לציפור':'קֵן לַצִּפּוֹר','סוף על הקטינו':'סוף על הָקָטִינוֹ'};
 const NIQ=/[\u0591-\u05BD\u05BF-\u05C7]/g,bare=s=>s.replace(NIQ,'').replace(/\s+/g,' ').trim().replace(/[.,!?:…]+$/,'');
 const stored=(k,none)=>{try{return JSON.parse(localStorage.getItem(k))||none}catch{return none}};
-const sayFor=(name='')=>({...SAY,...stored('harbor-say',{})[name]});
+const defaults=()=>({...(typeof SPOKEN=='object'?SPOKEN:{}),...SAY});
+const sayFor=(name='')=>({...defaults(),...stored('harbor-say',{})[name]});
 /* one pass, longest entry first, so a whole line wins over a word in it and nothing is replaced twice */
 function respell(s,dict){const keys=Object.keys(dict).filter(Boolean).sort((a,b)=>b.length-a.length);if(!keys.length)return s;
  const N='[\\u0591-\\u05BD\\u05BF-\\u05C7]*',E='[א-ת\\u0591-\\u05BD\\u05BF-\\u05C7]',any=keys.map(k=>[...k].map(c=>c==' '?'\\s+':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+N).join('')).join('|');

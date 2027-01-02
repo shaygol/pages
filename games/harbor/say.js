@@ -7,7 +7,7 @@ const btn=(text,fn,props={})=>el('button',text,{type:'button',onclick:fn,...prop
 const row=(...a)=>{const r=el('div','',{className:'row'});r.append(...a);return r};
 const name=()=>voice()?.name||'';
 const picks=()=>stored('harbor-say',{})[name()]||{};
-function keepPick(from,to){const all=stored('harbor-say',{}),mine=all[name()]??={};if(to==null||(to==from&&!(from in SAY)))delete mine[from];else mine[from]=to;try{localStorage.setItem('harbor-say',JSON.stringify(all))}catch{}}
+function keepPick(from,to){const all=stored('harbor-say',{}),mine=all[name()]??={};if(to==null||(to==from&&respell(from,defaults())==from))delete mine[from];else mine[from]=to;try{localStorage.setItem('harbor-say',JSON.stringify(all))}catch{}}
 function play(s){if(!synth||!voice())return;hush();const u=new SpeechSynthesisUtterance(s);u.lang='he-IL';u.voice=voice();u.rate=.92;synth.speak(u)}
 
 /* the narrator misreads some vowels: spelling them out as letters often helps */
@@ -46,7 +46,7 @@ function list(){head('הגיית הקריין');
 function edit(line,target){const plain=bare(line),words=[...new Set(plain.split(' ').map(w=>w.replace(/^[^א-ת]+|[^א-ת]+$/g,'')).filter(Boolean))];
  target??=words.length>1?plain:words[0]||plain;const whole=target==plain;
  head(plain,list);
- const now=picks()[target]??SAY[target]??target;
+ const now=picks()[target]??(whole?respell(plain,sayFor(name())):defaults()[target]??target);
  const dict=to=>{const d={...sayFor(name())};delete d[plain];d[target]=to;return d};
  const hearIt=to=>play(respell(line,dict(to)));
  if(words.length>1){box.append(el('h3','מה נשמע לא נכון?'));const chips=el('div','',{className:'chips'});
