@@ -1,18 +1,20 @@
 'use strict';
 /* Singing Kitchen: free play. Pots, lids, glasses and jars are instruments; there is nothing to get wrong */
 {
-const TXT={he:{name:'מטבח מנגן',say:'כָּל כּוֹס הִיא תָּו. דּוֹ, רֶה, מִי!',notes:['דו','רה','מי','פה','סול','לה','סי','דו'],pot:'סיר תוף',lids:'מכסים',jar:'צנצנת אורז',pan:'מחבת',kettle:'קומקום',cup:'כוס',love:'אַבָּא וְאִמָּא אוֹהֲבִים אוֹתָךְ'},
-en:{name:'Singing Kitchen',say:'Every glass is a note. Do, re, mi!',notes:['Do','Re','Mi','Fa','Sol','La','Ti','Do'],pot:'Pot drum',lids:'Lids',jar:'Rice jar',pan:'Frying pan',kettle:'Kettle',cup:'Glass',love:'Mom and Dad love you'}};
+const TXT={he:{name:'מטבח מנגן',say:'כָּל כּוֹס הִיא תָּו. דּוֹ, רֶה, מִי!',notes:['דו','רה','מי','פה','סול','לה','סי','דו'],pot:'סיר תוף',lids:'מכסים',jar:'צנצנת אורז',pan:'מחבת',kettle:'קומקום',cup:'כוס',love:'אַבָּא וְאִמָּא אוֹהֲבִים אוֹתָךְ',
+ follow:'אחריי',lesson:'קוֹדֶם מַקְשִׁיבִים, וְאָז תּוֹרֵךְ. בּוֹחֲרִים שִׁיר!',turn:'עַכְשָׁו תּוֹרֵךְ!',bravo:'כָּל הַכָּבוֹד!'},
+en:{name:'Singing Kitchen',say:'Every glass is a note. Do, re, mi!',notes:['Do','Re','Mi','Fa','Sol','La','Ti','Do'],pot:'Pot drum',lids:'Lids',jar:'Rice jar',pan:'Frying pan',kettle:'Kettle',cup:'Glass',love:'Mom and Dad love you',
+ follow:'Copy me',lesson:'Listen first, then it is your turn. Pick a song!',turn:'Your turn!',bravo:'Well done!'}};
 const txt=()=>TXT[S.lang];
 
 /* traditional tunes, free to use. c..b are the glasses, C the high do, _g an octave lower (same glass); a number is the length in beats */
 const SONGS=[
- {id:'jonathan',icon:'🧒',he:'יונתן הקטן',en:'Little Hans',beat:330,tune:'g e e2 f d d2 c d e f g g g2 g e e2 f d d2 c e g g c4 d d d d d e f2 e e e e e f g2 g e e2 f d d2 c e g g c4'},
- {id:'star',icon:'⭐',he:'כוכב קטן',voiced:'כּוֹכָב קָטָן',en:'Little Star',beat:420,tune:'c c g g a a g2 f f e e d d c2 g g f f e e d2 g g f f e e d2 c c g g a a g2 f f e e d d c2'},
- {id:'jacob',icon:'🔔',he:'אחינו יעקב',voiced:'אָחִינוּ יַעֲקֹב',en:'Brother John',beat:400,tune:'c d e c c d e c e f g2 e f g2 g.5 a.5 g.5 f.5 e c g.5 a.5 g.5 f.5 e c c _g c2 c _g c2'},
- {id:'farm',icon:'🐮',he:'לדוד משה יש חווה',voiced:'לְדָוִד מֹשֶׁה יֵשׁ חַוָּה',en:'Old MacDonald',beat:350,tune:'c c c _g _a _a _g2 e e d d c3 _g c c c _g _a _a _g2 e e d d c3 _g.5 _g.5 c c c _g.5 _g.5 c c c c.5 c.5 c c.5 c.5 c c.5 c.5 c.5 c.5 c c c c c _g _a _a _g2 e e d d c4'},
- {id:'bridge',icon:'🌉',he:'הגשר של לונדון',en:'London Bridge',beat:370,tune:'g1.5 a.5 g f e f g2 d e f2 e f g2 g1.5 a.5 g f e f g2 d2 g2 e c3'},
- {id:'birthday',icon:'🎂',he:'יום הולדת שמח',en:'Happy Birthday',beat:420,tune:'_g.75 _g.25 _a _g c _b2 _g.75 _g.25 _a _g d c2 _g.75 _g.25 g e c _b _a2 f.75 f.25 e c d c3'}];
+ {id:'jonathan',icon:'🧒',he:'יונתן הקטן',en:'Little Hans',beat:330,tune:'g e e2|f d d2|c d e f g g g2|g e e2|f d d2|c e g g c4|d d d d d e f2|e e e e e f g2|g e e2|f d d2|c e g g c4'},
+ {id:'star',icon:'⭐',he:'כוכב קטן',voiced:'כּוֹכָב קָטָן',en:'Little Star',beat:420,tune:'c c g g a a g2|f f e e d d c2|g g f f e e d2|g g f f e e d2|c c g g a a g2|f f e e d d c2'},
+ {id:'jacob',icon:'🔔',he:'אחינו יעקב',voiced:'אָחִינוּ יַעֲקֹב',en:'Brother John',beat:400,tune:'c d e c|c d e c|e f g2|e f g2|g.5 a.5 g.5 f.5 e c|g.5 a.5 g.5 f.5 e c|c _g c2|c _g c2'},
+ {id:'farm',icon:'🐮',he:'לדוד משה יש חווה',voiced:'לְדוֹד מֹשֶׁה יֵשׁ חַוָּה',en:'Old MacDonald',beat:350,tune:'c c c _g|_a _a _g2|e e d d c3|_g c c c _g|_a _a _g2|e e d d c3|_g.5 _g.5 c c c|_g.5 _g.5 c c c|c.5 c.5 c c.5 c.5 c|c.5 c.5 c.5 c.5 c c|c c c _g|_a _a _g2|e e d d c4'},
+ {id:'bridge',icon:'🌉',he:'הגשר של לונדון',en:'London Bridge',beat:370,tune:'g1.5 a.5 g f|e f g2|d e f2|e f g2|g1.5 a.5 g f|e f g2|d2 g2|e c3'},
+ {id:'birthday',icon:'🎂',he:'יום הולדת שמח',en:'Happy Birthday',beat:420,tune:'_g.75 _g.25 _a _g c _b2|_g.75 _g.25 _a _g d c2|_g.75 _g.25 g e c _b _a2|f.75 f.25 e c d c3'}];
 const notes=t=>t.split(' ').map(w=>{const[,low,n,len]=w.match(/^(_?)([a-gC])([\d.]*)$/);return{i:'cdefgabC'.indexOf(n),oct:low?.5:1,len:+len||1}});
 
 /* louder than the rest of the harbor: its own bus with a limiter, so many fingers at once don't crackle */
@@ -41,7 +43,7 @@ const ART={
  jar:()=>P('M-92-88H92Q108-60 108-30V92Q108 126 74 126H-74Q-108 126-108 92V-30Q-108-60-92-88z','#dff3fb','stroke="#7fb8cf" stroke-width="8"')+P('M-102 10Q-40-8 0 8T102 2V92Q102 120 74 120H-74Q-102 120-102 92z','#fffaf0')+[[-60,44],[-20,30],[30,46],[66,28],[-40,92],[6,78],[52,88],[-78,74],[80,64]].map(([x,y],i)=>E(x,y,11,5,'#e3d3ad',i*47)).join('')+P('M-98-128H98V-86H-98z','#f28a1c')+L('M-98-106H98','#c25a00',6)+face_(-34),
  pan:()=>L('M70 40L150 118','#4a2f1c',34)+C(-20,-16,128,'#3f4a6b')+C(-20,-16,100,'#596588')+`<g transform="translate(-20 0)">${eyes(36,-34,16)}${C(-36,-34,7,'#fff')}${C(36,-34,7,'#fff')}<g transform="translate(0 10)"><g class="m">${L('M-28 0Q0 24 28 0','#fff',8)}</g></g></g>`,
  kettle:()=>L('M-70-70Q0-170 70-70','#26304f',20)+P('M86 20Q136 6 142-52L170-46Q170 50 104 80z','#128a69')+P('M-108 112Q-132-94 0-94Q132-94 108 112z','#17a27c')+E(0,112,108,14,'#0f7357')+E(0,-94,46,16,'#0f7357')+C(0,-114,17,'#f2c21c')+face_(0),
- cup:i=>{const top=-62+i*20;return `<text y="-128" font-size="64" fill="${K}">${txt().notes[i]}</text>`+P('M-62-110H62L48 112Q46 126 30 126H-30Q-46 126-48 112z','#ffffffb0','stroke="#7fb8cf" stroke-width="7"')+P(`M${-57+(top+110)*.063} ${top}H${57-(top+110)*.063}L45 110Q43 119 30 119H-30Q-43 119-45 110z`,HUE[i])+eyes(22,58,10)+`<g transform="translate(0 82)"><g class="m">${L('M-14 0Q0 13 14 0',K,6)}</g></g>`}};
+ cup:i=>{const top=-62+i*20;return `<rect class="glow" x="-76" y="-184" width="152" height="320" rx="44" fill="#fff" stroke="#f2553d" stroke-width="10" opacity="0"/><text y="-128" font-size="64" fill="${K}">${txt().notes[i]}</text>`+P('M-62-110H62L48 112Q46 126 30 126H-30Q-46 126-48 112z','#ffffffb0','stroke="#7fb8cf" stroke-width="7"')+P(`M${-57+(top+110)*.063} ${top}H${57-(top+110)*.063}L45 110Q43 119 30 119H-30Q-43 119-45 110z`,HUE[i])+eyes(22,58,10)+`<g transform="translate(0 82)"><g class="m">${L('M-14 0Q0 13 14 0',K,6)}</g></g>`}};
 
 /* where everything stands, as fractions of the stage: [x, y, width, height] of each spot */
 /* the glasses read left to right like a piano; two rows of four when the screen stands */
@@ -59,13 +61,24 @@ function play(){clear(1);$('cap').textContent='';
  const bounce=(g,big=1)=>{if(calm)return;g.i.animate([{transform:'none'},{transform:`scale(${1+.16*big},${1-.14*big})`},{transform:`scale(${1-.08*big},${1+.1*big}) translateY(-${22*big}px)`},{transform:'none'}],{duration:380,easing:'ease-out'});
   g.querySelector('.m')?.animate([{transform:'none'},{transform:'scale(1.15,2.6)'},{transform:'none'}],{duration:420})};
  const sound=(g,oct)=>{const{name,n}=g;name=='cup'?PLAY.cup(n,oct):PLAY[name]();bounce(g);fly(g,name=='cup'?HUE[n]:pick(cols))};
- /* a song plays itself on the glasses; its button stops it, another button switches */
- let playing=null,take=0;
+ /* a song plays itself on the glasses; its button stops it, another button switches.
+    In lesson mode it plays one phrase, then waits while the child repeats it on the lit glasses */
+ let playing=null,take=0,lesson=false,want=null;
  const mark=(g,on)=>g.querySelector('.ring').setAttribute('stroke',on?'#f2553d':'#fff');
- async function sing(b){const mine=++take,was=playing;if(was)mark(was,false);playing=null;bounce(b);if(was==b){hush();return}playing=b;mark(b,true);const song=b.song;tell(S.lang=='he'&&song.voiced||song[S.lang]);
-  await wait(1100);for(const q of notes(song.tune)){if(mine!=take)return;last=Date.now();sound(items.find(g=>g.name=='cup'&&g.n==q.i),q.oct);await wait(q.len*song.beat)}
-  if(mine==take){mark(b,false);playing=null}}
- const hit=g=>{last=Date.now();sound(g);
+ const glass=i=>items.find(g=>g.name=='cup'&&g.n==i),glow=(g,on)=>g.querySelector('.glow').setAttribute('opacity',on?.8:0);
+ function quit(){take++;if(playing)mark(playing,false);if(want)glow(glass(want.i),false);playing=want=null}
+ const repeat=q=>new Promise(done=>{const g=glass(q.i);glow(g,true);kick(g,'pulse');last=Date.now();want={...q,done}});
+ async function sing(b){const was=playing;quit();bounce(b);if(was==b){hush();return}const mine=take,song=b.song;playing=b;mark(b,true);tell(S.lang=='he'&&song.voiced||song[S.lang]);
+  await wait(1100);let first=true;
+  for(const phrase of lesson?song.tune.split('|'):[song.tune.replaceAll('|',' ')]){
+   for(const q of notes(phrase)){if(mine!=take)return;last=Date.now();sound(glass(q.i),q.oct);await wait(q.len*song.beat)}
+   if(!lesson)continue;if(mine!=take)return;if(first)tell(txt().turn);else $('cap').textContent=txt().turn;first=false;
+   for(const q of notes(phrase)){await repeat(q);if(mine!=take)return}
+   burst(W/2,H*.4,10);await wait(900);if(mine!=take)return}
+  if(mine!=take)return;const taught=lesson;quit();if(taught){yay();tell(txt().bravo);burst(W/2,H*.4,16)}}
+ const hit=g=>{last=Date.now();
+  if(want&&g.name=='cup'&&g.n==want.i){const{oct,done}=want;want=null;glow(g,false);sound(g,oct);done();return}
+  sound(g);if(playing)return;
   if(++hits<next)return;hits=0;next=rnd(12,20)|0;surprise()};
  /* every so often the kitchen does something by itself: the pot burps, the kettle whistles, hearts fly out */
  let turn=0;async function surprise(){await wait(500);const what=['pot','kettle','love'][turn++%3];if(what=='love'){hearts();return}const g=items.find(q=>q.name==what);PLAY[g.name=='pot'?'burp':'kettle']();bounce(g,1.6);
@@ -75,14 +88,18 @@ function play(){clear(1);$('cap').textContent='';
  for(const[name,n,x,y,w,h]of spots()){const s=Math.min(W*w/(name=='cup'?160:330),H*h/(name=='cup'?330:300),2);
   const g=add(W*x,H*y,s,pads_(name=='cup'?160:320,name=='cup'?330:290)+ART[name](n));Object.assign(g,{name,n});g.setAttribute('role','button');g.setAttribute('aria-label',txt()[name]+(name=='cup'?` ${txt().notes[n]}`:''));items.push(g);tap(g,()=>hit(g))}
  /* the song buttons: a picture for the child, a name for the grown-up */
- SONGS.forEach((song,i)=>{const s=Math.min(W/6/190,H*(tall?.11:.19)/200,1.5),g=add(W*(i+.5)/6,H*(tall?.075:.105),s,pads_(185,200)+C(0,-18,68,'#fff3dc','class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">${song.icon}</text><text y="88" font-size="26" fill="${K}">${song[S.lang]}</text>`);
+ SONGS.forEach((song,i)=>{const s=Math.min(W/7/190,H*(tall?.11:.19)/200,1.5),g=add(W*(i+.5)/7,H*(tall?.075:.105),s,pads_(185,200)+C(0,-18,68,'#fff3dc','class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">${song.icon}</text><text y="88" font-size="26" fill="${K}">${song[S.lang]}</text>`);
   g.song=song;g.setAttribute('role','button');g.setAttribute('aria-label',song[S.lang]);g.classList.add('song');tap(g,()=>sing(g))});
+ /* the seventh button switches lesson mode on and off */
+ const way=add(W*6.5/7,H*(tall?.075:.105),Math.min(W/7/190,H*(tall?.11:.19)/200,1.5),pads_(185,200)+C(0,-18,68,'#cbe7ff','class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">🔁</text><text y="88" font-size="26" fill="${K}">${txt().follow}</text>`);
+ way.setAttribute('role','button');way.setAttribute('aria-label',txt().follow);way.setAttribute('aria-pressed',false);way.classList.add('way');
+ tap(way,()=>{quit();lesson=!lesson;mark(way,lesson);way.setAttribute('aria-pressed',lesson);bounce(way);if(lesson)tell(txt().lesson);else{hush();$('cap').textContent=''}});
  offs.push(()=>take++);
  /* a finger sliding along the glasses plays them one after another */
  const under=new Map(),spot=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.tap');
  const down=e=>under.set(e.pointerId,spot(e)),up=e=>under.delete(e.pointerId),move=e=>{if(!under.has(e.pointerId))return;const g=spot(e);if(g==under.get(e.pointerId))return;under.set(e.pointerId,g);if(g?.name=='cup')hit(g)};
  const on=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]];for(const[k,f]of on)addEventListener(k,f);offs.push(()=>on.forEach(([k,f])=>removeEventListener(k,f)));
- const nick=S.names?.[S.active];tell(nick?`${nick}, ${txt().say}`:txt().say);hint(()=>pick(items));return new Promise(()=>{})}
+ const nick=S.names?.[S.active];tell(nick?`${nick}, ${txt().say}`:txt().say);hint(()=>want?glass(want.i):playing?null:pick(items));return new Promise(()=>{})}
 
 const cover=()=>`<div class="lift" style="position:absolute;inset:6%"><svg class="bal" viewBox="-190 -215 380 360" preserveAspectRatio="xMidYMid meet">${ART.pot()}${[[-110,-150,'#2b62d9'],[0,-175,'#17a27c'],[110,-140,'#8a3fc4']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${NOTE(c)}</g>`).join('')}</svg></div>`;
 /* solo: one endless activity, so the harbor card opens straight into it with no stops menu */
