@@ -36,10 +36,11 @@ const lv=()=>{voices=synth?.getVoices()||[]};lv();synth?.addEventListener?.('voi
 const rank=v=>/natural|neural|enhanced|premium/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
 const voice=()=>voices.filter(v=>(S.lang=='he'?/^(he|iw)/i:/^en/i).test(v.lang)).sort((a,b)=>rank(b)-rank(a))[0];
 /* the device's own voice: natural and online voices sound best, so they go first */
-/* words the device voice gets wrong, for every game: plain word -> the spelling it reads right (captions keep the original) */
-const SAY={'תו':'טָאב','אותך':'אותָאך'};
-const respell=s=>s.replace(/[א-ת\u0591-\u05C7]+/g,w=>SAY[w.replace(/[\u0591-\u05C7]/g,'')]||w);
-const machine=s=>{if(!synth||(voices.length&&!voice()))return;const u=new SpeechSynthesisUtterance(respell(s));u.lang=S.lang=='he'?'he-IL':'en-US';const v=voice();if(v)u.voice=v;u.rate=.92;synth.speak(u)};
+/* what a device voice reads wrong, for every game: plain words -> the spelling it reads right, per voice and picked by ear (captions keep the original) */
+const SAY={asaf:{'תו':'טָאב','אותך':'אותָאך','תורך':'תוֹרֵךְ','כל הכבוד':'כל הכבוד','לדוד משה יש חווה':'לדוד משה יש חָאוָה','לדוד משה יש חוה':'לדוד משה יש חָאוָה','אן דן דינו':'אֶן דֶן דִינוֹ','רוץ בן סוסי':'רוּץ בֶּן סוּסִי','קן לציפור':'קֵן לַצִּפּוֹר','סוף על הקטינו':'סוף על הָקָטִינוֹ'}};
+const respell=(s,name='')=>{const key=Object.keys(SAY).find(k=>name.toLowerCase().includes(k)),N='[\\u0591-\\u05C7]*',E='[א-ת\\u0591-\\u05C7]';
+ for(const[from,to]of Object.entries(SAY[key]||{}))s=s.replace(new RegExp(`(^|(?!${E}).)${[...from].map(c=>c==' '?'\\s+':c+N).join('')}(?!${E})`,'g'),(m,before)=>before+to);return s};
+const machine=s=>{if(!synth||(voices.length&&!voice()))return;const v=voice(),u=new SpeechSynthesisUtterance(respell(s,v?.name));u.lang=S.lang=='he'?'he-IL':'en-US';if(v)u.voice=v;u.rate=.92;synth.speak(u)};
 function speak(s){if(!S.vce)return;hush();G?.speech?.(s)||recorded(s)||machine(s)}
 let line='';const tell=s=>{line=s;$('cap').textContent=s;speak(s)};
 
