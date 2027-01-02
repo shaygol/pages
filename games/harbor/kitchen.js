@@ -1,9 +1,19 @@
 'use strict';
 /* Singing Kitchen: free play. Pots, lids, glasses and jars are instruments; there is nothing to get wrong */
 {
-const TXT={he:{name:'מטבח מנגן',say:'כל כוס היא תו. דו, רה, מי!',notes:['דו','רה','מי','פה','סול','לה','סי','דו'],pot:'סיר תוף',lids:'מכסים',jar:'צנצנת אורז',pan:'מחבת',kettle:'קומקום',cup:'כוס',love:'אבא ואמא אוהבים אותך'},
+const TXT={he:{name:'מטבח מנגן',say:'כָּל כּוֹס הִיא תָּו. דּוֹ, רֶה, מִי!',notes:['דו','רה','מי','פה','סול','לה','סי','דו'],pot:'סיר תוף',lids:'מכסים',jar:'צנצנת אורז',pan:'מחבת',kettle:'קומקום',cup:'כוס',love:'אַבָּא וְאִמָּא אוֹהֲבִים אוֹתָךְ'},
 en:{name:'Singing Kitchen',say:'Every glass is a note. Do, re, mi!',notes:['Do','Re','Mi','Fa','Sol','La','Ti','Do'],pot:'Pot drum',lids:'Lids',jar:'Rice jar',pan:'Frying pan',kettle:'Kettle',cup:'Glass',love:'Mom and Dad love you'}};
 const txt=()=>TXT[S.lang];
+
+/* traditional tunes, free to use. c..b are the glasses, C the high do, _g an octave lower (same glass); a number is the length in beats */
+const SONGS=[
+ {id:'jonathan',icon:'🧒',he:'יונתן הקטן',en:'Little Hans',beat:330,tune:'g e e2 f d d2 c d e f g g g2 g e e2 f d d2 c e g g c4 d d d d d e f2 e e e e e f g2 g e e2 f d d2 c e g g c4'},
+ {id:'star',icon:'⭐',he:'כוכב קטן',voiced:'כּוֹכָב קָטָן',en:'Little Star',beat:420,tune:'c c g g a a g2 f f e e d d c2 g g f f e e d2 g g f f e e d2 c c g g a a g2 f f e e d d c2'},
+ {id:'jacob',icon:'🔔',he:'אחינו יעקב',voiced:'אָחִינוּ יַעֲקֹב',en:'Brother John',beat:400,tune:'c d e c c d e c e f g2 e f g2 g.5 a.5 g.5 f.5 e c g.5 a.5 g.5 f.5 e c c _g c2 c _g c2'},
+ {id:'farm',icon:'🐮',he:'לדוד משה יש חווה',voiced:'לְדָוִד מֹשֶׁה יֵשׁ חַוָּה',en:'Old MacDonald',beat:350,tune:'c c c _g _a _a _g2 e e d d c3 _g c c c _g _a _a _g2 e e d d c3 _g.5 _g.5 c c c _g.5 _g.5 c c c c.5 c.5 c c.5 c.5 c c.5 c.5 c.5 c.5 c c c c c _g _a _a _g2 e e d d c4'},
+ {id:'bridge',icon:'🌉',he:'הגשר של לונדון',en:'London Bridge',beat:370,tune:'g1.5 a.5 g f e f g2 d e f2 e f g2 g1.5 a.5 g f e f g2 d2 g2 e c3'},
+ {id:'birthday',icon:'🎂',he:'יום הולדת שמח',en:'Happy Birthday',beat:420,tune:'_g.75 _g.25 _a _g c _b2 _g.75 _g.25 _a _g d c2 _g.75 _g.25 g e c _b _a2 f.75 f.25 e c d c3'}];
+const notes=t=>t.split(' ').map(w=>{const[,low,n,len]=w.match(/^(_?)([a-gC])([\d.]*)$/);return{i:'cdefgabC'.indexOf(n),oct:low?.5:1,len:+len||1}});
 
 /* louder than the rest of the harbor: its own bus with a limiter, so many fingers at once don't crackle */
 let out,hiss;
@@ -21,7 +31,7 @@ const PLAY={
  pan(){ring(392,.6,1.4);ring(784,.18,.8);ring(1176,.08,.5);noise(2500,.15,.04)},   /* sol */
  kettle(){ring(1046.5,.28,.9,{to:1567.98,type:'triangle',a:.12});ring(1053,.16,.9,{to:1577,a:.12});noise(5000,.12,.9,{type:'highpass',a:.2})},
  burp(){ring(150,.8,.5,{type:'sawtooth',to:60,a:.05});ring(110,.5,.35,{at:.18,type:'square',to:75,a:.04})},
- cup(i){const f=CUPS[i];ring(f,.65,1.6);ring(f*2,.14,.9);ring(f*3,.05,.4)}};
+ cup(i,oct=1){const f=CUPS[i]*oct;ring(f,.65,1.6);ring(f*2,.14,.9);ring(f*3,.05,.4)}};
 
 /* drawings, each around its own middle, about 300 wide. .m is the mouth that opens on a hit */
 const face_=(y,x=38)=>eyes(x,y,14)+`<g transform="translate(0 ${y+34})"><g class="m">${L('M-26 0Q0 22 26 0',K,7)}</g></g>`+blush(x+30,y+24);
@@ -35,20 +45,27 @@ const ART={
 
 /* where everything stands, as fractions of the stage: [x, y, width, height] of each spot */
 /* the glasses read left to right like a piano; two rows of four when the screen stands */
-function spots(){const cups=CUPS.map((_,i)=>tall?['cup',i,.125+(i%4)*.25,.12+(i>>2)*.22,.235,.2]:['cup',i,.0625+i*.125,.23,.123,.44]);
- return[...cups,...(tall?[['pot',0,.5,.6,.46,.2],['lids',0,.22,.74,.38,.15],['pan',0,.78,.74,.34,.15],['jar',0,.27,.9,.36,.17],['kettle',0,.73,.9,.38,.17]]
- :[['lids',0,.11,.72,.2,.4],['jar',0,.3,.74,.17,.4],['pot',0,.52,.71,.27,.48],['pan',0,.74,.73,.18,.4],['kettle',0,.9,.73,.18,.4]])]}
+function spots(){const cups=CUPS.map((_,i)=>tall?['cup',i,.125+(i%4)*.25,.23+(i>>2)*.185,.235,.17]:['cup',i,.0625+i*.125,.41,.123,.32]);
+ return[...cups,...(tall?[['pot',0,.5,.65,.44,.17],['lids',0,.22,.78,.36,.13],['pan',0,.78,.78,.32,.13],['jar',0,.27,.92,.34,.14],['kettle',0,.73,.92,.36,.14]]
+ :[['lids',0,.11,.8,.2,.32],['jar',0,.3,.81,.17,.32],['pot',0,.52,.79,.27,.37],['pan',0,.74,.81,.18,.32],['kettle',0,.9,.81,.18,.32]])]}
 const HEART=c=>P('M0 40C-70-5-55-60-25-55Q-6-52 0-32Q6-52 25-55C55-60 70-5 0 40z',c,'stroke="#fff" stroke-width="6"');
 const NOTE=c=>E(-10,20,18,13,c,-20)+L('M6 16V-34Q26-26 28-6',c,7);
 
 function play(){clear(1);$('cap').textContent='';
  const session=navigator.audioSession;if(session){const was=session.type;session.type='playback';offs.push(()=>session.type=was)}   /* iPad: play even with the silent switch on */
- add(0,0,1,`<path d="M${-W} ${H*(tall?.45:.47)}H${W*2}" stroke="#b97a45" stroke-width="22"/>`+(tall?'':`<path d="M${-W} ${H*.93}H${W*2}V${H*2}H${-W}z" fill="#c98a52"/>`));
+ add(0,0,1,`<path d="M${-W} ${H*(tall?.505:.59)}H${W*2}" stroke="#b97a45" stroke-width="22"/>`+(tall?'':`<path d="M${-W} ${H*.93}H${W*2}V${H*2}H${-W}z" fill="#c98a52"/>`));
  const items=[];let hits=0,next=rnd(9,15)|0;
  const fly=(g,c)=>{if(calm)return;const n=add(g.p.x+rnd(-60,60)*g.p.s,g.p.y-90*g.p.s,.9,NOTE(c));n.style.pointerEvents='none';go(n,{x:n.p.x+rnd(-90,90),y:n.p.y-rnd(130,230),r:rnd(-30,30),s:.3},900).then(()=>n.remove())};
  const bounce=(g,big=1)=>{if(calm)return;g.i.animate([{transform:'none'},{transform:`scale(${1+.16*big},${1-.14*big})`},{transform:`scale(${1-.08*big},${1+.1*big}) translateY(-${22*big}px)`},{transform:'none'}],{duration:380,easing:'ease-out'});
   g.querySelector('.m')?.animate([{transform:'none'},{transform:'scale(1.15,2.6)'},{transform:'none'}],{duration:420})};
- const hit=g=>{last=Date.now();const{name,n}=g;name=='cup'?PLAY.cup(n):PLAY[name]();bounce(g);fly(g,name=='cup'?HUE[n]:pick(cols));
+ const sound=(g,oct)=>{const{name,n}=g;name=='cup'?PLAY.cup(n,oct):PLAY[name]();bounce(g);fly(g,name=='cup'?HUE[n]:pick(cols))};
+ /* a song plays itself on the glasses; its button stops it, another button switches */
+ let playing=null,take=0;
+ const mark=(g,on)=>g.querySelector('.ring').setAttribute('stroke',on?'#f2553d':'#fff');
+ async function sing(b){const mine=++take,was=playing;if(was)mark(was,false);playing=null;bounce(b);if(was==b){hush();return}playing=b;mark(b,true);const song=b.song;tell(S.lang=='he'&&song.voiced||song[S.lang]);
+  await wait(1100);for(const q of notes(song.tune)){if(mine!=take)return;last=Date.now();sound(items.find(g=>g.name=='cup'&&g.n==q.i),q.oct);await wait(q.len*song.beat)}
+  if(mine==take){mark(b,false);playing=null}}
+ const hit=g=>{last=Date.now();sound(g);
   if(++hits<next)return;hits=0;next=rnd(12,20)|0;surprise()};
  /* every so often the kitchen does something by itself: the pot burps, the kettle whistles, hearts fly out */
  let turn=0;async function surprise(){await wait(500);const what=['pot','kettle','love'][turn++%3];if(what=='love'){hearts();return}const g=items.find(q=>q.name==what);PLAY[g.name=='pot'?'burp':'kettle']();bounce(g,1.6);
@@ -57,6 +74,10 @@ function play(){clear(1);$('cap').textContent='';
   for(let i=0;i<14;i++){const h=add(pot.p.x,pot.p.y-80*pot.p.s,.3,HEART(HUE[i%2?0:1]));h.style.pointerEvents='none';go(h,{x:rnd(.08,.92)*W,y:rnd(.08,.6)*H,s:rnd(.7,1.3),r:rnd(-25,25)},rnd(900,1700)).then(()=>go(h,{y:-150},1400)).then(()=>h.remove())}}
  for(const[name,n,x,y,w,h]of spots()){const s=Math.min(W*w/(name=='cup'?160:330),H*h/(name=='cup'?330:300),2);
   const g=add(W*x,H*y,s,pads_(name=='cup'?160:320,name=='cup'?330:290)+ART[name](n));Object.assign(g,{name,n});g.setAttribute('role','button');g.setAttribute('aria-label',txt()[name]+(name=='cup'?` ${txt().notes[n]}`:''));items.push(g);tap(g,()=>hit(g))}
+ /* the song buttons: a picture for the child, a name for the grown-up */
+ SONGS.forEach((song,i)=>{const s=Math.min(W/6/190,H*(tall?.11:.19)/200,1.5),g=add(W*(i+.5)/6,H*(tall?.075:.105),s,pads_(185,200)+C(0,-18,68,'#fff3dc','class="ring" stroke="#fff" stroke-width="12"')+`<text y="6" font-size="70">${song.icon}</text><text y="88" font-size="26" fill="${K}">${song[S.lang]}</text>`);
+  g.song=song;g.setAttribute('role','button');g.setAttribute('aria-label',song[S.lang]);g.classList.add('song');tap(g,()=>sing(g))});
+ offs.push(()=>take++);
  /* a finger sliding along the glasses plays them one after another */
  const under=new Map(),spot=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.tap');
  const down=e=>under.set(e.pointerId,spot(e)),up=e=>under.delete(e.pointerId),move=e=>{if(!under.has(e.pointerId))return;const g=spot(e);if(g==under.get(e.pointerId))return;under.set(e.pointerId,g);if(g?.name=='cup')hit(g)};
